@@ -53,7 +53,7 @@ main{max-width:1240px;margin:0 auto;padding:16px 16px 40px;display:grid;grid-tem
 .evb b{position:absolute;left:0;right:0;font-size:11px;text-align:center;font-weight:600;line-height:1;padding:4px 0}
 .evb b.tp{top:0}.evb b.bt{bottom:0}
 .bw{position:relative;width:100%;aspect-ratio:1;border-radius:6px;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.18)}
-#board{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);width:100%;height:100%}
+#board{touch-action:none;user-select:none;-webkit-user-select:none;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);width:100%;height:100%}
 .sq{position:relative;cursor:pointer}
 .sq.l{background:var(--lt)}.sq.d{background:var(--dk)}
 .sq.h::before{content:"";position:absolute;inset:0;background:var(--hl)}
@@ -63,6 +63,9 @@ main{max-width:1240px;margin:0 auto;padding:16px 16px 40px;display:grid;grid-tem
 @keyframes pulse{to{box-shadow:inset 0 0 0 9px rgba(31,111,214,.35)}}
 .sq.tm::after{content:"";position:absolute;left:50%;top:50%;width:28%;height:28%;margin:-14% 0 0 -14%;border-radius:50%;background:rgba(20,30,10,.32);z-index:2}
 .sq.tc::after{content:"";position:absolute;inset:3%;border-radius:50%;border:6px solid rgba(20,30,10,.32);z-index:2}
+.ghost{position:absolute;left:0;top:0;width:12.5%;height:12.5%;z-index:6;pointer-events:none;filter:drop-shadow(0 6px 6px rgba(0,0,0,.35));transform-origin:center}
+.ghost svg{width:100%;height:100%}
+.sq .pc.drag{opacity:.3}
 .pc{position:absolute;inset:4%;width:92%;height:92%;z-index:1;filter:drop-shadow(0 2px 1.5px rgba(0,0,0,.3))}
 use.w{--f:url(#gw);--s:#262420;--d:#3a362e}
 use.b{--f:url(#gb);--s:#0a0a0a;--d:#d8d2c2}
@@ -78,6 +81,7 @@ use.b{--f:url(#gb);--s:#0a0a0a;--d:#d8d2c2}
 .ctl .nav{font-size:18px}
 .ctl .p{background:var(--green);color:#f2f1e6;border-color:var(--green)}
 .ctl .er{border-color:var(--bad);color:var(--bad);font-weight:600}
+.ctl .bk{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
 .ctl button:disabled{opacity:.4;cursor:default}
 .ctl .sp{width:10px}
 .tip{max-width:680px;margin:8px auto 0;text-align:center;font-size:13px}
@@ -93,13 +97,13 @@ use.b{--f:url(#gb);--s:#0a0a0a;--d:#d8d2c2}
 <div class="pl" id="plBot"></div>
 </div>
 <div class="ctl">
-<button class="nav" id="first" aria-label="Zum Anfang">⏮</button><button class="nav" id="prev" aria-label="Zurück">◀</button><button class="nav p" id="next" aria-label="Weiter">▶</button><button class="nav" id="last" aria-label="Zum Ende">⏭</button>
+<button class="nav" id="first" aria-label="Zum Anfang">⏮</button><button class="nav" id="prev" aria-label="Zurück">◀</button><button class="nav p" id="next" aria-label="Weiter">▶</button><button class="nav" id="last" aria-label="Zum Ende">⏭</button><button class="bk" id="backGame" hidden title="Szenario verlassen und in der echten Partie weitermachen">↩ Zur Partie</button>
 <span class="sp"></span>
 <button class="er" id="errPrev" title="Vorheriger grober Fehler">◀ Fehler</button><button class="er" id="errNext" title="Nächster grober Fehler">Fehler ▶</button>
 <span class="sp"></span>
 <button id="flip" title="Brett drehen">⇅</button><button id="openPaste">Neue Partie</button>
 </div>
-<p class="tip mu">Eigene Züge testen: Figur anklicken, dann Zielfeld.</p>
+<p class="tip mu">Eigene Züge testen: Figur ziehen oder anklicken. Mit ◀ oder „Zur Partie“ geht es zurück in die echte Partie.</p>
 <svg id="graph" role="img" aria-label="Bewertungsverlauf der Partie, klicken springt zum Zug"></svg>
 <span id="eprog" class="mu">Engine startet …</span>
 </section>
@@ -165,7 +169,7 @@ aside{display:grid;gap:14px}
 <h2>Dein Szenario</h2>
 <p id="varLine"></p>
 <div class="cmp"><div><small id="varNowL">Szenario</small><strong id="varNow">…</strong></div><div><small>Echte Partie</small><strong id="varGame">…</strong></div><div><small>Unterschied</small><strong id="varDiff">…</strong></div></div>
-<div class="row"><button class="btn" id="varEng">Engine-Antwort spielen</button><button class="gh" id="varBack">Zug zurück</button><button class="gh" id="varExit">Zur Partie</button></div>
+<div class="row"><button class="btn" id="varEng">Engine-Antwort spielen</button><button class="gh" id="varBack">Zug zurück</button><button class="gh" id="varExit">Zur Partie (echter Zug)</button></div>
 </div>
 <div class="card" id="mv" aria-live="polite">
 <div class="mh" id="mh"><b id="mno"></b><span class="tag" id="mtag" hidden></span><span class="mu" id="mwho"></span></div>
@@ -402,6 +406,7 @@ function render(){
  const on=document.querySelector('#moves button.on'),mv=$('moves');if(on&&!$('t-zuege').hidden){const t=on.offsetTop-mv.offsetTop;if(t<mv.scrollTop||t>mv.scrollTop+mv.clientHeight-40)mv.scrollTop=t-mv.clientHeight/2}
  $('prev').disabled=cur===0;$('first').disabled=cur===0;$('next').disabled=cur===LN();$('last').disabled=cur===LN();
  errBtns();renderLog();renderReport();prog();
+ $('backGame').hidden=!VAR;if(VAR){const gi=Math.min(VAR.base+1,G.N);$('backGame').textContent='↩ Zur Partie ('+(G.P[gi]?mvName(G.P[gi]):'Ende')+')'}
 }
 function errBtns(){const base=VAR?VAR.base:cur;let pe=false,ne=false;for(let i=1;i<=G.N;i++)if(isBig(i)){if(i<base||(VAR&&i<=base))pe=true;if(i>base)ne=true}
  $('errPrev').disabled=!pe;$('errNext').disabled=!ne}
@@ -465,7 +470,7 @@ function renderReport(){
 function trainList(){const me=mySide(),out=[];for(let i=1;i<=G.N;i++){if(!isBig(i))continue;if(me&&(G.P[i].w?'w':'b')!==me)continue;out.push(i)}return out}
 
 /* ---------- Navigation ---------- */
-function go(i){cur=Math.max(0,Math.min(LN(),i));render();pump();schedAuto()}
+function go(i){cur=Math.max(0,Math.min(LN(),i));if(VAR&&cur<=VAR.base){VAR=null;if(TR&&TR.state==='right')TR.state='ask'}render();pump();schedAuto()}
 function jumpErr(dir){const base=VAR?VAR.base+(dir<0?1:0):cur;VAR=null;if(dir>0){for(let i=base+1;i<=G.N;i++)if(isBig(i))return go(i)}else{for(let i=base-1;i>=1;i--)if(isBig(i))return go(i)}render()}
 function tab(t){document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));for(const k of['zug','bericht','zuege'])$('t-'+k).hidden=k!==t;renderReport();if(t==='zuege')render()}
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)tab(b.dataset.t)});
@@ -474,7 +479,7 @@ $('graph').addEventListener('click',e=>{const r=$('graph').getBoundingClientRect
 $('first').onclick=()=>go(0);$('last').onclick=()=>go(LN());$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);
 $('errPrev').onclick=()=>jumpErr(-1);$('errNext').onclick=()=>jumpErr(1);
 $('flip').onclick=()=>{flip=!flip;drawBoard();drawBar()};
-document.addEventListener('keydown',e=>{if(!$('paste').hidden){if(e.key==='Escape')closePaste();return}if(e.target.closest('textarea,input'))return;if(e.key==='ArrowRight'){go(cur+1);e.preventDefault()}else if(e.key==='ArrowLeft'){go(cur-1);e.preventDefault()}else if(e.key==='Home')go(0);else if(e.key==='End')go(LN());else if(e.key==='Escape'&&sel){sel=null;targets=[];drawBoard()}});
+document.addEventListener('keydown',e=>{if(!$('paste').hidden){if(e.key==='Escape')closePaste();return}if(e.target.closest('textarea,input'))return;if(e.key==='ArrowRight'){go(cur+1);e.preventDefault()}else if(e.key==='ArrowLeft'){go(cur-1);e.preventDefault()}else if(e.key==='Home')go(0);else if(e.key==='End')go(LN());else if(e.key==='Escape'){if(sel){sel=null;targets=[];drawBoard()}else if(VAR)exitVar()}});
 const ro=new ResizeObserver(drawGraph);ro.observe($('graph'));
 
 /* ---------- Eigene Züge / Szenario ---------- */
@@ -485,11 +490,24 @@ function tryMove(from,to,promo){
  if((!VAR||cur<=VAR.base)&&cur<G.N&&G.P[cur+1].u===ply.u){VAR=null;go(cur+1);return true}
  if(VAR&&cur>=VAR.base)VAR.line=P.slice(0,cur+1).concat([ply]);else VAR={base:cur,line:G.P.slice(0,cur+1).concat([ply])};
  go(cur+1);return true}
-$('board').addEventListener('click',e=>{const q=e.target.closest('.sq');if(!q)return;const s=q.dataset.s,p=PL()[cur];if(p.over)return;
- if(sel&&targets.includes(s)){const from=sel;if(spoiler())trainAttempt(from,s);else tryMove(from,s);return}
+function doMove(from,to){if(spoiler())trainAttempt(from,to);else tryMove(from,to)}
+function sqAt(x,y){const r=$('board').getBoundingClientRect();let vf=Math.floor((x-r.left)/r.width*8),vr=Math.floor((y-r.top)/r.height*8);if(vf<0||vf>7||vr<0||vr>7)return null;const f=flip?7-vf:vf,rr=flip?7-vr:vr;return sqName(f,rr)}
+let drag=null;
+$('board').addEventListener('pointerdown',e=>{if(e.button>0)return;const q=e.target.closest('.sq');if(!q)return;const s=q.dataset.s,p=PL()[cur];if(p.over)return;
+ if(sel&&targets.includes(s)){const from=sel;doMove(from,s);return}
  const c=new Chess(p.ff),pc=c.get(s);
- if(pc&&pc.color===c.turn()&&s!==sel){sel=s;targets=c.moves({square:s,verbose:true}).map(m=>m.to)}else{sel=null;targets=[]}
- drawBoard()});
+ if(pc&&pc.color===c.turn()){const again=s===sel;sel=s;targets=c.moves({square:s,verbose:true}).map(m=>m.to);drawBoard();
+  drag={from:s,x:e.clientX,y:e.clientY,moved:false,again,piece:pc,id:e.pointerId};try{$('board').setPointerCapture(e.pointerId)}catch(_){}}
+ else{sel=null;targets=[];drawBoard()}});
+$('board').addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;
+ if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5)return;
+ if(!drag.moved){drag.moved=true;const g=document.createElement('div');g.className='ghost';const k=drag.piece.type,w=drag.piece.color==='w';g.innerHTML=`<svg viewBox="0 0 100 100"><use href="#${KEY[k]}" class="${w?'w':'b'}"/></svg>`;document.querySelector('.bw').append(g);drag.g=g;const o=document.querySelector(`.sq[data-s="${drag.from}"] .pc`);if(o)o.classList.add('drag')}
+ const r=document.querySelector('.bw').getBoundingClientRect(),sz=r.width/8;drag.g.style.transform=`translate(${e.clientX-r.left-sz/2}px,${e.clientY-r.top-sz/2}px) scale(1.12)`});
+function endDrag(e,cancel){if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;if(d.g)d.g.remove();
+ if(!d.moved){if(d.again){sel=null;targets=[];drawBoard()}return}
+ const to=cancel?null:sqAt(e.clientX,e.clientY);if(to&&targets.includes(to))doMove(d.from,to);else drawBoard()}
+$('board').addEventListener('pointerup',e=>endDrag(e,false));
+$('board').addEventListener('pointercancel',e=>endDrag(e,true));
 function renderVar(){
  const v=$('var');v.hidden=!VAR||!!(TR&&TR.state==='right'&&cur===TR.i);if(v.hidden)return;const P=VAR.line,b=VAR.base;
  const gm=G.P[b+1];$('varLine').textContent=(gm?'Statt '+mvName(gm)+': ':'')+numbered(P[b].ff,P.slice(b+1).map(q=>q.san));
@@ -499,7 +517,8 @@ function renderVar(){
  $('varEng').disabled=!(e&&e.best)||!!P[cur].over;$('varBack').disabled=cur<=b}
 $('varEng').onclick=()=>{const e=EV(cur);if(e&&e.best)tryMove(e.best.slice(0,2),e.best.slice(2,4),e.best[4])};
 $('varBack').onclick=()=>{if(!VAR||cur<=VAR.base)return;VAR.line=VAR.line.slice(0,cur);if(VAR.line.length-1<=VAR.base){const b=VAR.base;VAR=null;go(b)}else go(cur-1)};
-$('varExit').onclick=()=>{const b=VAR?VAR.base:cur;VAR=null;go(b)};
+function exitVar(){if(!VAR)return;const b=VAR.base;VAR=null;if(TR&&TR.state==='right')TR.state='ask';go(Math.min(b+1,G.N))}
+$('varExit').onclick=exitVar;$('backGame').onclick=exitVar;
 
 /* ---------- Übungsmodus ---------- */
 function startTrain(list){if(!list.length)return;TR={list,k:0,score:0,done:false};tab('zug');setupTrain()}
@@ -552,7 +571,7 @@ function onLine(l){
   const e={d:tmp[1]?tmp[1].d:0,best:bm&&bm!=='(none)'?bm:null,lines};if(lines[0]){if(lines[0].m!=null)e.m=lines[0].m;else e.cp=lines[0].cp}else e.cp=0;
   EVS[f]=e;ls.set('sfev3',EVS);job=null;(waiters[f]||[]).forEach(r=>r());delete waiters[f];
   const near=PL().some((q,i)=>q.ff===f&&Math.abs(i-cur)<=1);
-  clearTimeout(rT);if(near){renderMoves();render()}else rT=setTimeout(light,300);
+  clearTimeout(rT);if(near&&!drag&&!sel){renderMoves();render()}else rT=setTimeout(()=>{if(near&&!drag&&!sel){renderMoves();render()}else light()},300);
   pump();schedAuto()}
 }
 function need(i){return new Promise(res=>{if(i<0||!G||EV(i)||engDead){res();return}const f=PL()[i].ff;(waiters[f]=waiters[f]||[]).push(res);setTimeout(res,30000)})}
