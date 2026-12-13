@@ -7,6 +7,8 @@ Schach-Partieanalyse, die komplett im Browser läuft. Du fügst eine Partie als 
 - **Engine-Bewertung:** Stockfish 19 (lite) läuft per WebAssembly direkt im Browser. Pro Stellung gibt es einen Bewertungsbalken, eine Kurve über die ganze Partie und die drei besten Züge mit Hauptvariante.
 - **Zugurteile:** Jeder Zug wird als bester Zug, guter Zug, Ungenauigkeit, Fehler oder Patzer eingestuft. Zwei Knöpfe springen direkt zum vorherigen oder nächsten groben Fehler.
 - **Spielbericht:** Genauigkeit pro Spieler (Lichess-Methode) und eine daraus geschätzte Partie-Elo, dazu die Liste aller groben Fehler.
+- **Lektionen:** Claude fasst die Fehler und verpassten Chancen der eingefügten Partie zu höchstens drei Lektionen zusammen, jeweils mit konkreter Übung, plus den Themen, die du gezielt lernen solltest.
+- **Meine Partien:** Eingefügte Partien werden gespeichert (in claude.ai im eigenen Konto, sonst im Browser) und lassen sich jederzeit wieder öffnen oder löschen.
 - **Übungsmodus:** Die eigenen Fehler werden zu Aufgaben: Finde in der Stellung einen besseren Zug, mit Tipp und Lösung.
 - **Geschlagene Figuren:** Spielerleisten wie bei Chess.com zeigen die geschlagenen Figuren und den Materialvorsprung (Bauer 1, Springer und Läufer 3, Turm 5, Dame 9).
 - **Was-wäre-wenn:** Eigene Züge spielst du per Klick auf Figur und Zielfeld. Stockfish bewertet das Szenario, und die Seite vergleicht es mit der echten Partie. Die Antwort der Engine lässt sich mit einem Klick spielen.

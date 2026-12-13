@@ -145,7 +145,7 @@ aside{display:grid;gap:14px}
 .cmt{margin:8px 0 0;font-size:15px}
 </style>
 <aside>
-<div class="tabs" role="tablist"><button role="tab" data-t="zug" aria-selected="true">Zug</button><button role="tab" data-t="bericht" aria-selected="false">Bericht</button><button role="tab" data-t="zuege" aria-selected="false">Alle Züge</button></div>
+<div class="tabs" role="tablist"><button role="tab" data-t="zug" aria-selected="true">Zug</button><button role="tab" data-t="bericht" aria-selected="false">Bericht</button><button role="tab" data-t="zuege" aria-selected="false">Züge</button><button role="tab" data-t="partien" aria-selected="false">Partien</button></div>
 
 <div id="t-zug" class="tp-panel" style="display:grid;gap:14px">
 <style>
@@ -218,6 +218,17 @@ form.fq textarea{flex:1;resize:vertical;min-height:46px}
 .errs button em{font-style:normal;font-variant-numeric:tabular-nums;color:var(--bad);font-weight:600}
 .rep h3.s{font-size:17px;margin-top:18px}
 .rep .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.les{display:grid;gap:10px;margin-top:12px}
+.les .fz{margin:0;font-size:15.5px}
+.les .lc{border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:8px;padding:10px 12px;display:grid;gap:6px}
+.les .lc h4{margin:0;font-size:16px;font-family:"IBM Plex Serif",Georgia,serif}
+.les .lc p{margin:0;font-size:15px}
+.les .lc p b{color:var(--eng)}
+.les .mvs{display:flex;flex-wrap:wrap;gap:6px}
+.les .mvs button{border:1px solid var(--line);background:var(--soft);border-radius:14px;padding:3px 10px;min-height:32px;font-size:14px}
+.les .lr{background:var(--soft);border-radius:8px;padding:10px 12px}
+.les .lr h4{margin:0 0 6px;font-size:16px;font-family:"IBM Plex Serif",Georgia,serif}
+.les .lr ul{margin:0;padding-left:20px;display:grid;gap:4px;font-size:15px}
 </style>
 <div id="t-bericht" class="tp-panel" hidden>
 <div class="card rep">
@@ -225,6 +236,9 @@ form.fq textarea{flex:1;resize:vertical;min-height:46px}
 <p class="meta mu" id="rMeta"></p>
 <div class="pp" id="rPlayers"></div>
 <p class="note mu">Genauigkeit wie bei Lichess aus dem Verlust an Gewinnchance pro Zug. Die Partie-Elo ist eine grobe Schätzung aus der Genauigkeit, kein offizielles Rating.</p>
+<h3 class="s">Deine Lektionen aus dieser Partie</h3>
+<div class="row"><button class="btn" id="lesBtn">Lektionen erstellen</button><span class="mu" id="lesInfo" style="font-size:14px"></span></div>
+<div id="lesOut" class="les"></div>
 <h3 class="s">Grobe Fehler</h3>
 <div class="row"><button class="btn" id="trainBtn">Meine Fehler üben</button><span class="mu" id="trainInfo" style="font-size:14px"></span></div>
 <div class="errs" id="rErrs"></div>
@@ -239,6 +253,24 @@ form.fq textarea{flex:1;resize:vertical;min-height:46px}
 #moves button sup{font-weight:700;margin-left:2px}
 .src{font-size:12px;margin:12px 0 0}
 </style>
+<style>
+.gh2{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.gh2 h2{font-size:20px}
+.glist{display:grid;gap:8px;margin-top:12px}
+.gi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.gi.on{border-color:var(--green);box-shadow:inset 3px 0 0 var(--green)}
+.gi b{display:block;overflow-wrap:anywhere}
+.gi small{color:var(--mute);font-size:13px}
+.gi .act{display:flex;gap:6px}
+.gi .act button{min-height:38px;font-size:14px}
+.gi .del{color:var(--bad)}
+</style>
+<div id="t-partien" class="tp-panel" hidden><div class="card">
+<div class="gh2"><h2>Meine Partien</h2><button class="btn" id="newGame2">Partie einfügen</button></div>
+<p class="mu" id="gInfo" style="font-size:14px;margin:6px 0 0"></p>
+<div class="row" style="display:flex;gap:8px;margin-top:10px"><button class="gh" id="saveCur">Aktuelle Partie speichern</button></div>
+<div class="glist" id="gList"></div>
+</div></div>
 <div id="t-zuege" class="tp-panel" hidden><div class="card"><div id="moves"></div><p class="src mu">Stockfish 19 lite (GPLv3) im Browser, Tiefe 15, drei Varianten. Erklärungen: Claude.</p></div></div>
 </aside>
 </main>
@@ -263,7 +295,6 @@ form.fq textarea{flex:1;resize:vertical;min-height:46px}
 <div class="row" id="keyRow" hidden><label>Anthropic-API-Schlüssel für Erklärungen (bleibt nur in diesem Browser)<input type="password" id="apiKey" autocomplete="off" placeholder="sk-ant-..."></label></div>
 <p id="perr" hidden></p>
 <div class="row"><button class="btn" id="doLoad">Analysieren</button><button class="gh" id="loadDemo">Beispielpartie</button><button class="gh" id="closePaste">Abbrechen</button></div>
-<div id="recentWrap" hidden><p class="mu" style="margin:0 0 6px;font-size:14px">Zuletzt analysiert</p><div id="recent"></div></div>
 </div>
 </div>
 
@@ -301,12 +332,12 @@ function mySide(){const m=ME().toLowerCase();if(!m)return null;if((G.h.White||''
 function name(s){return s==='w'?(G.h.White||'Weiß'):(G.h.Black||'Schwarz')}
 function tc(t){const m=(t||'').match(/^(\d+)(?:\+(\d+))?$/);return m?Math.round(m[1]/60)+'+'+(m[2]||0):t}
 function setGame(g){
- G=g;VAR=null;TR=null;chats={};cur=0;
+ G=g;VAR=null;TR=null;chats={};cur=0;lesErr=null;
  G.notes=G.id===DEF_ID?DEF_NOTES:null;
  flip=mySide()==='b';
  document.title='Analyse: '+name('w')+' – '+name('b');
  renderMoves();render();pump();
- const rec=ls.get('recent',[]).filter(x=>x.id!==G.id);rec.unshift({id:G.id,t:name('w')+' – '+name('b')+(G.h.Date?' ('+G.h.Date+')':''),pgn:G.pgn});ls.set('recent',rec.slice(0,8));
+ ls.set('lastPgn',G.pgn);renderGames();
 }
 const DEF=buildGame(DEF_PGN),DEF_ID=DEF.id;
 
@@ -466,13 +497,15 @@ function renderReport(){
  for(const x of errs){const p=G.P[x.i],b=document.createElement('button');const i1=document.createElement('i');i1.textContent=mvName(p)+' '+CL[x.c][2];i1.style.color=CL[x.c][1];const sp=document.createElement('span');const bs=bestSan(x.i-1,G.P);sp.textContent=name(x.side)+(bs?' · besser '+bs:'');const em=document.createElement('em');em.textContent=x.loss>=900?'entscheidend':'−'+(x.loss/100).toFixed(1);b.append(i1,sp,em);b.onclick=()=>{VAR=null;tab('zug');go(x.i)};L.append(b)}
  const mine=trainList();$('trainBtn').disabled=!mine.length;$('trainBtn').textContent=me?'Meine Fehler üben':'Fehler üben';
  $('trainInfo').textContent=mine.length?mine.length+' Aufgabe'+(mine.length===1?'':'n'):'';
+ renderLessons();
+ if(!missing&&!LES[G.id]&&!lesBusy&&!lesErr&&(sample||(!inClaude&&ls.get('apiKey',''))))genLessons();
 }
 function trainList(){const me=mySide(),out=[];for(let i=1;i<=G.N;i++){if(!isBig(i))continue;if(me&&(G.P[i].w?'w':'b')!==me)continue;out.push(i)}return out}
 
 /* ---------- Navigation ---------- */
 function go(i){cur=Math.max(0,Math.min(LN(),i));if(VAR&&cur<=VAR.base){VAR=null;if(TR&&TR.state==='right')TR.state='ask'}render();pump();schedAuto()}
 function jumpErr(dir){const base=VAR?VAR.base+(dir<0?1:0):cur;VAR=null;if(dir>0){for(let i=base+1;i<=G.N;i++)if(isBig(i))return go(i)}else{for(let i=base-1;i>=1;i--)if(isBig(i))return go(i)}render()}
-function tab(t){document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));for(const k of['zug','bericht','zuege'])$('t-'+k).hidden=k!==t;renderReport();if(t==='zuege')render()}
+function tab(t){document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));for(const k of['zug','bericht','zuege','partien'])$('t-'+k).hidden=k!==t;renderReport();if(t==='zuege')render();if(t==='partien')renderGames()}
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)tab(b.dataset.t)});
 $('moves').addEventListener('click',e=>{const b=e.target.closest('button');if(b){VAR=null;go(+b.dataset.i)}});
 $('graph').addEventListener('click',e=>{const r=$('graph').getBoundingClientRect();const i=Math.round((e.clientX-r.left)/r.width*Math.max(G.N,LN()));if(VAR&&i>VAR.base&&i<=LN())go(i);else{VAR=null;go(i)}});
@@ -665,10 +698,89 @@ $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)
 if(inClaude){window.claude.use('sample').then(s=>{sample=s;if(!s){$('llmNote').hidden=false;$('llmNote').textContent='Claude ist in dieser Ansicht gerade nicht verfügbar. Die Engine-Analyse funktioniert trotzdem.'}}).catch(()=>{})}
 else{$('keyRow').hidden=false;$('apiKey').value=ls.get('apiKey','');if(!ls.get('apiKey','')){$('llmNote').hidden=false;$('llmNote').textContent='Für Erklärungen und Antworten einen Anthropic-API-Schlüssel unter „Neue Partie“ eintragen. Die Engine-Analyse läuft auch ohne.'}}
 
+/* ---------- Lektionen ---------- */
+const LES=ls.get('lessons1',{});let lesBusy=null,lesErr=null;
+function phaseOf(i){const c=counts(G.P[i].fen);let np=0;for(const k of['n','b','r','q'])np+=((c[k]||0)+(c[k.toUpperCase()]||0))*PV[k];return i<=20?'Eröffnung':np<=26?'Endspiel':'Mittelspiel'}
+function findPly(ref){const m=String(ref).match(/(\d+)\s*(\.\.\.|…|\.)\s*([A-Za-z0-9=+#\-]+)/);const clean=x=>x.replace(/[+#!?]/g,'');
+ if(m){const n=+m[1],bl=m[2]!=='.',san=clean(m[3]);for(let i=1;i<=G.N;i++){const p=G.P[i];if(p.n===n&&p.w===!bl&&clean(p.san)===san)return i}}
+ const san=clean(String(ref).trim().split(/\s+/).pop());for(let i=1;i<=G.N;i++)if(clean(G.P[i].san)===san)return i;return null}
+async function genLessons(){
+ if(lesBusy||!G)return;const gid=G.id;lesBusy=gid;lesErr=null;renderLessons();
+ const {S}=stats(),me=mySide(),sides=me?[me]:['w','b'];
+ const sideTxt=s=>(s==='w'?'Weiß':'Schwarz')+' ('+name(s)+')';
+ const lines=[];
+ for(const s of sides){const a=S[s].accuracy;lines.push(`${sideTxt(s)}: Genauigkeit ${a!=null?a.toFixed(1)+' %':'?'}, Partie-Elo geschätzt ${a!=null?accElo(a):'?'}, Wertungszahl ${(s==='w'?G.h.WhiteElo:G.h.BlackElo)||'?'}. Patzer ${S[s].cnt.blun||0}, Fehler ${S[s].cnt.mist||0}, Ungenauigkeiten ${S[s].cnt.inacc||0}, beste Züge ${S[s].cnt.best||0}.`);
+  const ph={};for(let i=1;i<=G.N;i++){if((G.P[i].w?'w':'b')!==s)continue;const l=lossAt(i,G.P);if(l==null)continue;const k=phaseOf(i);ph[k]=ph[k]||{n:0,loss:0};ph[k].n++;ph[k].loss+=Math.min(Math.max(l,0),1000)}
+  lines.push('  Durchschnittlicher Verlust pro Zug nach Phase (Hundertstel Bauern): '+Object.entries(ph).map(([k,v])=>k+' '+Math.round(v.loss/v.n)+' ('+v.n+' Züge)').join(', '));
+  for(let i=1;i<=G.N;i++){const p=G.P[i];if((p.w?'w':'b')!==s)continue;const c=classify(i,G.P);if(c!=='inacc'&&c!=='mist'&&c!=='blun')continue;const e0=EV(i-1,G.P),bl=e0&&e0.lines&&e0.lines[0];
+   lines.push(`  ${mvName(p)} (${CL[c][0]}, ${phaseOf(i)}): vorher ${lab(e0)} → nachher ${lab(EV(i,G.P))}. Besser: ${bestSan(i-1,G.P)||'-'}${bl?' – Variante '+lineText(i-1,bl,6,G.P):''}`)}
+  for(let i=1;i<G.N;i++){const p=G.P[i];if((p.w?'w':'b')===s||!isBig(i))continue;const c2=classify(i+1,G.P);if(c2==='best'||c2==='good'||!c2)continue;
+   lines.push(`  Verpasste Chance: nach ${mvName(p)} (${CL[classify(i,G.P)][0]} des Gegners) spielte ${sideTxt(s)} ${G.P[i+1].san}; besser war ${bestSan(i,G.P)||'-'} (${lab(EV(i,G.P))}).`)}}
+ const prompt=`Du bist ein erfahrener Schachtrainer. Erstelle aus der Partie unten die wichtigsten Trainings-Lektionen für ${me?sideTxt(me)+' (der Lernende)':'beide Spieler'}. Grundlage sind ausschließlich die Stockfish-Daten unten; sie sind maßgeblich. Erfinde keine Züge oder Varianten. ${STYLE()}
+
+Partie: ${name('w')} gegen ${name('b')}, Ergebnis ${G.h.Result||'?'}${G.h.TimeControl?', Bedenkzeit '+tc(G.h.TimeControl):''}.
+Züge: ${G.P.slice(1).map(q=>(q.w?q.n+'. ':'')+q.san).join(' ')}
+
+Engine-Auswertung:
+${lines.join('\n')}
+
+Fasse ähnliche Fehler zu Mustern zusammen (z. B. ungedeckte Figuren übersehen, Entwicklung vernachlässigt, Gegenangriffe ignoriert, Endspieltechnik). Antworte NUR mit gültigem JSON, ohne Text davor oder danach, in genau dieser Form:
+{"fazit":"1–2 Sätze: das wichtigste Muster dieser Partie",
+ "lektionen":[{"titel":"kurzer Name des Musters","zuege":["16... Rb8"],"problem":"was genau schiefging, konkret mit Zügen und Bewertung","trainiere":"eine konkrete Übung oder Gewohnheit für die nächsten Partien"}],
+ "lernen":["Thema: ein Satz, warum es für diesen Spieler wichtig ist"]}
+Höchstens 3 Lektionen, sortiert nach Wichtigkeit, und 2–3 Einträge bei "lernen". Züge in "zuege" exakt in der Schreibweise der Partie mit Zugnummer (z. B. "7. Nf3" oder "16... Rb8").`;
+ try{const t=await llm([{role:'user',content:prompt}],null,true);LES[gid]=t;ls.set('lessons1',LES);updateSaved(gid,{lessons:t})}
+ catch(e){lesErr=errText(e)}
+ lesBusy=null;renderLessons()}
+function parseLes(t){try{const a=t.indexOf('{'),b=t.lastIndexOf('}');return JSON.parse(t.slice(a,b+1))}catch(e){return null}}
+function renderLessons(){
+ const o=$('lesOut');if(!o||!G)return;o.innerHTML='';const t=LES[G.id];
+ const {missing}=stats();
+ $('lesBtn').textContent=t?'Neu erstellen':'Lektionen erstellen';$('lesBtn').disabled=!!lesBusy||missing>0;
+ $('lesInfo').textContent=lesBusy===G.id?'Lektionen werden erstellt …':missing>0?'Verfügbar, sobald die Engine fertig ist ('+missing+' Züge offen).':lesErr||(t?'':'Auf diese Partie zugeschnitten: deine Fehler, verpasste Chancen und was du üben solltest.');
+ if(!t)return;const j=parseLes(t);
+ if(!j){o.append(fmtExpl(t));return}
+ if(j.fazit){const p=document.createElement('p');p.className='fz';p.textContent=j.fazit;o.append(p)}
+ (j.lektionen||[]).forEach((l,k)=>{const d=document.createElement('div');d.className='lc';const h=document.createElement('h4');h.textContent=(k+1)+'. '+(l.titel||'Lektion');d.append(h);
+  if(l.zuege&&l.zuege.length){const mv=document.createElement('div');mv.className='mvs';for(const z of l.zuege){const i=findPly(z);const b=document.createElement('button');b.textContent=z;if(i==null)b.disabled=true;else b.onclick=()=>{VAR=null;tab('zug');go(i)};mv.append(b)}d.append(mv)}
+  if(l.problem){const p=document.createElement('p');const b=document.createElement('b');b.textContent='Was passiert ist: ';p.append(b,l.problem);d.append(p)}
+  if(l.trainiere){const p=document.createElement('p');const b=document.createElement('b');b.textContent='Trainiere: ';p.append(b,l.trainiere);d.append(p)}
+  o.append(d)});
+ if(j.lernen&&j.lernen.length){const d=document.createElement('div');d.className='lr';const h=document.createElement('h4');h.textContent='Das solltest du deutlich besser lernen';const ul=document.createElement('ul');for(const x of j.lernen){const li=document.createElement('li');li.textContent=x;ul.append(li)}d.append(h,ul);o.append(d)}
+}
+$('lesBtn').onclick=()=>{delete LES[G.id];genLessons()};
+
+/* ---------- Gespeicherte Partien ---------- */
+const Store={db:null,col:null,ready:false,games:[],
+ async init(){if(inClaude){try{const [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);if(db&&user){const id=await user.id();if(id){this.db=db;this.col='data/users/'+id}}}catch(e){}}
+  await this.load();this.ready=true},
+ async load(){if(this.db){try{const snap=await Promise.race([this.db.collection(this.col).get(),new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),10000))]);this.games=snap.docs.map(d=>d.data());this.err=null}catch(e){this.err='Gespeicherte Partien konnten gerade nicht geladen werden.'}}else this.games=ls.get('games',[]);
+  this.games.sort((a,b)=>(b.savedAt||0)-(a.savedAt||0));for(const g of this.games)if(g.lessons&&!LES[g.id])LES[g.id]=g.lessons},
+ async save(rec){if(this.db){await this.db.doc(this.col+'/'+rec.id).set(rec)}else{const a=ls.get('games',[]).filter(x=>x.id!==rec.id);a.unshift(rec);ls.set('games',a)}
+  this.games=this.games.filter(x=>x.id!==rec.id);this.games.unshift(rec)},
+ async remove(id){if(this.db){await this.db.doc(this.col+'/'+id).delete()}else ls.set('games',ls.get('games',[]).filter(x=>x.id!==id));this.games=this.games.filter(x=>x.id!==id)}};
+function recOf(){const h=G.h;return{id:G.id,white:name('w'),black:name('b'),date:h.Date||'',result:h.Result||'*',me:ME(),pgn:G.pgn,savedAt:Date.now(),lessons:LES[G.id]||null}}
+async function saveGame(){if(!G)return;try{await Store.save(recOf());Store.err=null}catch(e){Store.err='Speichern hat nicht geklappt.'}renderGames()}
+async function updateSaved(id,patch){const g=Store.games.find(x=>x.id===id);if(!g)return;try{await Store.save(Object.assign({},g,patch))}catch(e){}}
+let delAsk=null;
+function renderGames(){
+ const L=$('gList');if(!L||$('t-partien').hidden)return;L.innerHTML='';
+ $('gInfo').textContent=(Store.err?Store.err+' ':'')+(!Store.ready?'Lade gespeicherte Partien …':Store.db?'Gespeichert in deinem Claude-Konto, nur für dich sichtbar.':'Gespeichert in diesem Browser.');
+ const saved=Store.games.some(x=>x.id===G.id);$('saveCur').hidden=saved;
+ if(Store.ready&&!Store.games.length){const p=document.createElement('p');p.className='mu';p.style.margin='4px 0 0';p.textContent='Noch keine Partien gespeichert. Jede eingefügte Partie wird automatisch hier abgelegt.';L.append(p)}
+ for(const g of Store.games){const d=document.createElement('div');d.className='gi'+(g.id===G.id?' on':'');
+  const t=document.createElement('div');const b=document.createElement('b');b.textContent=g.white+' – '+g.black;const sm=document.createElement('small');
+  const dt=(g.date||'').replace(/(\d+)\.(\d+)\.(\d+)/,'$3.$2.$1');sm.textContent=[g.result,dt&&!/\?/.test(dt)?dt:'',g.lessons?'Lektionen vorhanden':''].filter(Boolean).join(' · ');t.append(b,sm);
+  const a=document.createElement('div');a.className='act';
+  if(g.id!==G.id){const o=document.createElement('button');o.className='gh';o.textContent='Öffnen';o.onclick=()=>{const ng=buildGame(g.pgn);if(ng){if(g.me)ls.set('me',g.me);setGame(ng);tab('bericht')}};a.append(o)}else{const s=document.createElement('span');s.className='mu';s.style.fontSize='13px';s.textContent='geöffnet';a.append(s)}
+  const x=document.createElement('button');x.className='gh del';x.textContent=delAsk===g.id?'Wirklich löschen?':'Löschen';x.onclick=async()=>{if(delAsk!==g.id){delAsk=g.id;renderGames();return}delAsk=null;try{await Store.remove(g.id)}catch(e){Store.err='Löschen hat nicht geklappt.'}renderGames()};a.append(x);
+  d.append(t,a);L.append(d)}}
+$('saveCur').onclick=saveGame;
+
 /* ---------- Neue Partie ---------- */
-function openPaste(){$('paste').hidden=false;$('perr').hidden=true;$('me').value=ME();const rec=ls.get('recent',[]);$('recentWrap').hidden=!rec.length;$('recent').innerHTML='';rec.forEach(r=>{const b=document.createElement('button');b.textContent=r.t;b.onclick=()=>{$('pgnIn').value=r.pgn};$('recent').append(b)});setTimeout(()=>$('pgnIn').focus(),30)}
+function openPaste(){$('paste').hidden=false;$('perr').hidden=true;$('me').value=ME();setTimeout(()=>$('pgnIn').focus(),30)}
 function closePaste(){$('paste').hidden=true}
-$('openPaste').onclick=openPaste;$('closePaste').onclick=closePaste;
+$('openPaste').onclick=openPaste;$('newGame2').onclick=openPaste;$('closePaste').onclick=closePaste;
 $('paste').addEventListener('click',e=>{if(e.target.id==='paste')closePaste()});
 $('pgnFile').onchange=async()=>{const f=$('pgnFile').files[0];if(f)$('pgnIn').value=await f.text()};
 $('loadDemo').onclick=()=>{$('pgnIn').value=DEF_PGN};
@@ -676,9 +788,10 @@ $('doLoad').onclick=()=>{
  ls.set('me',$('me').value.trim());if(!inClaude){const k=$('apiKey').value.trim();ls.set('apiKey',k);$('llmNote').hidden=!!k}
  const txt=$('pgnIn').value.trim();if(!txt){closePaste();flip=mySide()==='b';render();return}
  const g=buildGame(txt);if(!g){$('perr').hidden=false;$('perr').textContent='Diese PGN konnte nicht gelesen werden. Bitte die komplette Partie inklusive Züge einfügen.';return}
- closePaste();setGame(g)};
+ closePaste();setGame(g);saveGame()};
 
-setGame(DEF);
+setGame((()=>{const lp=ls.get('lastPgn',null);return lp&&buildGame(lp)||DEF})());
+Store.init().then(()=>{renderGames()});
 }
 </script>
 </body>
