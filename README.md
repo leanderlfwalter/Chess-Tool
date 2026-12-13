@@ -1,0 +1,40 @@
+# Chess Training
+
+Schach-Partieanalyse, die komplett im Browser läuft. Du fügst eine Partie als PGN ein (Chess.com, Lichess) und spielst sie Zug für Zug nach.
+
+## Funktionen
+
+- **Engine-Bewertung:** Stockfish 19 (lite) läuft per WebAssembly direkt im Browser. Pro Stellung gibt es einen Bewertungsbalken, eine Kurve über die ganze Partie und die drei besten Züge mit Hauptvariante.
+- **Zugurteile:** Jeder Zug wird als bester Zug, guter Zug, Ungenauigkeit, Fehler oder Patzer eingestuft, mit einer Übersicht pro Spieler.
+- **Geschlagene Figuren:** Spielerleisten wie bei Chess.com zeigen die geschlagenen Figuren und den Materialvorsprung (Bauer 1, Springer und Läufer 3, Turm 5, Dame 9).
+- **Was-wäre-wenn:** Eigene Züge spielst du per Klick auf Figur und Zielfeld. Stockfish bewertet das Szenario, und die Seite vergleicht es mit der echten Partie. Die Antwort der Engine lässt sich mit einem Klick spielen.
+- **Erklärungen von Claude:** Zu jedem Zug gibt es auf Wunsch eine Erklärung (Idee, bester Zug, positionelle Gründe, Prinzip). Die drei Engine-Züge lassen sich aufklappen, und ein Fragefeld beantwortet Fragen auf Basis der Engine-Daten.
+
+## Aufbau
+
+```
+site/        fertige statische Website (index.html, Engine, chess.js)
+src/         Quelle: page.html (Vorlage), build.py, Kommentare zur Beispielpartie
+analysis/    schriftliche Analyse der Beispielpartie
+netlify.toml Netlify veröffentlicht den Ordner site/
+```
+
+Nach Änderungen an `src/page.html` die Seite neu bauen:
+
+```
+python3 src/build.py
+```
+
+## Deployment
+
+- **Netlify:** Das Repo in Netlify importieren. `netlify.toml` stellt den Ordner `site/` als Website bereit. Alternativ den Ordner `site/` auf app.netlify.com/drop ziehen.
+- **Lokal:** `cd site && python3 -m http.server`, dann http://localhost:8000 öffnen. Für die Engine ist ein Webserver nötig, ein Doppelklick auf die Datei reicht nicht.
+
+## Erklärungen außerhalb von claude.ai
+
+In claude.ai laufen die Erklärungen über die eingebaute Claude-Anbindung. Auf jeder anderen Seite, zum Beispiel Netlify, braucht die Seite einen eigenen Anthropic-API-Schlüssel. Er wird unter „Partie einfügen“ eingetragen und bleibt nur im `localStorage` des jeweiligen Browsers. Die Kosten laufen über das Anthropic-Konto, zu dem der Schlüssel gehört. Die Engine-Analyse funktioniert auch ohne Schlüssel.
+
+## Lizenzen der eingebundenen Komponenten
+
+- `site/stockfish-19-lite-single.*`: [Stockfish](https://stockfishchess.org/) in der Browser-Version von [stockfish.js](https://github.com/nmrugg/stockfish.js), GPLv3 (siehe `site/STOCKFISH-LICENSE.txt`). Der Quellcode ist in den verlinkten Repos verfügbar.
+- `site/chess-0.10.3.js`: [chess.js](https://github.com/jhlywa/chess.js) 0.10.3, BSD-2-Clause.
