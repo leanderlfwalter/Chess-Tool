@@ -11,8 +11,8 @@ setTimeout(async()=>{try{
  const click=el=>el.dispatchEvent(new w.MouseEvent('click',{bubbles:true}));const wait=ms=>new Promise(r=>setTimeout(r,ms));
  click($('openPaste'));$('pgnIn').value=w.__extra.join('\\n\\n');click($('doLoad'));await wait(300);
  console.log('after import title:',d.title,'| syncSt:',$('syncSt').textContent);
- click(d.querySelector('.tabs button[data-t=partien]'));console.log('library:',[...$('gList').querySelectorAll('.gi b')].map(b=>b.textContent).join(' | '));
- click(d.querySelector('.tabs button[data-t=training]'));await wait(100);click(d.querySelector('.tabs button[data-t=training]'));
+ click(d.querySelector('.top-nav button[data-v=partien]'));console.log('library:',[...$('gList').querySelectorAll('.gi b')].map(b=>b.textContent).join(' | '));
+ click(d.querySelector('.top-nav button[data-v=profil]'));await wait(100);click(d.querySelector('.top-nav button[data-v=profil]'));
  console.log('meta:',$('tpMeta').textContent,'| an:',$('anSt').textContent);
  console.log('kpis:',$('kpis').textContent);
  console.log('strong:',$('strong').textContent.slice(0,200));console.log('weak:',$('weak').textContent.slice(0,200));

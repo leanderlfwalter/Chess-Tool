@@ -88,7 +88,20 @@ use.b{--f:url(#gb);--s:#0a0a0a;--d:#d8d2c2}
 #graph{display:block;width:100%;max-width:680px;margin:16px auto 0;height:96px;border-radius:6px;cursor:pointer;border:1px solid var(--line)}
 #eprog{display:block;max-width:680px;margin:4px auto 0;font-size:12px;text-align:right}
 </style>
-<main>
+<style>
+.top-nav{position:sticky;top:0;z-index:15;background:var(--green);color:#f2f1e6}
+.top-nav .in{max-width:1240px;margin:0 auto;padding:6px 16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.top-nav .brand{font-family:"IBM Plex Serif",Georgia,serif;font-weight:600;font-size:18px;margin-right:12px}
+.top-nav nav{display:flex;gap:4px;flex:1;min-width:0}
+.top-nav nav button{border:0;background:transparent;color:#c9ccb5;font-weight:600;font-size:15px;padding:0 14px;min-height:44px;border-radius:8px}
+.top-nav nav button[aria-current=page]{background:rgba(255,255,255,.14);color:#fff}
+.top-nav .btn{min-height:40px}
+.view{max-width:1240px;margin:0 auto;padding:16px 16px 40px}
+.view>.card{max-width:1000px;margin:0 auto}
+@media(max-width:600px){.top-nav .brand{display:none}.top-nav nav button{padding:0 10px}}
+</style>
+<header class="top-nav"><div class="in"><span class="brand">Schach-Training</span><nav aria-label="Hauptbereiche"><button data-v="analyse" aria-current="page">Analyse</button><button data-v="profil">Profil</button><button data-v="partien">Partien</button></nav><button class="btn" id="openPaste">Neue Partie</button></div></header>
+<main id="v-analyse">
 <section aria-label="Brett">
 <div class="bwrap">
 <div class="pl" id="plTop"></div>
@@ -101,7 +114,7 @@ use.b{--f:url(#gb);--s:#0a0a0a;--d:#d8d2c2}
 <span class="sp"></span>
 <button class="er" id="errPrev" title="Vorheriger grober Fehler">◀ Fehler</button><button class="er" id="errNext" title="Nächster grober Fehler">Fehler ▶</button>
 <span class="sp"></span>
-<button id="flip" title="Brett drehen">⇅</button><button id="openPaste">Neue Partie</button>
+<button id="flip" title="Brett drehen">⇅</button>
 </div>
 <p class="tip mu">Eigene Züge testen: Figur ziehen oder anklicken. Mit ◀ oder „Zur Partie“ geht es zurück in die echte Partie.</p>
 <svg id="graph" role="img" aria-label="Bewertungsverlauf der Partie, klicken springt zum Zug"></svg>
@@ -148,7 +161,7 @@ aside{display:grid;gap:14px}
 .mtip a{color:var(--eng)}
 </style>
 <aside>
-<div class="tabs" role="tablist"><button role="tab" data-t="zug" aria-selected="true">Zug</button><button role="tab" data-t="bericht" aria-selected="false">Bericht</button><button role="tab" data-t="training" aria-selected="false">Profil</button><button role="tab" data-t="zuege" aria-selected="false">Züge</button><button role="tab" data-t="partien" aria-selected="false">Partien</button></div>
+<div class="tabs" role="tablist"><button role="tab" data-t="zug" aria-selected="true">Zug</button><button role="tab" data-t="bericht" aria-selected="false">Bericht</button><button role="tab" data-t="zuege" aria-selected="false">Züge</button></div>
 
 <div id="t-zug" class="tp-panel" style="display:grid;gap:14px">
 <style>
@@ -271,6 +284,9 @@ form.fq textarea{flex:1;resize:vertical;min-height:46px}
 .gi .act button{min-height:38px;font-size:14px}
 .gi .del{color:var(--bad)}
 </style>
+<div id="t-zuege" class="tp-panel" hidden><div class="card"><div id="moves"></div><p class="src mu">Stockfish 19 lite (GPLv3) im Browser, Tiefe 15, drei Varianten. Erklärungen: Claude.</p></div></div>
+</aside>
+</main>
 <style>
 .tr h2{font-size:20px}
 .tr .meta{margin:4px 0 12px;font-size:14px}
@@ -320,7 +336,7 @@ table.ot{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:6px}
 .ot th,.ot td{text-align:left;padding:6px 6px;border-bottom:1px solid var(--line)}.ot th{font-size:12.5px;color:var(--mute);font-weight:500}
 .ot a{color:var(--eng)}
 </style>
-<div id="t-training" class="tp-panel" hidden><div class="card tr">
+<div id="t-training" class="view" hidden><div class="card tr">
 <h2>Dein Profil</h2>
 <p class="meta mu" id="tpMeta"></p>
 <div class="flt"><select id="pTc" aria-label="Zeitklasse"><option value="all">Alle Zeitklassen</option><option value="bullet">Bullet</option><option value="blitz">Blitz</option><option value="rapid">Schnellschach</option><option value="classical">Klassisch</option><option value="daily">Fernschach</option></select>
@@ -356,15 +372,12 @@ table.ot{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:6px}
 <p class="mu" id="lichessNote" hidden style="font-size:13px;margin:10px 0 0">Lichess-Aufgaben und die Endspiel-Datenbank laufen auf chess-tool.netlify.app. Hier in claude.ai blockiert die Seite Anfragen an fremde Server.</p>
 <p class="mu" style="font-size:12px;margin:12px 0 0">Quellen: Aufgaben und Eröffnungsnamen von <a href="https://lichess.org" target="_blank" rel="noopener">Lichess</a> (gemeinfrei, CC0), Endspiel-Datenbank: Lichess-Syzygy-Tablebase, Bewertung: Stockfish.</p>
 </div></div>
-<div id="t-partien" class="tp-panel" hidden><div class="card">
+<div id="t-partien" class="view" hidden><div class="card">
 <div class="gh2"><h2>Meine Partien</h2><button class="btn" id="newGame2">Partie einfügen</button></div>
 <p class="mu" id="gInfo" style="font-size:14px;margin:6px 0 0"></p>
 <div class="row" style="display:flex;gap:8px;margin-top:10px"><button class="gh" id="saveCur">Aktuelle Partie speichern</button></div>
 <div class="glist" id="gList"></div>
 </div></div>
-<div id="t-zuege" class="tp-panel" hidden><div class="card"><div id="moves"></div><p class="src mu">Stockfish 19 lite (GPLv3) im Browser, Tiefe 15, drei Varianten. Erklärungen: Claude.</p></div></div>
-</aside>
-</main>
 
 <style>
 #paste{position:fixed;inset:0;z-index:20;background:rgba(10,12,8,.6);display:grid;place-items:center;padding:16px}
@@ -621,7 +634,11 @@ function trainList(){const me=mySide(),out=[];for(let i=1;i<=G.N;i++){if(!isBig(
 /* ---------- Navigation ---------- */
 function go(i){cur=Math.max(0,Math.min(LN(),i));if(VAR&&cur<=VAR.base)VAR=null;render();pump();schedAuto()}
 function jumpErr(dir){const base=VAR?VAR.base+(dir<0?1:0):cur;VAR=null;if(dir>0){for(let i=base+1;i<=G.N;i++)if(isBig(i))return go(i)}else{for(let i=base-1;i>=1;i--)if(isBig(i))return go(i)}render()}
-function tab(t){document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));for(const k of['zug','bericht','training','zuege','partien'])$('t-'+k).hidden=k!==t;renderReport();if(t==='zuege')render();if(t==='partien')renderGames();if(t==='training')renderTraining()}
+function tab(t){if(t==='training'||t==='partien'){view(t==='training'?'profil':'partien');return}if($('v-analyse').hidden)view('analyse');document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));for(const k of['zug','bericht','zuege'])$('t-'+k).hidden=k!==t;renderReport();if(t==='zuege')render()}
+function view(v,noHash){$('v-analyse').hidden=v!=='analyse';$('t-training').hidden=v!=='profil';$('t-partien').hidden=v!=='partien';document.querySelectorAll('.top-nav nav button').forEach(x=>{if(x.dataset.v===v)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});
+ if(!noHash){try{history.replaceState(null,'',v==='analyse'?location.pathname:'#'+v)}catch(e){}}if(v==='profil')renderTraining();if(v==='partien')renderGames();if(v==='analyse'){render();drawGraph()}window.scrollTo(0,0)}
+document.querySelector('.top-nav nav').addEventListener('click',e=>{const x=e.target.closest('button');if(x)view(x.dataset.v)});
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);view(h==='profil'||h==='partien'?h:'analyse',true)});
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)tab(b.dataset.t)});
 $('moves').addEventListener('click',e=>{const b=e.target.closest('button');if(b){VAR=null;go(+b.dataset.i)}});
 $('graph').addEventListener('click',e=>{const r=$('graph').getBoundingClientRect();const i=Math.round((e.clientX-r.left)/r.width*Math.max(G.N,LN()));if(VAR&&i>VAR.base&&i<=LN())go(i);else{VAR=null;go(i)}});
@@ -1221,6 +1238,7 @@ $('doLoad').onclick=()=>{
  closePaste();setGame(g);saveGame()};
 
 setGame((()=>{const lp=ls.get('lastPgn',null);return lp&&buildGame(lp)||DEF})());
+{const h=location.hash.slice(1);if(h==='profil'||h==='partien')view(h,true)}
 Store.init().then(()=>SRS.init()).then(()=>{renderGames();renderTraining();pump();const u=ls.get('ccUser','');if(!inClaude&&u&&Date.now()-ls.get('lastSync',0)>6*3600e3)syncChessCom(u,'100',true)});
 const roP=new ResizeObserver(()=>{if(!$('t-training').hidden)drawProfCharts()});roP.observe($('chRating'));
 }

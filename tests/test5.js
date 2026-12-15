@@ -9,7 +9,7 @@ setTimeout(async()=>{try{
  click($('errNext'));console.log('err:',$('mno').textContent,'|',$('mtag').textContent,'|',$('was').textContent.slice(0,200));
  click(d.querySelector('.tabs button[data-t=bericht]'));console.log('opening:',$('rOpen').textContent);
  console.log('errs:',[...$('rErrs').querySelectorAll('button')].map(b=>b.textContent).join(' || '));
- click(d.querySelector('.tabs button[data-t=training]'));
+ click(d.querySelector('.top-nav button[data-v=profil]'));
  console.log('meta:',$('tpMeta').textContent);console.log('tags:',[...$('tpList').querySelectorAll('summary')].map(x=>x.textContent).join(' | '));
  console.log('plan:',$('planTxt').textContent,'| due',$('srsDue').textContent,'all',$('srsAll').textContent);
  // eigene Fehler üben mit Denk-Routine
@@ -27,7 +27,7 @@ setTimeout(async()=>{try{
  // Lichess-Aufgabe (gestubbt)
  w.__lichess={game:{pgn:'e4 e5 Nf3 Nc6 Bc4 Nd4'},puzzle:{id:'abc',rating:900,themes:['fork'],initialPly:5,solution:['f3e5','d8g5','e5f7']}};
  w.localStorage.setItem('routine','false');
- click(d.querySelector('.tabs button[data-t=training]'));
+ click(d.querySelector('.top-nav button[data-v=profil]'));
  const lb=[...$('tpList').querySelectorAll('button')].find(x=>/Lichess/.test(x.textContent));console.log('lichess btn:',!!lb);
  click(lb);await wait(100);console.log('L:',$('pzSrc').textContent,'|',$('pzMsg').textContent.slice(0,80));
  pd('f3');pd('e5');await wait(600);console.log('after 1st:',$('pzMsg').textContent.slice(0,60),'| ply',$('mno').textContent);
