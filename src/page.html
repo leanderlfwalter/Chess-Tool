@@ -280,6 +280,7 @@ form.fq textarea{flex:1;resize:vertical;min-height:46px}
 .gi.on{border-color:var(--green);box-shadow:inset 3px 0 0 var(--green)}
 .gi b{display:block;overflow-wrap:anywhere}
 .gi small{color:var(--mute);font-size:13px}
+.gmeta{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.gmeta span{font-size:12.5px;line-height:1;padding:5px 8px;border-radius:999px;border:1px solid var(--line);color:var(--ink,#222);white-space:nowrap}.gmeta .fmt{background:rgba(0,0,0,.04)}.gmeta .me{font-weight:600}
 .gi .act{display:flex;gap:6px}
 .gi .act button{min-height:38px;font-size:14px}
 .gi .del{color:var(--bad)}
@@ -870,6 +871,16 @@ function recOf(){const h=G.h;return{id:G.id,white:name('w'),black:name('b'),date
 async function saveGame(){if(!G)return;try{await Store.save(recOf());Store.err=null}catch(e){Store.err='Speichern hat nicht geklappt.'}renderGames()}
 async function updateSaved(id,patch){const g=Store.games.find(x=>x.id===id);if(!g)return;try{await Store.save(Object.assign({},g,patch))}catch(e){}}
 let delAsk=null;
+function pgnHdr(pgn,k){const m=(pgn||'').match(new RegExp('\\['+k+' "([^"]*)"'));return m?m[1]:''}
+function tcLabel(t){if(!t)return'';if(/^1\/\d+/.test(t))return'Täglich';const m=t.match(/^(\d+)(?:\+(\d+))?$/);if(!m)return t;const sec=+m[1],inc=+(m[2]||0),base=sec<60?sec+' s':(sec%60?(sec/60).toFixed(1).replace('.',','):sec/60);return inc?base+'+'+inc:(sec<60?base:base+' Min')}
+function gameMeta(g){const out=[],t=g.tc||pgnHdr(g.pgn,'TimeControl');
+ if(t){const cl=g.timeClass||(g.sum&&g.sum.tcl)||(/^1\//.test(t)?'daily':tcClass(t));out.push(['fmt',tcLabel(t)+(TCN[cl]&&cl!=='daily'?' · '+TCN[cl]:'')])}
+ const m=(g.me||ME()||'').toLowerCase(),wh=(g.white||pgnHdr(g.pgn,'White')).toLowerCase()===m,bl=(g.black||pgnHdr(g.pgn,'Black')).toLowerCase()===m;
+ const we=+pgnHdr(g.pgn,'WhiteElo')||null,be=+pgnHdr(g.pgn,'BlackElo')||null;
+ let my=g.sum&&g.sum.myElo,op=g.sum&&g.sum.oppElo;if(!my&&!op){if(wh&&!bl){my=we;op=be}else if(bl&&!wh){my=be;op=we}}
+ if(my||op){if(wh!==bl||my&&op){out.push(['elo me','Du '+(my||'?')]);out.push(['elo','Gegner '+(op||'?')+(my&&op?' ('+(op-my>0?'+':'')+(op-my)+')':'')])}}
+ else if(we||be)out.push(['elo','Weiß '+(we||'?')+' · Schwarz '+(be||'?')]);
+ return out}
 function renderGames(){
  const L=$('gList');if(!L||$('t-partien').hidden)return;L.innerHTML='';
  $('gInfo').textContent=(Store.err?Store.err+' ':'')+(!Store.ready?'Lade gespeicherte Partien …':Store.db?'Gespeichert in deinem Claude-Konto, nur für dich sichtbar.':'Gespeichert in diesem Browser.');
@@ -878,6 +889,7 @@ function renderGames(){
  for(const g of Store.games){const d=document.createElement('div');d.className='gi'+(g.id===G.id?' on':'');
   const t=document.createElement('div');const b=document.createElement('b');b.textContent=recTitle(g);const sm=document.createElement('small');
   const dt=(g.date||'').replace(/(\d+)\.(\d+)\.(\d+)/,'$3.$2.$1');sm.textContent=[g.result,dt&&!/\?/.test(dt)?dt:'',g.lessons?'Lektionen vorhanden':''].filter(Boolean).join(' · ');t.append(b,sm);
+  const gm=gameMeta(g);if(gm.length){const m=document.createElement('div');m.className='gmeta';for(const[c,txt]of gm){const sp=document.createElement('span');sp.className=c;sp.textContent=txt;m.append(sp)}t.append(m)}
   const a=document.createElement('div');a.className='act';
   if(g.id!==G.id){const o=document.createElement('button');o.className='gh';o.textContent='Öffnen';o.onclick=()=>{const ng=buildGame(g.pgn);if(ng){if(g.me)ls.set('me',g.me);ng.sum=g.sum||null;setGame(ng);tab('bericht')}};a.append(o)}else{const s=document.createElement('span');s.className='mu';s.style.fontSize='13px';s.textContent='geöffnet';a.append(s)}
   const x=document.createElement('button');x.className='gh del';x.textContent=delAsk===g.id?'Wirklich löschen?':'Löschen';x.onclick=async()=>{if(delAsk!==g.id){delAsk=g.id;renderGames();return}delAsk=null;try{await Store.remove(g.id)}catch(e){Store.err='Löschen hat nicht geklappt.'}renderGames()};a.append(x);
