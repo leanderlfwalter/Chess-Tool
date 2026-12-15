@@ -664,10 +664,10 @@ $('trainBtn').onclick=()=>startPuzzles(trainList().map(itemFromPly).filter(Boole
 /* ---------- Engine ---------- */
 let eng=null,ready=false,job=null,tmp={},engDead=false;const waiters={};
 function prog(){if(!G)return;let n=0;for(let i=0;i<=G.N;i++)if(EV(i,G.P))n++;$('eprog').textContent=engDead?'Engine konnte nicht starten':n<=G.N?'Stockfish analysiert: '+n+' / '+(G.N+1):BA.total&&BA.done<BA.total?`Profil-Analyse im Hintergrund: ${BA.done} von ${BA.total} Partien`:''}
-const tried={},DEPTH_B=12;
-function nextJob(){const P=PL(),n=LN();for(const i of[cur,cur-1,cur+1])if(i>=0&&i<=n){const e=EV(i),f=P[i].ff;if(!e)return{f,d:DEPTH};if(!e.win&&e.d<DEPTH&&!tried[f]&&e.lines&&e.lines.length){tried[f]=1;return{f,d:DEPTH}}}
- for(let i=0;i<=n;i++)if(!EV(i))return{f:P[i].ff,d:DEPTH};for(let i=0;i<=G.N;i++)if(!EV(i,G.P))return{f:G.P[i].ff,d:DEPTH};const b=batchNextFen();return b?{f:b,d:DEPTH_B}:null}
-function pump(){if(!ready||job||!G)return;const j=nextJob();if(!j)return;job=j.f;tmp={};eng.postMessage('position fen '+j.f);eng.postMessage('go depth '+j.d)}
+const tried={},DEPTH_B=12;let mpv=3,jobB=false,nB=0;
+function nextJob(){const P=PL(),n=LN();for(const i of[cur,cur-1,cur+1])if(i>=0&&i<=n){const e=EV(i),f=P[i].ff;if(!e)return{f,d:DEPTH};if(!e.win&&(e.d<DEPTH||(e.lines&&e.lines.length===1&&e.best))&&!tried[f]&&e.lines&&e.lines.length){tried[f]=1;return{f,d:DEPTH}}}
+ for(let i=0;i<=n;i++)if(!EV(i))return{f:P[i].ff,d:DEPTH};for(let i=0;i<=G.N;i++)if(!EV(i,G.P))return{f:G.P[i].ff,d:DEPTH};const b=batchNextFen();return b?{f:b,d:DEPTH_B,m:1}:null}
+function pump(){if(!ready||job||!G)return;const j=nextJob();if(!j)return;job=j.f;jobB=j.m===1;tmp={};const m=j.m||3;if(m!==mpv){mpv=m;eng.postMessage('setoption name MultiPV value '+m)}eng.postMessage('position fen '+j.f);eng.postMessage('go depth '+j.d)}
 let rT=null;
 function onLine(l){
  if(l==='uciok'){eng.postMessage('setoption name Hash value 32');eng.postMessage('setoption name MultiPV value 3');eng.postMessage('isready');return}
@@ -678,6 +678,7 @@ function onLine(l){
   const lines=[1,2,3].map(k=>tmp[k]).filter(Boolean).map(t=>{const o={pv:t.pv};if(t.t==='mate')o.m=t.v*sw;else o.cp=t.v*sw;return o});
   const e={d:tmp[1]?tmp[1].d:0,best:bm&&bm!=='(none)'?bm:null,lines};if(lines[0]){if(lines[0].m!=null)e.m=lines[0].m;else e.cp=lines[0].cp}else e.cp=0;
   EVS[f]=e;if(IDB.ok)IDB.set('ev',f,e);else ls.set('sfev3',EVS);job=null;(waiters[f]||[]).forEach(r=>r());delete waiters[f];
+  if(jobB&&!PL().some(q=>q.ff===f)){if(++nB%25===0)prog();pump();return}
   const near=PL().some((q,i)=>q.ff===f&&Math.abs(i-cur)<=1);
   clearTimeout(rT);if(near&&!drag&&!sel){renderMoves();render()}else rT=setTimeout(()=>{if(near&&!drag&&!sel){renderMoves();render()}else light()},300);
   pump();schedAuto()}
@@ -961,7 +962,7 @@ function pzPly(c,mv,pre){return mkPly(c,mv,pre)}
 function puzzleAttempt(from,to){
  const it=PZ.items[PZ.k],p=PZ.line[cur],c=new Chess(p.ff),pre=p.ff.split(' '),mv=c.move({from,to,promotion:'q'});if(!mv){render();return}
  const u=mv.from+mv.to+(mv.promotion||'');let ok;
- if(it.src==='lichess'){ok=u===it.sol[PZ.step]||c.in_checkmate()}else ok=(it.good||[]).includes(u);
+ if(it.src==='lichess'){ok=u===it.sol[PZ.step]||c.in_checkmate()}else ok=(it.good||[]).includes(u)||goodMoves(cur).includes(u);
  if(!ok){PZ.tries++;PZ.state='wrong';PZ.last=mv.san;if(PZ.tries>=2)PZ.hint=true;render();return}
  PZ.line=PZ.line.slice(0,cur+1).concat([pzPly(c,mv,pre)]);cur++;PZ.last=mv.san;
  if(it.src==='lichess'){PZ.step++;if(PZ.step<it.sol.length&&!c.in_checkmate()){const r=it.sol[PZ.step];const pre2=c.fen().split(' ');const m2=c.move({from:r.slice(0,2),to:r.slice(2,4),promotion:r[4]||'q'});PZ.step++;render();setTimeout(()=>{if(!PZ)return;PZ.line.push(pzPly(c,m2,pre2));cur++;PZ.state=PZ.step>=it.sol.length?'right':'ask';if(PZ.state==='right')finishPz(true);render();pump()},450);return}}
