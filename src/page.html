@@ -949,7 +949,7 @@ $('pzHint').onclick=()=>{if(!PZ)return;PZ.hint=true;render()};
 $('pzSol').onclick=()=>{if(!PZ)return;const it=PZ.items[PZ.k];PZ.state='solved';PZ.tries++;if(it.src!=='lichess')SRS.rate(it.id,false);render()};
 $('pzNext').onclick=()=>{if(!PZ)return;if(PZ.k>=PZ.items.length-1){PZ.done=true;render();return}PZ.k++;setupPuzzle()};
 $('pzEnd').onclick=()=>{if(!PZ)return;const b=PZ.back;PZ=null;VAR=b.VAR;flip=mySide()==='b';cur=Math.min(b.cur,LN());render();renderTraining()};
-function lichessSet(tag,n){const T=TAGS[tag];return Array.from({length:n},()=>({src:'lichess',theme:T?T.slug:tag,tag,diff:'easier'}))}
+function lichessSet(tag,n){const T=TAGS[tag];return Array.from({length:n},()=>({src:'lichess',theme:T?T.slug:tag,tag,diff:'easiest'}))}
 
 /* ---------- Training-Tab ---------- */
 function profile(){const tot={},accs=[];let games=0,mist=0;const use=(sum,title)=>{if(!sum||!sum.side)return;games++;const t=sum.tags[sum.side]||{};for(const k in t){tot[k]=(tot[k]||0)+t[k];mist+=t[k]}if(sum.acc&&sum.acc[sum.side]!=null)accs.push({a:sum.acc[sum.side],t:title,d:sum.date})};
