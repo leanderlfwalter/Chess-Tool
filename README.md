@@ -9,6 +9,11 @@ Schach-Partieanalyse, die komplett im Browser läuft. Du fügst eine Partie als 
 - **Spielbericht:** Genauigkeit pro Spieler (Lichess-Methode) und eine daraus geschätzte Partie-Elo, dazu die Liste aller groben Fehler.
 - **Lektionen:** Claude fasst die Fehler und verpassten Chancen der eingefügten Partie zu höchstens drei Lektionen zusammen, jeweils mit konkreter Übung, plus den Themen, die du gezielt lernen solltest.
 - **Meine Partien:** Eingefügte Partien werden gespeichert (in claude.ai im eigenen Konto, sonst im Browser) und lassen sich jederzeit wieder öffnen oder löschen.
+- **Fehler-Motive:** Jeder Fehler bekommt eine Ursache, etwa „Ungedeckte Figur“, „Drohung ignoriert“, „Gabel zugelassen“, „Freies Material nicht genommen“ oder „Grundreihenmatt“, mit Erklärung und Erkennungsregel.
+- **Training-Tab:** Schwächenprofil über alle gespeicherten Partien, Theorie-Karten pro Motiv mit Links zu Lichess-Aufgaben und Wikipedia, Tagesplan.
+- **Wiederholung:** Eigene Fehler als Aufgaben mit Spaced Repetition (richtig gelöst kommt nach Tagen wieder, falsch gelöst sofort).
+- **Denk-Routine:** Vor jeder Aufgabe erst bedrohte eigene und gewinnbare gegnerische Figuren antippen.
+- **Datenquellen:** Lichess-Aufgaben nach Motiv (`/api/puzzle/next`), Eröffnungsnamen und Buchzüge aus [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings) (CC0), Endspiel-Ergebnisse aus der Lichess-Syzygy-Tablebase. Lichess-Aufgaben und Tablebase laufen nur außerhalb von claude.ai.
 - **Übungsmodus:** Die eigenen Fehler werden zu Aufgaben: Finde in der Stellung einen besseren Zug, mit Tipp und Lösung.
 - **Geschlagene Figuren:** Spielerleisten wie bei Chess.com zeigen die geschlagenen Figuren und den Materialvorsprung (Bauer 1, Springer und Läufer 3, Turm 5, Dame 9).
 - **Was-wäre-wenn:** Eigene Züge spielst du per Klick auf Figur und Zielfeld. Stockfish bewertet das Szenario, und die Seite vergleicht es mit der echten Partie. Die Antwort der Engine lässt sich mit einem Klick spielen.
@@ -20,6 +25,7 @@ Schach-Partieanalyse, die komplett im Browser läuft. Du fügst eine Partie als 
 site/        fertige statische Website (index.html, Engine, chess.js)
 src/         Quelle: page.html (Vorlage), build.py, Kommentare zur Beispielpartie
 analysis/    schriftliche Analyse der Beispielpartie
+tests/       Logiktests mit jsdom und künstlichen Engine-Daten
 netlify.toml Netlify veröffentlicht den Ordner site/
 ```
 
@@ -41,4 +47,5 @@ In claude.ai laufen die Erklärungen über die eingebaute Claude-Anbindung. Auf 
 ## Lizenzen der eingebundenen Komponenten
 
 - `site/stockfish-19-lite-single.*`: [Stockfish](https://stockfishchess.org/) in der Browser-Version von [stockfish.js](https://github.com/nmrugg/stockfish.js), GPLv3 (siehe `site/STOCKFISH-LICENSE.txt`). Der Quellcode ist in den verlinkten Repos verfügbar.
+- `site/openings.json`: aus [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings), CC0 (siehe `site/OPENINGS-LICENSE.txt`).
 - `site/chess-0.10.3.js`: [chess.js](https://github.com/jhlywa/chess.js) 0.10.3, BSD-2-Clause.
