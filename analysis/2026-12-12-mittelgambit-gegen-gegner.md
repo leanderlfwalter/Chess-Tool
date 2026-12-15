@@ -1,8 +1,8 @@
-# Partieanalyse: 8jw1 vs. LeanderWalter (0-1)
+# Partieanalyse: Gegner vs. LeanderWalter (0-1)
 
 | Partiedaten | |
 | --- | --- |
-| Weiß | 8jw1 (690) |
+| Weiß | Gegner (690) |
 | Schwarz | LeanderWalter (660) |
 | Datum | 12.12.2026, Chess.com Live |
 | Bedenkzeit | 3+2 (Blitz) |
