@@ -6,7 +6,7 @@ Schach-Partieanalyse, die komplett im Browser läuft. Du fügst eine Partie als 
 
 - **Engine-Bewertung:** Stockfish 19 (lite) läuft per WebAssembly direkt im Browser. Pro Stellung gibt es einen Bewertungsbalken, eine Kurve über die ganze Partie und die drei besten Züge mit Hauptvariante.
 - **Zugurteile:** Jeder Zug wird als bester Zug, guter Zug, Ungenauigkeit, Fehler oder Patzer eingestuft. Zwei Knöpfe springen direkt zum vorherigen oder nächsten groben Fehler.
-- **Spielbericht:** Genauigkeit pro Spieler (Lichess-Methode) und eine daraus geschätzte Partie-Elo, dazu die Liste aller groben Fehler.
+- **Spielbericht:** Genauigkeit pro Spieler (Lichess-Formel mit Volatilitätsgewichtung) im Vergleich zum Schnitt aller Spieler in den eigenen Partien, dazu die Liste aller groben Fehler. Eine Partie-Elo aus einer einzelnen Partie wird bewusst nicht angezeigt, weil sie in Tests mit echten Daten kaum mit der Wertung zusammenhing (r ≈ 0,03).
 - **Lektionen:** Claude fasst die Fehler und verpassten Chancen der eingefügten Partie zu höchstens drei Lektionen zusammen, jeweils mit konkreter Übung, plus den Themen, die du gezielt lernen solltest.
 - **Meine Partien:** Eingefügte Partien werden gespeichert (in claude.ai im eigenen Konto, sonst im Browser) und lassen sich jederzeit wieder öffnen oder löschen.
 - **Fehler-Motive:** Jeder Fehler bekommt eine Ursache, etwa „Ungedeckte Figur“, „Drohung ignoriert“, „Gabel zugelassen“, „Freies Material nicht genommen“ oder „Grundreihenmatt“, mit Erklärung und Erkennungsregel.
