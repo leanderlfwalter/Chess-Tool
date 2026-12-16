@@ -1035,6 +1035,14 @@ const Store={db:null,col:null,ready:false,games:[],
   this.games=this.games.filter(x=>x.id!==rec.id);this.games.unshift(rec)},
  async remove(id){if(this.db){await this.db.doc(this.col+'/'+id).delete()}else if(IDB.ok){await IDB.del('games',id)}else ls.set('games',ls.get('games',[]).filter(x=>x.id!==id));this.games=this.games.filter(x=>x.id!==id)}};
 function recOf(){const h=G.h;return{id:G.id,white:name('w'),black:name('b'),date:h.Date||'',result:h.Result||'*',me:ME(),pgn:G.pgn,savedAt:Date.now(),lessons:LES[G.id]||null,sum:G.sum||null}}
+/* deine letzten Chess.com-Partien, fest eingebaut (Gegner anonymisiert); werden einmalig in die Bibliothek gelegt */
+const SEED=/*SEED*/[];
+async function seedGames(){if(!SEED.length)return 0;
+ const k=p=>((p||'').match(/\[UTCDate "([^"]*)/)||[])[1]+'|'+((p||'').match(/\[UTCTime "([^"]*)/)||[])[1];
+ const have=new Set(Store.games.map(g=>k(g.pgn))),done=new Set(ls.get('seeded',[]));let n=0;
+ for(const p of SEED){const key=k(p);if(done.has(key))continue;done.add(key);if(have.has(key))continue;const g=buildGame(p);if(!g||Store.games.some(x=>x.id===g.id))continue;
+  await Store.save({id:g.id,white:g.h.White||'?',black:g.h.Black||'?',date:g.h.Date||'',result:g.h.Result||'*',me:ME()||'LeanderWalter',pgn:p,savedAt:Date.now(),src:'chess.com',sum:null,lessons:null});n++}
+ ls.set('seeded',[...done]);return n}
 async function saveGame(){if(!G)return;try{await Store.save(recOf());Store.err=null}catch(e){Store.err='Speichern hat nicht geklappt.'}renderGames()}
 async function updateSaved(id,patch){const g=Store.games.find(x=>x.id===id);if(!g)return;try{await Store.save(Object.assign({},g,patch))}catch(e){}}
 let delAsk=null;
@@ -1418,7 +1426,7 @@ $('doLoad').onclick=()=>{
 
 setGame((()=>{const lp=ls.get('lastPgn',null);return lp&&buildGame(lp)||DEF})());
 {const h=location.hash.slice(1);if(h==='profil'||h==='partien')view(h,true)}
-Store.init().then(()=>SRS.init()).then(()=>{renderGames();renderTraining();pump();const u=ls.get('ccUser','');if(!inClaude&&u&&Date.now()-ls.get('lastSync',0)>6*3600e3)syncChessCom(u,'100',true)});
+Store.init().then(()=>SRS.init()).then(()=>seedGames()).catch(()=>0).then(()=>{renderGames();renderTraining();pump();const u=ls.get('ccUser','');if(!inClaude&&u&&Date.now()-ls.get('lastSync',0)>6*3600e3)syncChessCom(u,'100',true)});
 const roP=new ResizeObserver(()=>{if(!$('t-training').hidden)drawProfCharts()});roP.observe($('chRating'));
 }
 </script>
