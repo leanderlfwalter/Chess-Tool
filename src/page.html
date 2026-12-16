@@ -561,8 +561,8 @@ function whyMove(ff,l){const u=l.pv[0],F=mvFacts(ff,u);if(!F)return{lines:[],chi
  if(F.promo){L.push('Wandelt in '+(F.promo==='q'?'eine Dame':NOM[F.promo])+' um.');C.push(['Umwandlung',1])}
  if(F.check&&!m){L.push('Gibt Schach.');C.push(['Schach',0])}
  if(F.attacks.length>=2&&!F.mate){L.push(`Greift ${joinDe(F.attacks.slice(0,3).map(([k,q])=>NOM[k]+' '+q))} gleichzeitig an.`);C.push(['Doppelangriff',1])}
- if(F.saved.length){const[k,q,mvd]=F.saved[0];L.push(mvd?`Bringt ${ACC[k]} ${q} in Sicherheit.`:`Deckt ${ACC[k]} ${q}.`);C.push([NOM[k]+' sicher',0])}
- if(!m&&!F.mate){if(g.gain>=1&&!(F.cap&&F.capFree&&g.gain===PV[F.cap]&&g.n===1)){L.push(`${ln(g.n)}: ${CN[F.side]} gewinnt ${matW(g.gain)}.`);C.push(['+'+({1:'Bauer',2:'2 Bauern',3:'Figur',5:'Turm',9:'Dame'}[g.gain]||g.gain),1])}
+ if(F.saved.length){const[k,q,mvd]=F.saved[0];L.push(mvd?`Bringt ${ACC[k]} ${q} in Sicherheit.`:`Sichert ${ACC[k]} ${q}.`);C.push([NOM[k]+' sicher',0])}
+ if(!m&&!F.mate){if(g.gain>=1&&!(F.cap&&g.gain===PV[F.cap]&&g.n===1)){L.push(`${ln(g.n)}: ${CN[F.side]} gewinnt ${matW(g.gain)}.`);C.push(['+'+({1:'Bauer',2:'2 Bauern',3:'Figur',5:'Turm',9:'Dame'}[g.gain]||g.gain),1])}
   else if(g.gain<=-1){L.push(`Gibt ${matW(-g.gain)} her (${ln(g.n)}).`);C.push(['Opfer',1])}}
  if(!L.length)L.push(`Stellungszug. Engine-Plan: ${ln(Math.min(g.sans.length,5))}.`);
  return{lines:L.slice(0,3),chips:C.slice(0,3),F,g,m}}
