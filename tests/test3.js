@@ -10,11 +10,11 @@ setTimeout(()=>{try{
  pd(d.querySelector('.sq[data-s='+m.from+']'));console.log('targets shown:',d.querySelectorAll('.sq.tm,.sq.tc').length);
  pd(d.querySelector('.sq[data-s='+m.to+']'));
  console.log('scenario:',$('mno').textContent,'| backGame:',$('backGame').hidden,$('backGame').textContent);
- click($('prev'));console.log('after ◀:',$('mno').textContent,'| var hidden:',$('var').hidden,'| backGame hidden:',$('backGame').hidden);
+ click($('prev'));console.log('after ◀:',$('mno').textContent,'| var hidden:',$('vbar').hidden,'| backGame hidden:',$('backGame').hidden);
  click($('next'));console.log('after ▶ (Partie):',$('mno').textContent);
  // erneut Szenario und Zur Partie
  click($('prev'));pd(d.querySelector('.sq[data-s='+m.from+']'));pd(d.querySelector('.sq[data-s='+m.to+']'));
- click($('backGame'));console.log('after Zur Partie:',$('mno').textContent,'| var hidden:',$('var').hidden);
+ click($('backGame'));console.log('after Zur Partie:',$('mno').textContent,'| var hidden:',$('vbar').hidden);
  // Klick auf eigene Figur zweimal = abwählen
  const own=d.querySelector('.sq .pc')?.parentNode;
  }catch(e){errors.push('TEST '+e.stack)}
