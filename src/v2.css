@@ -181,3 +181,8 @@ textarea,input[type=text],input[type=password],.flt select,.flt input{border-rad
 
 /* Aufgaben-Karte */
 .hl2{border:1px solid color-mix(in oklab,var(--acc) 50%,transparent)!important;background:color-mix(in oklab,var(--acc) 6%,var(--card))!important;border-radius:var(--r)!important;margin:4px}
+#graph .g0{fill:light-dark(#2b2e34,#202329)}
+#graph .g1{fill:light-dark(#f3f4f6,#cfd3da)}
+#graph .gm{stroke:light-dark(rgba(120,125,135,.7),rgba(140,146,156,.6))}
+#graph .gc{stroke:var(--acc)}
+#graph .gd{stroke:var(--card);stroke-width:1.5}

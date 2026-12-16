@@ -458,7 +458,7 @@ const KEY={k:'pk',q:'pq',r:'pr',b:'pb',n:'pn',p:'pp'};
 const PV={p:1,n:3,b:3,r:5,q:9,k:0};
 const START={p:8,n:2,b:2,r:2,q:1};
 const CL={book:['Buchzug','#8a6d3b',''],best:['Bester Zug','#1f6fd6',''],good:['Guter Zug','#3f8f3a',''],inacc:['Ungenauigkeit','#c89400','?!'],mist:['Fehler','#e8702a','?'],blun:['Patzer','#c9302c','??']};
-const COL={e:'#1f6fd6',e2:'#7aa6e8',g:'#2f9e44'};
+const COL={e:'#3b82f6',e2:'#93b4ee',g:'#22c55e',h2:'#a78bfa',h3:'#f59e0b'};let HOVL=null;
 const DEPTH=15;
 const $=id=>document.getElementById(id);
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -620,8 +620,9 @@ function drawBoard(){
   h+=`<div class="${cls}" data-s="${n}">${inner}</div>`}
  $('board').innerHTML=h;
  const arr=[];
- if(e&&e.lines&&!spoiler()){e.lines.forEach((l,k)=>{if(k>0&&openCand['cand|'+p.ff+'|'+l.pv[0]])arr.push([l.pv[0].slice(0,2),l.pv[0].slice(2,4),'e2'])});if(e.best)arr.push([e.best.slice(0,2),e.best.slice(2,4),'e'])}
- if(cbq==='inacc'||cbq==='mist'||cbq==='blun'){const e0=EV(cur-1);if(e0&&e0.best&&!spoiler())arr.unshift([e0.best.slice(0,2),e0.best.slice(2,4),'g'])}
+ if(HOVL&&HOVL.ff===p.ff){HOVL.pv.slice(0,3).forEach((u,k)=>arr.push([u.slice(0,2),u.slice(2,4),['e','h2','h3'][k]]))}
+ else if(e&&e.lines&&!spoiler()){e.lines.forEach((l,k)=>{if(k>0&&openCand['cand|'+p.ff+'|'+l.pv[0]])arr.push([l.pv[0].slice(0,2),l.pv[0].slice(2,4),'e2'])});if(e.best)arr.push([e.best.slice(0,2),e.best.slice(2,4),'e'])}
+ if(!HOVL&&(cbq==='inacc'||cbq==='mist'||cbq==='blun')){const e0=EV(cur-1);if(e0&&e0.best&&!spoiler())arr.unshift([e0.best.slice(0,2),e0.best.slice(2,4),'g'])}
  $('arrows').innerHTML='<defs>'+Object.entries(COL).map(([k,c])=>`<marker id="m${k}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3" markerHeight="3" orient="auto"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`).join('')+'</defs>'+arr.map(a=>arrow(...a)).join('');
  playerBar(flip?$('plBot'):$('plTop'),'b');playerBar(flip?$('plTop'):$('plBot'),'w');
 }
@@ -636,12 +637,12 @@ function drawGraph(){
  if(!G)return;const s=$('graph'),W=s.clientWidth||600,H=s.clientHeight||96,N=G.N,M=G.P;s.setAttribute('viewBox',`0 0 ${W} ${H}`);
  const NX=Math.max(N,LN()),x=i=>i/NX*W,y=(i,P=M)=>H-(wfrac(EV(i,P))*H);
  const pts=[];for(let i=0;i<=N;i++)if(EV(i,M))pts.push([x(i),y(i)]);
- let h=`<rect width="${W}" height="${H}" fill="#3a3a36"/>`;
- if(pts.length>1)h+=`<path d="M${pts[0][0]} ${H}L${pts.map(p=>p.join(' ')).join('L')}L${pts[pts.length-1][0]} ${H}Z" fill="#f4f2ea"/>`;
- h+=`<line x1="0" x2="${W}" y1="${H/2}" y2="${H/2}" stroke="#888" stroke-dasharray="4 4"/>`;
- if(VAR){const vp=[];for(let i=VAR.base;i<=LN();i++)if(EV(i))vp.push(x(i)+' '+y(i,VAR.line));if(vp.length>1)h+=`<polyline points="${vp.join(' ')}" fill="none" stroke="#e8702a" stroke-width="3" stroke-dasharray="6 4"/>`}
- h+=`<line x1="${x(cur)}" x2="${x(cur)}" y1="0" y2="${H}" stroke="#e8702a" stroke-width="2.5"/>`;
- for(let i=1;i<=N;i++){const c=classify(i,M);if(c==='blun'||c==='mist')h+=`<circle cx="${x(i)}" cy="${y(i)}" r="5" fill="${CL[c][1]}" stroke="#fff" stroke-width="1.5"/>`}
+ let h=`<rect class="g0" width="${W}" height="${H}"/>`;
+ if(pts.length>1)h+=`<path d="M${pts[0][0]} ${H}L${pts.map(p=>p.join(' ')).join('L')}L${pts[pts.length-1][0]} ${H}Z" class="g1"/>`;
+ h+=`<line class="gm" x1="0" x2="${W}" y1="${H/2}" y2="${H/2}" stroke-dasharray="3 5"/>`;
+ if(VAR){const vp=[];for(let i=VAR.base;i<=LN();i++)if(EV(i))vp.push(x(i)+' '+y(i,VAR.line));if(vp.length>1)h+=`<polyline points="${vp.join(' ')}" fill="none" stroke="#ff7a2f" stroke-width="2.5" stroke-dasharray="5 4"/>`}
+ h+=`<line class="gc" x1="${x(cur)}" x2="${x(cur)}" y1="0" y2="${H}" stroke-width="2"/>`;
+ for(let i=1;i<=N;i++){const c=classify(i,M);if(c==='blun'||c==='mist')h+=`<circle cx="${x(i)}" cy="${y(i)}" r="4.5" fill="${CL[c][1]}" class="gd"/>`}
  s.innerHTML=h;
 }
 
@@ -706,6 +707,7 @@ function renderTop(p,e){
   w.append(ul,ln,tx,row);
   if(openCand[key])d.open=true;
   d.addEventListener('toggle',()=>{openCand[key]=d.open;drawBoard()});
+  s.addEventListener('mouseenter',()=>{HOVL={ff:p.ff,pv:l.pv};drawBoard()});s.addEventListener('mouseleave',()=>{HOVL=null;drawBoard()});
   tp.append(d)})}
 function renderMoves(){let mh='';const P=G.P;
  const vrow=(a,b)=>{let h='';VARS.forEach((v,vi)=>{if(v.base+1<a||v.base+1>b)return;h+='<div class="vl">';for(let k=v.base+1;k<v.line.length;k++){const q=v.line[k];h+=`<button data-v="${vi}" data-k="${k}">${q.w?q.n+'. ':k===v.base+1?q.n+'… ':''}${esc(q.san)}</button>`}h+='</div>'});return h};
@@ -775,7 +777,7 @@ $('graph').addEventListener('click',e=>{const r=$('graph').getBoundingClientRect
 $('first').onclick=()=>go(0);$('last').onclick=()=>go(LN());$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);
 $('errPrev').onclick=()=>jumpErr(-1);$('errNext').onclick=()=>jumpErr(1);
 $('flip').onclick=()=>{flip=!flip;drawBoard();drawBar()};
-document.addEventListener('keydown',e=>{if(!$('paste').hidden){if(e.key==='Escape')closePaste();return}if(e.target.closest&&e.target.closest('textarea,input'))return;if(e.key==='ArrowRight'){if(e.shiftKey&&VAR)contGame();else go(cur+1);e.preventDefault()}else if(e.key==='ArrowLeft'){go(cur-1);e.preventDefault()}else if(e.key==='Home')go(0);else if(e.key==='End')go(LN());else if(e.key==='Escape'){if(sel){sel=null;targets=[];drawBoard()}else if(VAR)exitVar()}});
+document.addEventListener('keydown',e=>{if(!$('paste').hidden){if(e.key==='Escape')closePaste();return}if(e.target.closest&&e.target.closest('textarea,input'))return;if(e.key==='ArrowRight'){if(e.shiftKey&&VAR)contGame();else go(cur+1);e.preventDefault()}else if(e.key==='ArrowLeft'){if(e.shiftKey&&VAR)go(VAR.base);else go(cur-1);e.preventDefault()}else if(e.key==='Home')go(0);else if(e.key==='End')go(LN());else if(e.key==='Escape'){if(sel){sel=null;targets=[];drawBoard()}else if(VAR)exitVar()}});
 const ro=new ResizeObserver(drawGraph);ro.observe($('graph'));
 
 /* ---------- Eigene Züge / Szenario ---------- */
