@@ -6,7 +6,7 @@
 <title>Schach-Analyse</title>
 <meta name="claude:search" content="Schach-Analyse und Lernwerkzeug: Eine Partie als PGN einfügen und Zug für Zug auf einem Brett mit gezeichneten Staunton-Figuren nachspielen. Stockfish bewertet jede Stellung, ein Spielbericht zeigt die Genauigkeit im Vergleich zum Schnitt, Knöpfe springen zu groben Fehlern, und ein Übungsmodus lässt einen bei den eigenen Fehlern den besseren Zug selbst finden. Claude erklärt Züge in einfacher Sprache. Ähnlich der Partieanalyse von Chess.com oder Lichess.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f3f2ec,#181a16);--card:light-dark(#ffffff,#22251f);--soft:light-dark(#f1f1ea,#2b2f27);--ink:light-dark(#1b1d18,#ecece4);--mute:light-dark(#5c6056,#a3a79b);--line:light-dark(#dddcd2,#363a31);--lt:#eeeed2;--dk:#769656;--acc:#e8702a;--eng:#1f6fd6;--good:#3f8f3a;--bad:#c9302c;--hl:rgba(246,211,60,.55);--green:#2c3a22}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -121,11 +121,12 @@ use.b{--f:url(#gb);--s:#0a0a0a;--d:#d8d2c2}
 .view>.card{max-width:1000px;margin:0 auto}
 @media(max-width:600px){.top-nav .brand{display:none}.top-nav nav button{padding:0 10px}}
 </style>
-<header class="top-nav"><div class="in"><span class="brand">Schach-Training</span><nav aria-label="Hauptbereiche"><button data-v="analyse" aria-current="page">Analyse</button><button data-v="profil">Profil</button><button data-v="partien">Partien</button></nav><button class="btn" id="openPaste">Neue Partie</button></div></header>
+<header class="top-nav"><div class="in"><span class="brand">Schach-Training</span><nav aria-label="Hauptbereiche"><button data-v="analyse" aria-current="page">Analyse</button><button data-v="profil">Profil</button><button data-v="partien">Partien</button></nav><span class="sp1"></span><button class="btn" id="openPaste">+ Neue Partie</button></div></header>
 <main id="v-analyse">
 <section aria-label="Brett">
 <div class="bwrap">
 <div class="pl" id="plTop"></div>
+<div class="vpill" id="vpill" hidden><button id="backGame" title="Zurück an deine Stelle (Esc)">↩ <span id="vpBackT"></span></button><button id="vbCont" title="Partie weiter (Shift + →)">Partie weiter ▶</button></div>
 <div class="evb" id="evb" title="Engine-Bewertung"><i id="evw"></i><b class="tp" id="evt"></b><b class="bt" id="evbt"></b></div>
 <div class="bw"><div id="board" role="img" aria-label="Schachbrett"></div><svg id="arrows" viewBox="0 0 800 800" aria-hidden="true"></svg></div>
 <div class="pl" id="plBot"></div>
@@ -140,10 +141,9 @@ use.b{--f:url(#gb);--s:#0a0a0a;--d:#d8d2c2}
 <div class="vh"><span class="pill" id="vbPill">Variante</span><span id="vbHead"></span></div>
 <div class="vline" id="vbLine"></div>
 <div class="vcmp" id="vbCmp"></div>
-<div class="vrow" id="vbRow"><button class="gh" id="vbPlay">▶ Engine spielt weiter</button><button class="gh" id="backGame" title="Esc">↩ Zurück</button><button class="btn" id="vbCont" title="Shift + →">Partie weiter ▶</button></div>
+<div class="vrow" id="vbRow"><button class="gh" id="vbPlay">▶ Engine spielt weiter</button></div>
 <div class="vother" id="vbOther"></div>
 </div>
-<p class="tip mu" id="vtip">Figur ziehen, um einen anderen Zug auszuprobieren.</p>
 <svg id="graph" role="img" aria-label="Bewertungsverlauf der Partie, klicken springt zum Zug"></svg>
 <span id="eprog" class="mu">Engine startet …</span>
 </section>
@@ -416,12 +416,6 @@ table.ot{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:6px}
 <p class="mu" id="lichessNote" hidden style="font-size:13px;margin:10px 0 0">Chess.com-Import, Lichess-Aufgaben und Endspiel-Datenbank laufen auf chess-tool.netlify.app. Hier in claude.ai blockiert die Seite Anfragen an fremde Server. Partien kannst du hier per PGN-Datei unter „Neue Partie“ importieren, deine Daten liegen dann in deinem Claude-Konto.</p>
 <p class="mu" style="font-size:12px;margin:12px 0 0">Quellen: Partien über die öffentliche Chess.com-Schnittstelle, Aufgaben und Eröffnungsnamen von <a href="https://lichess.org" target="_blank" rel="noopener">Lichess</a> (CC0), Endspiel-Datenbank: Lichess-Syzygy-Tablebase, Bewertung: Stockfish.</p>
 </div></div>
-<div class="row"><button class="btn" id="srsBtn">Fällige üben</button><button class="gh" id="allBtn">Alle meine Fehler</button></div>
-<p class="mu" style="font-size:13px;margin:8px 0 0">Richtig gelöst kommt eine Aufgabe erst nach Tagen wieder, falsch gelöst schon in derselben Sitzung.</p>
-<label><input type="checkbox" id="routine">Denk-Routine vor jeder Aufgabe (bedrohte und gewinnbare Figuren finden)</label>
-<p class="mu" id="lichessNote" hidden style="font-size:13px;margin:10px 0 0">Lichess-Aufgaben und die Endspiel-Datenbank laufen auf chess-tool.netlify.app. Hier in claude.ai blockiert die Seite Anfragen an fremde Server.</p>
-<p class="mu" style="font-size:12px;margin:12px 0 0">Quellen: Aufgaben und Eröffnungsnamen von <a href="https://lichess.org" target="_blank" rel="noopener">Lichess</a> (gemeinfrei, CC0), Endspiel-Datenbank: Lichess-Syzygy-Tablebase, Bewertung: Stockfish.</p>
-</div></div>
 <div id="t-partien" class="view" hidden><div class="card">
 <div class="gh2"><h2>Meine Partien</h2><button class="btn" id="newGame2">Partie einfügen</button></div>
 <p class="mu" id="gInfo" style="font-size:14px;margin:6px 0 0"></p>
@@ -452,6 +446,9 @@ table.ot{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:6px}
 </div>
 </div>
 
+<style id="v2">
+/*V2CSS*/
+</style>
 <script src="chess-0.10.3.js"></script>
 <script>
 {
@@ -836,7 +833,7 @@ function vName(v,max=4){const L=v.line,b=v.base;return numbered(L[b].ff,L.slice(
 function renderVar(){
  const bar=$('vbar'),on=!!VAR&&!PZ,saved=!VAR&&!PZ&&G?VARS.filter(v=>v.base===cur||v.ret===cur):[];
  document.querySelector('.bw').classList.toggle('var',on);
- bar.hidden=!on&&!saved.length;$('vtip').hidden=on||!!PZ;bar.classList.toggle('saved',!on);
+ bar.hidden=!on&&!saved.length;$('vpill').hidden=!on;bar.classList.toggle('saved',!on);
  $('vbRow').hidden=!on;const O=$('vbOther');O.innerHTML='';$('vbLine').innerHTML='';$('vbCmp').textContent='';
  const chip=(v,lbl)=>{const b=document.createElement('button');const t=document.createElement('b');t.textContent=vName(v);b.append(t,vEnd(v));b.title=lbl;b.onclick=()=>{VAR=v;go(v.base+1)};return b};
  if(!on){if(saved.length){$('vbPill').textContent='Deine Varianten';$('vbHead').textContent='';saved.forEach(v=>O.append(chip(v,'Variante öffnen')))}return}
@@ -851,7 +848,7 @@ function renderVar(){
   if(a!=null&&g!=null){const d=(a-g)*(side==='w'?1:-1),who=mySide()===side?'dich':CN[side];if(d>=30)ch('+'+(d/100).toFixed(1)+' für '+who,'up');else if(d<=-30)ch('−'+(-d/100).toFixed(1)+' für '+who,'dn');else ch('gleichwertig')}}
  const e=EV(cur),pb=$('vbPlay');
  if(AP){pb.textContent='⏸ Anhalten';pb.disabled=false}else{pb.textContent=L[cur].over?'Schachmatt':e&&e.lines&&e.lines[0]?'▶ Engine spielt weiter':'Engine rechnet …';pb.disabled=!!L[cur].over||!(e&&e.lines&&e.lines[0])}
- const r=Math.min(VAR.ret,G.N);$('backGame').textContent='↩ '+(r?mvName(G.P[r]):'Start');$('vbCont').textContent=r<G.N?'Partie weiter: '+mvName(G.P[r+1])+' ▶':'Partie-Ende';$('vbCont').disabled=r>=G.N;
+ const r=Math.min(VAR.ret,G.N);$('vpBackT').textContent=r?mvName(G.P[r]):'Start';$('vbCont').textContent='Partie weiter ▶';$('vbCont').disabled=r>=G.N;
  const others=VARS.filter(v=>v!==VAR&&v.base===b);if(others.length){O.append('Weitere:');others.forEach(v=>O.append(chip(v,'Zu dieser Variante wechseln')))}}
 $('vbPlay').onclick=()=>{if(AP){stopAP();renderVar();return}const e=EV(cur);if(e&&e.lines&&e.lines[0])playLine(cur,e.lines[0].pv)};
 function exitVar(){if(!VAR&&!AP)return;stopAP();const r=VAR?VAR.ret:cur;VAR=null;go(Math.min(r,G.N))}
