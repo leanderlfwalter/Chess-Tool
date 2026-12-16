@@ -228,3 +228,8 @@ textarea,input[type=text],input[type=password],.flt select,.flt input{border-rad
 .fix .row .btn:hover{background:color-mix(in oklab,var(--accS) 86%,#000)}
 .card,.vbar,#graph,.ctl,aside{box-shadow:var(--sh)}
 .sq.l .co{color:#6f8794}.sq.d .co{color:#eef2f4}
+@media(max-width:860px){
+ .vpill{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;padding:4px;border-radius:999px;animation:pinm .25s var(--ease-out)}
+ .vpill button{min-height:40px;border-radius:999px;padding:0 14px}
+ @keyframes pinm{from{opacity:0;transform:translate(-50%,8px)}}
+}
