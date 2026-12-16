@@ -9,7 +9,7 @@ setTimeout(async()=>{try{
  const click=el=>el.dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
  const pd=el=>{el.dispatchEvent(new w.MouseEvent('pointerdown',{bubbles:true,button:0}));el.dispatchEvent(new w.MouseEvent('pointerup',{bubbles:true}))};
  const line=()=>[...$('vbLine').querySelectorAll('button')].map(b=>(b.classList.contains('on')?'*':'')+b.textContent).join(' ');
- for(let k=0;k<4;k++)click($('next'));const at=$('mno').textContent;console.log('at:',at,'| vbar hidden:',$('vbar').hidden,'| tip:',!$('vtip').hidden);
+ for(let k=0;k<4;k++)click($('next'));const at=$('mno').textContent;console.log('at:',at,'| vbar hidden:',$('vbar').hidden);
  pd(d.querySelector('.sq[data-s='+VM.from+']'));pd(d.querySelector('.sq[data-s='+VM.to+']'));
  console.log('1 var:',$('vbPill').textContent,'|',$('vbHead').textContent,'| line:',line(),'| back:',$('backGame').textContent,'| board var:',d.querySelector('.bw').classList.contains('var'),'| play:',$('vbPlay').textContent,$('vbPlay').disabled);
  console.log('  cmp:',$('vbCmp').textContent);
