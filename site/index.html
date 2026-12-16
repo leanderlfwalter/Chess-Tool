@@ -1335,7 +1335,7 @@ async function seedGames(){if(!SEED.length)return 0;
  const k=p=>((p||'').match(/\[UTCDate "([^"]*)/)||[])[1]+'|'+((p||'').match(/\[UTCTime "([^"]*)/)||[])[1];
  const have=new Set(Store.games.map(g=>k(g.pgn))),done=new Set(ls.get('seeded',[]));let n=0;
  for(const p of SEED){const key=k(p);if(done.has(key))continue;done.add(key);if(have.has(key))continue;const g=buildGame(p);if(!g||Store.games.some(x=>x.id===g.id))continue;
-  await Store.save({id:g.id,white:g.h.White||'?',black:g.h.Black||'?',date:g.h.Date||'',result:g.h.Result||'*',me:ME()||'LeanderWalter',pgn:p,savedAt:Date.now(),src:'chess.com',sum:null,lessons:null});n++}
+  await Store.save({id:g.id,white:g.h.White||'?',black:g.h.Black||'?',date:g.h.Date||'',result:g.h.Result||'*',me:ME()||'LeanderWalter',pgn:p,savedAt:Date.now(),src:'chess.com',sum:(G&&G.id===g.id&&G.sum)||null,lessons:null});n++}
  ls.set('seeded',[...done]);return n}
 async function saveGame(){if(!G)return;try{await Store.save(recOf());Store.err=null}catch(e){Store.err='Speichern hat nicht geklappt.'}renderGames()}
 async function updateSaved(id,patch){const g=Store.games.find(x=>x.id===id);if(!g)return;try{await Store.save(Object.assign({},g,patch))}catch(e){}}
@@ -1445,7 +1445,7 @@ function renderTB(){const el=$('tb');const p=PL()[cur];el.hidden=true;if(!p||pie
 
 /* ---------- Spielzusammenfassung pro Partie ---------- */
 let sumDone={};
-function maybeStoreSummary(){if(!G||sumDone[G.id])return;const g=Store.games.find(x=>x.id===G.id);const s=summaryOf(G,g);if(!s)return;sumDone[G.id]=s;G.sum=s;if(g&&(!g.sum||g.sum.v!==SUMV))updateSaved(G.id,{sum:s}).then(()=>{g.sum=s;renderTraining()})}
+function maybeStoreSummary(){if(!G||sumDone[G.id])return;const g=Store.games.find(x=>x.id===G.id);const s=summaryOf(G,g);if(!s)return;sumDone[G.id]=s;G.sum=s;if(g&&(!g.sum||g.sum.v!==SUMV)){g.sum=s;updateSaved(G.id,{sum:s}).then(()=>renderTraining())}}
 
 /* ---------- Wiederholung (Spaced Repetition) ---------- */
 const SRS={db:null,col:null,map:ls.get('srs',{}),
@@ -1584,7 +1584,7 @@ async function syncChessCom(user,limit,quiet){
 /* ---------- Profil-Auswertung ---------- */
 function profData(){const tcSel=ls.get('pTc','all'),per=ls.get('pPer','100');
  let L=Store.games.filter(g=>g.sum&&g.sum.v===SUMV&&g.sum.side).map(g=>g.sum);
- if(G&&G.sum&&G.sum.v===SUMV&&G.sum.side&&!Store.games.some(x=>x.id===G.id))L.push(G.sum);
+ if(G&&G.sum&&G.sum.v===SUMV&&G.sum.side&&!Store.games.some(x=>x.id===G.id&&x.sum&&x.sum.v===SUMV))L.push(G.sum);
  if(tcSel!=='all')L=L.filter(s=>s.tcl===tcSel);L.sort((a,b)=>a.ts-b.ts);
  if(per==='30d')L=L.filter(s=>s.ts>=Date.now()-30*864e5);else if(per!=='all')L=L.slice(-(+per));return L}
 function agg(L){
@@ -1720,6 +1720,7 @@ $('doLoad').onclick=()=>{
 
 setGame((()=>{const lp=ls.get('lastPgn',null);return lp&&buildGame(lp)||DEF})());
 {const h=location.hash.slice(1);if(h==='profil'||h==='partien')view(h,true)}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 Store.init().then(()=>SRS.init()).then(()=>seedGames()).catch(()=>0).then(()=>{renderGames();renderTraining();pump();const u=ls.get('ccUser','');if(!inClaude&&u&&Date.now()-ls.get('lastSync',0)>6*3600e3)syncChessCom(u,'100',true)});
 const roP=new ResizeObserver(()=>{if(!$('t-training').hidden)drawProfCharts()});roP.observe($('chRating'));
 }
