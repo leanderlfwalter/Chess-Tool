@@ -573,6 +573,7 @@ function whyBad(i,P=PL()){const p=P[i],e1=EV(i,P),l=e1&&e1.lines&&e1.lines[0],si
   if(m)L.push(`Danach ${numbered(p.ff,g.sans.slice(0,Math.min(g.sans.length,2*m-1)))}: ${CN[opp]} setzt matt.`);
   else if(g.gain>=1)L.push(`Danach ${numbered(p.ff,g.sans.slice(0,g.n))}: ${CN[opp]} gewinnt ${matW(g.gain)}.`)}
  if(!L.length&&F&&F.hangs.length)L.push(`Lässt ${joinDe(F.hangs.map(([k,q])=>ACC[k]+' '+q))} ungeschützt.`);
+ if(!L.length&&l){const sn=toSan(p.ff,l.pv,3);if(sn.length)L.push(`Beste Antwort: ${numbered(p.ff,sn)}.`)}
  return{lines:L,F,reply}}
 /* wie man den besseren Zug findet: Denkreihenfolge Schach – Schlag – Drohung – Sicherheit */
 function howFind(W,B){const F=W.F;if(!F)return'';
