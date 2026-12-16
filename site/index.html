@@ -1003,19 +1003,19 @@ function trainList(){const me=mySide(),out=[];for(let i=1;i<=G.N;i++){if(!isBig(
 
 /* ---------- Navigation ---------- */
 function go(i){stopAP();cur=Math.max(0,Math.min(LN(),i));if(VAR&&cur<VAR.base)VAR=null;render();pump();schedAuto()}
-function jumpErr(dir){const base=VAR?VAR.base+(dir<0?1:0):cur;VAR=null;if(dir>0){for(let i=base+1;i<=G.N;i++)if(isBig(i))return go(i)}else{for(let i=base-1;i>=1;i--)if(isBig(i))return go(i)}render()}
+function jumpErr(dir){const base=VAR?VAR.base+(dir<0?1:0):cur;if(dir>0){for(let i=base+1;i<=G.N;i++)if(isBig(i)){VAR=null;return go(i)}}else{for(let i=Math.min(base-1,G.N);i>=1;i--)if(isBig(i)){VAR=null;return go(i)}}}
 function tab(t){if(t==='training'||t==='partien'){view(t==='training'?'profil':'partien');return}if($('v-analyse').hidden)view('analyse');document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));for(const k of['zug','bericht','zuege'])$('t-'+k).hidden=k!==t;renderReport();if(t==='zuege')render()}
 function view(v,noHash){$('v-analyse').hidden=v!=='analyse';$('t-training').hidden=v!=='profil';$('t-partien').hidden=v!=='partien';document.querySelectorAll('.top-nav nav button').forEach(x=>{if(x.dataset.v===v)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});
  if(!noHash){try{history.replaceState(null,'',v==='analyse'?location.pathname:'#'+v)}catch(e){}}if(v==='profil')renderTraining();if(v==='partien')renderGames();if(v==='analyse'){render();drawGraph()}window.scrollTo(0,0)}
 document.querySelector('.top-nav nav').addEventListener('click',e=>{const x=e.target.closest('button');if(x)view(x.dataset.v)});
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);view(h==='profil'||h==='partien'?h:'analyse',true)});
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)tab(b.dataset.t)});
-$('moves').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v!=null){VAR=VARS[+b.dataset.v]||null;go(+b.dataset.k)}else{VAR=null;go(+b.dataset.i)}});
+$('moves').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v!=null){const v=VARS[+b.dataset.v];if(!v)return;if(v!==VAR)v.ret=VAR?VAR.ret:cur;VAR=v;go(+b.dataset.k)}else{VAR=null;go(+b.dataset.i)}});
 $('graph').addEventListener('click',e=>{const r=$('graph').getBoundingClientRect();const i=Math.round((e.clientX-r.left)/r.width*Math.max(G.N,LN()));if(VAR&&i>VAR.base&&i<=LN())go(i);else{VAR=null;go(i)}});
-$('first').onclick=()=>go(0);$('last').onclick=()=>go(LN());$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);
+$('first').onclick=()=>{VAR=null;go(0)};$('last').onclick=()=>go(LN());$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);
 $('errPrev').onclick=()=>jumpErr(-1);$('errNext').onclick=()=>jumpErr(1);
 $('flip').onclick=()=>{flip=!flip;drawBoard();drawBar()};
-document.addEventListener('keydown',e=>{if(!$('paste').hidden){if(e.key==='Escape')closePaste();return}if(e.target.closest&&e.target.closest('textarea,input'))return;if(e.key==='ArrowRight'){if(e.shiftKey&&VAR)contGame();else go(cur+1);e.preventDefault()}else if(e.key==='ArrowLeft'){if(e.shiftKey&&VAR)go(VAR.base);else go(cur-1);e.preventDefault()}else if(e.key==='Home')go(0);else if(e.key==='End')go(LN());else if(e.key==='Escape'){if(sel){sel=null;targets=[];drawBoard()}else if(VAR)exitVar()}});
+document.addEventListener('keydown',e=>{if(!$('paste').hidden){if(e.key==='Escape')closePaste();return}if(e.target.closest&&e.target.closest('textarea,input'))return;if(e.key==='ArrowRight'){if(e.shiftKey&&VAR)contGame();else go(cur+1);e.preventDefault()}else if(e.key==='ArrowLeft'){if(e.shiftKey&&VAR)go(VAR.base);else go(cur-1);e.preventDefault()}else if(e.key==='Home'){VAR=null;go(0)}else if(e.key==='End')go(LN());else if(e.key==='Escape'){if(sel){sel=null;targets=[];drawBoard()}else if(VAR)exitVar()}});
 const ro=new ResizeObserver(drawGraph);ro.observe($('graph'));
 
 /* ---------- Eigene Züge / Szenario ---------- */
@@ -1027,7 +1027,7 @@ function addPly(ply,ret){
  if(VAR&&cur===VAR.base&&cur<G.N&&G.P[cur+1].u===ply.u){VAR=null;cur++;return}
  const base=VAR?VAR.base:cur,r=VAR?VAR.ret:(ret!=null?ret:cur),pre=P.slice(0,cur+1);
  const ex=VARS.find(v=>v.base===base&&v.line.length>cur+1&&v.line[cur+1].u===ply.u&&pre.every((q,k)=>k<=base||v.line[k].u===q.u));
- if(ex){VAR=ex;cur++;return}
+ if(ex){if(!VAR)ex.ret=r;VAR=ex;cur++;return}
  if(VAR&&cur===P.length-1)VAR.line.push(ply);
  else{VAR={base,ret:r,line:pre.concat([ply])};VARS.push(VAR);if(VARS.length>40)VARS.splice(VARS.findIndex(v=>v!==VAR),1)}
  cur++}
@@ -1075,7 +1075,7 @@ function renderVar(){
  document.querySelector('.bw').classList.toggle('var',on);
  bar.hidden=!on&&!saved.length;$('vpill').hidden=!on;bar.classList.toggle('saved',!on);
  $('vbRow').hidden=!on;const O=$('vbOther');O.innerHTML='';$('vbLine').innerHTML='';$('vbCmp').textContent='';
- const chip=(v,lbl)=>{const b=document.createElement('button');const t=document.createElement('b');t.textContent=vName(v);b.append(t,vEnd(v));b.title=lbl;b.onclick=()=>{VAR=v;go(v.base+1)};return b};
+ const chip=(v,lbl)=>{const b=document.createElement('button');const t=document.createElement('b');t.textContent=vName(v);b.append(t,vEnd(v));b.title=lbl;b.onclick=()=>{if(v!==VAR)v.ret=VAR?VAR.ret:cur;VAR=v;go(v.base+1)};return b};
  if(!on){if(saved.length){$('vbPill').textContent='Deine Varianten';$('vbHead').textContent='';saved.forEach(v=>O.append(chip(v,'Variante öffnen')))}return}
  const b=VAR.base,L=VAR.line,gm=G.P[b+1];
  $('vbPill').textContent=AP?'Engine spielt vor':'Variante';
@@ -1394,7 +1394,7 @@ function dueItems(){const now=Date.now();return allItems().filter(it=>{const s=S
 /* ---------- Aufgaben-Modus (eigene Fehler + Lichess) ---------- */
 let PZ=null;
 function routineOn(){return ls.get('routine',true)}
-function startPuzzles(items,kind){if(!items.length)return;PZ={items,k:0,score:0,kind,back:{cur,VAR}};VAR=null;tab('zug');setupPuzzle()}
+function startPuzzles(items,kind){if(!items.length)return;PZ={items,k:0,score:0,kind,back:{cur,VAR,flip}};VAR=null;tab('zug');setupPuzzle()}
 async function setupPuzzle(){
  const it=PZ.items[PZ.k];Object.assign(PZ,{state:'load',tries:0,hint:false,last:null,msg:null,step:0,scanSel:new Set(),scanShow:null});
  if(it.src==='lichess'&&!it.fen){render();try{await loadLichess(it)}catch(e){PZ.state='err';PZ.msg='Lichess-Aufgabe konnte nicht geladen werden ('+(e.message||'Netzwerk')+').';render();return}}
@@ -1447,7 +1447,7 @@ $('pzDone').onclick=()=>{if(PZ)scanDone()};$('pzNone').onclick=()=>{if(PZ){PZ.sc
 $('pzHint').onclick=()=>{if(!PZ)return;PZ.hint=true;render()};
 $('pzSol').onclick=()=>{if(!PZ)return;const it=PZ.items[PZ.k];PZ.state='solved';PZ.tries++;if(it.src!=='lichess')SRS.rate(it.id,false);render()};
 $('pzNext').onclick=()=>{if(!PZ)return;if(PZ.k>=PZ.items.length-1){PZ.done=true;render();return}PZ.k++;setupPuzzle()};
-$('pzEnd').onclick=()=>{if(!PZ)return;const b=PZ.back;PZ=null;VAR=b.VAR;flip=mySide()==='b';cur=Math.min(b.cur,LN());render();renderTraining()};
+$('pzEnd').onclick=()=>{if(!PZ)return;const b=PZ.back;PZ=null;VAR=b.VAR;flip=b.flip;cur=Math.min(b.cur,LN());render();renderTraining()};
 function lichessSet(tag,n){const T=TAGS[tag];return Array.from({length:n},()=>({src:'lichess',theme:T?T.slug:tag,tag,diff:'easiest'}))}
 
 /* ---------- Training-Tab ---------- */
