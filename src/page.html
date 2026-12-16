@@ -542,12 +542,14 @@ function mvFacts(ff,u){try{const c=new Chess(ff),side=c.turn(),opp=side==='w'?'b
  if(F.cap)F.capFree=!attackers(g0,mv.to,opp).length;
  F.attacks=[];for(let r=0;r<8;r++)for(let f=0;f<8;f++){const t=g1[r][f];if(!t||colorOf(t)!==opp)continue;const k=t.toLowerCase();if(k==='p')continue;const sq=FILES[f]+(8-r);if(attackers(g1,sq,side).includes(mv.to))F.attacks.push([k,sq])}
  F.attacks.sort((a,b)=>(b[0]==='k'?99:PV[b[0]])-(a[0]==='k'?99:PV[a[0]]));
- F.saved=[...before].filter(q=>q===mv.from?!after.has(mv.to):!after.has(q)).map(q=>[pieceAt(g0,q).toLowerCase(),q]);
+ F.saved=[...before].filter(q=>q===mv.from?!after.has(mv.to):!after.has(q)).map(q=>[pieceAt(g0,q).toLowerCase(),q,q===mv.from]).filter(x=>x[0]!=='p');
  F.hangs=[...after].filter(q=>!before.has(q===mv.to?mv.from:q)).map(q=>[pieceAt(g1,q).toLowerCase(),q]);
  return F}catch(e){return null}}
 /* Materialbilanz entlang der Engine-Linie bis zum letzten Schlag */
-function pvGain(ff,pv,side,max=12){const c=new Chess(ff),m0=matFor(ff,side);let gain=0,n=0,mate=false;const sans=[];
- for(const u of(pv||[]).slice(0,max)){const mv=c.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||'q'});if(!mv)break;sans.push(mv.san);const g=matFor(c.fen(),side)-m0;if(g!==gain){gain=g;n=sans.length}if(c.in_checkmate()){mate=true;n=sans.length;break}}
+function pvGain(ff,pv,side,max=6){const c=new Chess(ff),m0=matFor(ff,side);let gain=0,n=0,mate=false;const sans=[];
+ for(const u of(pv||[]).slice(0,12)){const mv=c.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||'q'});if(!mv)break;
+  if(sans.length>=max&&!mv.captured&&!mv.promotion)break;sans.push(mv.san);
+  const g=matFor(c.fen(),side)-m0;if(g!==gain){gain=g;n=sans.length}if(c.in_checkmate()){mate=true;n=sans.length;break}}
  return{gain,n,sans,mate}}
 function mateFor(l,side){return l&&l.m!=null&&(l.m>0)===(side==='w')?Math.abs(l.m):null}
 /* kurze, exakte Begründung eines Zugs (für "Besser" und die Top-Züge) */
@@ -559,9 +561,9 @@ function whyMove(ff,l){const u=l.pv[0],F=mvFacts(ff,u);if(!F)return{lines:[],chi
  if(F.promo){L.push('Wandelt in '+(F.promo==='q'?'eine Dame':NOM[F.promo])+' um.');C.push(['Umwandlung',1])}
  if(F.check&&!m){L.push('Gibt Schach.');C.push(['Schach',0])}
  if(F.attacks.length>=2&&!F.mate){L.push(`Greift ${joinDe(F.attacks.slice(0,3).map(([k,q])=>NOM[k]+' '+q))} gleichzeitig an.`);C.push(['Doppelangriff',1])}
- if(F.saved.length){L.push(`Rettet ${joinDe(F.saved.map(([k,q])=>ACC[k]+' '+q))}.`);C.push(['rettet '+NOM[F.saved[0][0]],0])}
+ if(F.saved.length){const[k,q,mvd]=F.saved[0];L.push(mvd?`Bringt ${ACC[k]} ${q} in Sicherheit.`:`Deckt ${ACC[k]} ${q}.`);C.push([NOM[k]+' sicher',0])}
  if(!m&&!F.mate){if(g.gain>=1&&!(F.cap&&F.capFree&&g.gain===PV[F.cap]&&g.n===1)){L.push(`${ln(g.n)}: ${CN[F.side]} gewinnt ${matW(g.gain)}.`);C.push(['+'+({1:'Bauer',2:'2 Bauern',3:'Figur',5:'Turm',9:'Dame'}[g.gain]||g.gain),1])}
-  else if(g.gain<=-1){L.push(`Opfert ${matW(-g.gain)} – laut Engine korrekt.`);C.push(['Opfer',1])}}
+  else if(g.gain<=-1){L.push(`Gibt ${matW(-g.gain)} her (${ln(g.n)}).`);C.push(['Opfer',1])}}
  if(!L.length)L.push(`Stellungszug. Engine-Plan: ${ln(Math.min(g.sans.length,5))}.`);
  return{lines:L.slice(0,3),chips:C.slice(0,3),F,g,m}}
 /* was der gespielte Zug zulässt */
@@ -915,7 +917,7 @@ $('autoEx').onchange=()=>{ls.set('autoEx2',$('autoEx').checked);schedAuto()};
 function fmtExpl(t){const box=document.createDocumentFragment();for(const line of t.split(/\n+/)){const s=line.trim();if(!s)continue;const p=document.createElement('p');const m=s.match(/^([A-ZÄÖÜa-zäöü ]{3,24}):\s*(.*)$/);if(m){const b=document.createElement('b');b.textContent=m[1]+': ';p.append(b,m[2])}else p.textContent=s;box.append(p)}return box}
 function showExpl(){const o=$('explOut'),k=exKey(cur);o.innerHTML='';$('exSec').hidden=cur===0||!!PZ;
  if(EXC[k]){o.append(fmtExpl(EXC[k]));$('explBtn').textContent='Neu erklären';return}
- $('explBtn').textContent='Zug erklären';
+ $('explBtn').textContent='Erklären';
  if(exBusy===k)o.innerHTML='<p class="mu">Erklärung wird geschrieben …</p>'}
 function schedAuto(){clearTimeout(autoT);if(!$('autoEx').checked||PZ||!cur)return;autoT=setTimeout(()=>{const c=classify(cur);if((c==='inacc'||c==='mist'||c==='blun')&&!EXC[exKey(cur)])explain(cur)},900)}
 async function explain(i,force){
