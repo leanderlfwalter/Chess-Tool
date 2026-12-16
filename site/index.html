@@ -395,9 +395,9 @@ table.ot{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:6px}
 <div id="chartsWrap" class="ch"><small id="chRatingL">Wertung</small><svg id="chRating" role="img" aria-label="Wertungsverlauf"></svg><small>Genauigkeit (gleitender Schnitt über 10 Partien, Punkte = einzelne Partien)</small><svg id="chAcc" role="img" aria-label="Genauigkeitsverlauf"></svg></div>
 <h3>Stärken und Schwächen</h3>
 <div class="sw2"><div><h4>Stärken</h4><div id="strong" class="st0"></div></div><div><h4>Schwächen</h4><div id="weak"></div></div></div>
-<div id="phWrap"><h3>Genauigkeit nach Partiephase</h3><p class="mu" style="font-size:13px;margin:4px 0 0">Durchschnittlicher Verlust pro Zug in Hundertstel Bauern, kürzer ist besser. Buchzüge zählen nicht.</p><div id="phBars"></div></div>
+<div id="phWrap"><h3>Genauigkeit nach Partiephase</h3><p class="mu" style="font-size:13px;margin:4px 0 0">Ø Verlust pro Zug in Hundertstel Bauern · kürzer ist besser</p><div id="phBars"></div></div>
 <div id="openWrap"><h3>Deine Eröffnungen</h3><table class="ot stack" id="openTbl"></table></div>
-<div id="motWrap"><h3>Fehler nach Motiv</h3><p class="mu" style="font-size:13px;margin:4px 0 0">Häufigkeit pro 100 eigene Züge, Pfeil = Trend (zweite Hälfte des Zeitraums gegenüber der ersten). Antippen für Theorie und Aufgaben.</p><div id="tpList"></div></div>
+<div id="motWrap"><h3>Fehler nach Motiv</h3><p class="mu" style="font-size:13px;margin:4px 0 0">Pro 100 eigene Züge · Pfeil = Trend · antippen für Theorie und Aufgaben</p><div id="tpList"></div></div>
 <h3>Heute trainieren</h3>
 <p id="planTxt" style="margin:4px 0 0"></p>
 <div class="row"><button class="btn" id="planBtn">Tagesplan starten</button></div>
@@ -641,6 +641,27 @@ textarea,input[type=text],input[type=password],.flt select,.flt input{border-rad
 #plBot{grid-row:3;grid-column:2}
 .vpill{flex:none}
 .vpill button{flex:none}
+.vbar{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.vbar>.vh,.vbar>.vline,.vbar>.vother{grid-column:1/-1}
+.vbar>.vcmp{grid-column:1}
+.vbar>.vrow{grid-column:2}
+@media(max-width:600px){
+ .top-nav{padding:8px 8px 0}
+ .top-nav .in{flex-wrap:nowrap;padding:5px;gap:6px}
+ .top-nav .brand{font-size:0;margin:0;gap:0}
+ .top-nav nav{flex:1}
+ .top-nav nav button{flex:1;padding:0 6px;font-size:13.5px}
+ .top-nav .sp1{display:none}
+ .top-nav .btn{font-size:0;width:36px;padding:0;flex:none}
+ .top-nav .btn::before{content:"+";font-size:20px;font-weight:500;line-height:1}
+ main{padding:14px 10px 32px;gap:18px}
+ .ctl{width:100%;justify-content:space-between;flex-wrap:nowrap}
+ .ctl button{min-width:34px;padding:0 6px;font-size:14px}
+ .ctl .er{font-size:12px;padding:0 6px}
+ .ctl .sp{margin:8px 1px}
+ .bwrap{grid-template-columns:16px minmax(0,1fr);gap:6px 6px}
+ .vpill button{padding:0 9px;font-size:12.5px}
+}
 
 </style>
 <script src="chess-0.10.3.js"></script>

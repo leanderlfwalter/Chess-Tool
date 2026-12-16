@@ -192,3 +192,24 @@ textarea,input[type=text],input[type=password],.flt select,.flt input{border-rad
 #plBot{grid-row:3;grid-column:2}
 .vpill{flex:none}
 .vpill button{flex:none}
+.vbar{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.vbar>.vh,.vbar>.vline,.vbar>.vother{grid-column:1/-1}
+.vbar>.vcmp{grid-column:1}
+.vbar>.vrow{grid-column:2}
+@media(max-width:600px){
+ .top-nav{padding:8px 8px 0}
+ .top-nav .in{flex-wrap:nowrap;padding:5px;gap:6px}
+ .top-nav .brand{font-size:0;margin:0;gap:0}
+ .top-nav nav{flex:1}
+ .top-nav nav button{flex:1;padding:0 6px;font-size:13.5px}
+ .top-nav .sp1{display:none}
+ .top-nav .btn{font-size:0;width:36px;padding:0;flex:none}
+ .top-nav .btn::before{content:"+";font-size:20px;font-weight:500;line-height:1}
+ main{padding:14px 10px 32px;gap:18px}
+ .ctl{width:100%;justify-content:space-between;flex-wrap:nowrap}
+ .ctl button{min-width:34px;padding:0 6px;font-size:14px}
+ .ctl .er{font-size:12px;padding:0 6px}
+ .ctl .sp{margin:8px 1px}
+ .bwrap{grid-template-columns:16px minmax(0,1fr);gap:6px 6px}
+ .vpill button{padding:0 9px;font-size:12.5px}
+}
