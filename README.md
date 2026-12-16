@@ -23,11 +23,11 @@ Schach-Partieanalyse, die komplett im Browser läuft. Du fügst eine Partie als 
 ## Aufbau
 
 ```
-site/        fertige statische Website (index.html, Engine, chess.js)
+docs/        fertige statische Website (index.html, Engine, chess.js), von GitHub Pages ausgeliefert
 src/         Quelle: page.html (Vorlage), build.py, Kommentare zur Beispielpartie
 analysis/    schriftliche Analyse der Beispielpartie
 tests/       Logiktests mit jsdom und künstlichen Engine-Daten
-netlify.toml Netlify veröffentlicht den Ordner site/
+netlify.toml alternative Netlify-Konfiguration (Ordner docs/)
 ```
 
 Nach Änderungen an `src/page.html` die Seite neu bauen:
@@ -38,7 +38,8 @@ python3 src/build.py
 
 ## Deployment
 
-- **Netlify:** Das Repo in Netlify importieren. `netlify.toml` stellt den Ordner `site/` als Website bereit. Alternativ den Ordner `site/` auf app.netlify.com/drop ziehen.
+- **GitHub Pages (aktuell):** https://leanderlfwalter.github.io/Chess-Tool/ – Quelle: Branch `main`, Ordner `docs/`. Jeder Push auf `main` ist nach etwa einer Minute online.
+- **Netlify (alternativ):** `netlify.toml` stellt den Ordner `docs/` bereit.
 - **Lokal:** `cd site && python3 -m http.server`, dann http://localhost:8000 öffnen. Für die Engine ist ein Webserver nötig, ein Doppelklick auf die Datei reicht nicht.
 
 ## Erklärungen außerhalb von claude.ai
@@ -47,6 +48,6 @@ In claude.ai laufen die Erklärungen über die eingebaute Claude-Anbindung. Auf 
 
 ## Lizenzen der eingebundenen Komponenten
 
-- `site/stockfish-19-lite-single.*`: [Stockfish](https://stockfishchess.org/) in der Browser-Version von [stockfish.js](https://github.com/nmrugg/stockfish.js), GPLv3 (siehe `site/STOCKFISH-LICENSE.txt`). Der Quellcode ist in den verlinkten Repos verfügbar.
-- `site/openings.json`: aus [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings), CC0 (siehe `site/OPENINGS-LICENSE.txt`).
-- `site/chess-0.10.3.js`: [chess.js](https://github.com/jhlywa/chess.js) 0.10.3, BSD-2-Clause.
+- `docs/stockfish-19-lite-single.*`: [Stockfish](https://stockfishchess.org/) in der Browser-Version von [stockfish.js](https://github.com/nmrugg/stockfish.js), GPLv3 (siehe `docs/STOCKFISH-LICENSE.txt`). Der Quellcode ist in den verlinkten Repos verfügbar.
+- `docs/openings.json`: aus [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings), CC0 (siehe `docs/OPENINGS-LICENSE.txt`).
+- `docs/chess-0.10.3.js`: [chess.js](https://github.com/jhlywa/chess.js) 0.10.3, BSD-2-Clause.

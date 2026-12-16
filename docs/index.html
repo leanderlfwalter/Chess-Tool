@@ -413,7 +413,7 @@ table.ot{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:6px}
 <p class="mu" id="syncSt" style="font-size:14px;margin:8px 0 0"></p>
 <div class="flt" style="align-items:center"><span class="mu" style="font-size:14px">Analysieren:</span><select id="anLimit" aria-label="Wie viele Partien analysieren"><option value="25">neueste 25</option><option value="50">neueste 50</option><option value="100">neueste 100</option><option value="300">neueste 300</option><option value="all">alle</option></select><span class="mu" id="anSt" style="font-size:14px"></span></div>
 <div id="bkWrap"><h3>Sicherung</h3><p class="mu" style="font-size:13px;margin:4px 0 0">Deine Daten liegen in diesem Browser. Eine Sicherung schützt sie beim Gerätewechsel oder Löschen der Browserdaten.</p><div class="flt"><button class="gh" id="bkExp">Daten exportieren</button><label class="gh" style="display:inline-flex;align-items:center;margin:0;cursor:pointer">Sicherung einspielen<input type="file" id="bkImp" accept=".json" hidden></label></div><p class="mu" id="bkSt" style="font-size:14px;margin:6px 0 0"></p></div>
-<p class="mu" id="lichessNote" hidden style="font-size:13px;margin:10px 0 0">Chess.com-Import, Lichess-Aufgaben und Endspiel-Datenbank laufen auf chess-tool.netlify.app. Hier in claude.ai blockiert die Seite Anfragen an fremde Server. Partien kannst du hier per PGN-Datei unter „Neue Partie“ importieren, deine Daten liegen dann in deinem Claude-Konto.</p>
+<p class="mu" id="lichessNote" hidden style="font-size:13px;margin:10px 0 0">Chess.com-Import, Lichess-Aufgaben und Endspiel-Datenbank laufen auf leanderlfwalter.github.io/Chess-Tool. Hier in claude.ai blockiert die Seite Anfragen an fremde Server. Partien kannst du hier per PGN-Datei unter „Neue Partie“ importieren, deine Daten liegen dann in deinem Claude-Konto.</p>
 <p class="mu" style="font-size:12px;margin:12px 0 0">Quellen: Partien über die öffentliche Chess.com-Schnittstelle, Aufgaben und Eröffnungsnamen von <a href="https://lichess.org" target="_blank" rel="noopener">Lichess</a> (CC0), Endspiel-Datenbank: Lichess-Syzygy-Tablebase, Bewertung: Stockfish.</p>
 </div></div>
 <div id="t-partien" class="view" hidden><div class="card">
@@ -1565,7 +1565,7 @@ function batchNextFen(){
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function syncChessCom(user,limit,quiet){
  const st=$('syncSt');if(!user){st.textContent='Bitte Chess.com-Benutzernamen eintragen.';return}
- if(inClaude){st.textContent='Der Chess.com-Import läuft auf chess-tool.netlify.app. Hier kannst du alternativ eine PGN-Datei mit mehreren Partien unter „Neue Partie“ hochladen.';return}
+ if(inClaude){st.textContent='Der Chess.com-Import läuft auf leanderlfwalter.github.io/Chess-Tool. Hier kannst du alternativ eine PGN-Datei mit mehreren Partien unter „Neue Partie“ hochladen.';return}
  $('syncBtn').disabled=true;st.textContent='Lade Archiv von Chess.com …';
  try{const ar=await fetch('https://api.chess.com/pub/player/'+encodeURIComponent(user.toLowerCase())+'/games/archives').then(r=>{if(!r.ok)throw new Error(r.status===404?'Benutzer nicht gefunden':'HTTP '+r.status);return r.json()});
   const have=new Set(Store.games.map(g=>g.id));let seen=0,added=0;const lim=limit==='all'?1e9:+limit;
