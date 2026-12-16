@@ -598,7 +598,7 @@ function renderTop(p,e){
   const key='cand|'+p.ff+'|'+l.pv[0];
   const s=document.createElement('summary');const n=document.createElement('em');n.textContent=sc(l);const b=document.createElement('b');b.textContent=toSan(p.ff,l.pv,1)[0]||'–';const sp=document.createElement('span');sp.textContent=lineText(cur,l,5);s.append(n,b,sp);
   const w=document.createElement('div');w.className='why';d.append(s,w);
-  const tb=document.createElement('button');tb.className='try';tb.textContent='Auf dem Brett ausprobieren';tb.onclick=ev=>{ev.preventDefault();const u=l.pv[0];tryMove(u.slice(0,2),u.slice(2,4),u[4])};
+  const tb=document.createElement('button');tb.className='try';tb.textContent='Auf dem Brett ausprobieren';tb.onclick=ev=>{ev.preventDefault();const u=l.pv[0];tryMove(u.slice(0,2),u.slice(2,4),u[4]);revealBar()};
   const tx=document.createElement('div');tx.style.cssText='display:grid;gap:6px';w.append(tx,tb);
   if(EXC[key])tx.append(fmtExpl(EXC[key]));
   if(openCand[key])d.open=true;
@@ -698,11 +698,12 @@ function playLine(start,pv,ret,n=8){
  stopAP();cur=start;if(VAR&&cur<VAR.base)VAR=null;const s0=cur,r=ret!=null?ret:(VAR?VAR.ret:s0);
  for(const u of(pv||[]).slice(0,n)){const p=PL()[cur];if(p.over)break;const ply=uciPly(p.ff,u);if(!ply)break;addPly(ply,r)}
  const end=cur;cur=s0;if(end===s0){go(cur);return}
- AP={end};apStep(AP)}
+ AP={end};apStep(AP);revealBar()}
 async function apStep(a){if(AP!==a)return;if(cur>=a.end||cur>=LN()){AP=null;renderVar();return}
  cur++;render();pump();
  await Promise.race([need(cur),new Promise(r=>setTimeout(r,2500))]);await new Promise(r=>setTimeout(r,650));apStep(a)}
 function stopAP(){if(AP){AP=null}}
+function revealBar(){setTimeout(()=>{const b=$('vbar');if(b.hidden)return;const r=b.getBoundingClientRect();if(r.bottom>innerHeight||r.top<0)try{b.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}},60)}
 function doMove(from,to){if(PZ){if(pzSpoiler())puzzleAttempt(from,to);else exploreMove(from,to);return}tryMove(from,to)}
 function exploreMove(from,to){const p=PZ.line[cur],c=new Chess(p.ff),pre=p.ff.split(' '),mv=c.move({from,to,promotion:'q'});if(!mv){render();return}PZ.line=PZ.line.slice(0,cur+1).concat([mkPly(c,mv,pre)]);go(cur+1)}
 function sqAt(x,y){const r=$('board').getBoundingClientRect();let vf=Math.floor((x-r.left)/r.width*8),vr=Math.floor((y-r.top)/r.height*8);if(vf<0||vf>7||vr<0||vr>7)return null;const f=flip?7-vf:vf,rr=flip?7-vr:vr;return sqName(f,rr)}
@@ -727,7 +728,7 @@ $('board').addEventListener('pointercancel',e=>endDrag(e,true));
 function vEnd(v){const e=EV(v.line.length-1,v.line);return e?' ('+short(e)+')':''}
 function vName(v,max=4){const L=v.line,b=v.base;return numbered(L[b].ff,L.slice(b+1,b+1+max).map(q=>q.san))+(L.length-1-b>max?' …':'')}
 function renderVar(){
- const bar=$('vbar'),on=!!VAR&&!PZ,saved=!VAR&&!PZ&&G?VARS.filter(v=>v.base===cur):[];
+ const bar=$('vbar'),on=!!VAR&&!PZ,saved=!VAR&&!PZ&&G?VARS.filter(v=>v.base===cur||v.ret===cur):[];
  document.querySelector('.bw').classList.toggle('var',on);
  bar.hidden=!on&&!saved.length;$('vtip').hidden=on||!!PZ;bar.classList.toggle('saved',!on);
  $('vbRow').hidden=!on;const O=$('vbOther');O.innerHTML='';$('vbLine').innerHTML='';$('vbCmp').textContent='';
