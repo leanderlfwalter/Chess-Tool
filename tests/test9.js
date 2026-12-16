@@ -27,7 +27,7 @@ setTimeout(async()=>{try{
  click(d.querySelector('#moves .vl button'));console.log('9 from list:',$('mno').textContent,'| on:',d.querySelectorAll('#moves .vl button.on').length);
  d.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));console.log('10 esc:',$('mno').textContent,'| board var:',d.querySelector('.bw').classList.contains('var'));
  // vom Fehler aus: zeig mir, wie es weitergeht
- click($('errNext'));const ret=$('mno').textContent;const zb=[...$('was').querySelectorAll('button')].find(b=>/Zeig mir/.test(b.textContent));console.log('11 err:',ret,'| button:',zb&&zb.textContent);
+ click($('errNext'));const ret=$('mno').textContent;const zb=[...$('was').querySelectorAll('button')].find(b=>/Fortsetzung zeigen/.test(b.textContent));console.log('11 err:',ret,'| button:',zb&&zb.textContent);
  click(zb);await wait(50);console.log('  started:',$('vbHead').textContent,'| line:',line(),'| back:',$('backGame').textContent);
  click($('next'));console.log('  manual step stops autoplay:',$('vbPill').textContent);
  click($('backGame'));console.log('12 back to:',$('mno').textContent,'(expected',ret+')');
