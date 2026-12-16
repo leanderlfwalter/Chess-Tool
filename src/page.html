@@ -1274,10 +1274,10 @@ async function syncChessCom(user,limit,quiet){
  if(inClaude){st.textContent='Der Chess.com-Import läuft auf leanderlfwalter.github.io/Chess-Tool. Hier kannst du alternativ eine PGN-Datei mit mehreren Partien unter „Neue Partie“ hochladen.';return}
  $('syncBtn').disabled=true;st.textContent='Lade Archiv von Chess.com …';
  try{const ar=await fetch('https://api.chess.com/pub/player/'+encodeURIComponent(user.toLowerCase())+'/games/archives').then(r=>{if(!r.ok)throw new Error(r.status===404?'Benutzer nicht gefunden':'HTTP '+r.status);return r.json()});
-  const have=new Set(Store.games.map(g=>g.id));let seen=0,added=0;const lim=limit==='all'?1e9:+limit;
+  const have=new Set(Store.games.map(g=>g.id)),tk=p=>((p||'').match(/\[UTCDate "([^"]*)/)||[])[1]+'|'+((p||'').match(/\[UTCTime "([^"]*)/)||[])[1],haveT=new Set(Store.games.map(g=>tk(g.pgn)));let seen=0,added=0;const lim=limit==='all'?1e9:+limit;
   for(const u of(ar.archives||[]).slice().reverse()){if(seen>=lim)break;const m=await fetch(u).then(r=>r.ok?r.json():{games:[]});
    const gs=(m.games||[]).filter(x=>x.rules==='chess'&&x.pgn).sort((a,b)=>b.end_time-a.end_time);
-   for(const x of gs){if(seen>=lim)break;seen++;const g=buildGame(x.pgn);if(!g||have.has(g.id))continue;have.add(g.id);
+   for(const x of gs){if(seen>=lim)break;seen++;const g=buildGame(x.pgn);if(!g||have.has(g.id)||haveT.has(tk(x.pgn)))continue;have.add(g.id);haveT.add(tk(x.pgn));
     await Store.save({id:g.id,white:g.h.White||'?',black:g.h.Black||'?',date:g.h.Date||'',result:g.h.Result||'*',me:user,pgn:x.pgn,savedAt:Date.now(),end:x.end_time*1000,tc:x.time_control,timeClass:x.time_class,url:x.url,src:'chesscom',sum:null,lessons:null});added++;
     if(added%10===0)st.textContent=`Importiere … ${added} neue Partien`}
    await sleep(250)}
