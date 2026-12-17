@@ -922,7 +922,7 @@ function factsBlock(i){const P=PL();if(!i)return'';const p=P[i],B=P[i-1].ff,e0=E
  const own=e0&&e0.lines&&e0.lines.find(l=>l.pv[0]===p.u);if(own){const W=whyMove(B,own);L.push(`Geprüfte Fakten zum gespielten Zug ${p.san}: ${W.lines.join(' ')}`)}
  const c=classify(i,P);if(bl&&bl.pv[0]!==p.u){const W=whyMove(B,bl);L.push(`Geprüfte Fakten zum besten Zug ${toSan(B,bl.pv,1)[0]}: ${W.lines.join(' ')} Hinweis: ${howFind(W,B)}`);if(c==='inacc'||c==='mist'||c==='blun'){const Bd=whyBad(i,P);if(Bd.lines.length)L.push(`Geprüfte Fakten, was ${p.san} zulässt: ${Bd.lines.join(' ')}`)}}
  return'\nGEPRÜFTE FAKTEN (vom Programm berechnet, garantiert korrekt):\n'+L.join('\n')}
-const STYLE=()=>`Sprache: Deutsch, einfach und konkret für einen Lernenden (${level()}). Fachbegriffe beim ersten Vorkommen kurz in Klammern erklären. Die Stockfish-Daten und die geprüften Fakten sind maßgeblich. Nenne nur Züge, die in den Engine-Linien vorkommen, und nur Figuren und Felder, die laut Figurenliste dort stehen. Erfinde keine Drohungen, Fesselungen oder Gabeln, die nicht in den Fakten stehen; wenn es keine Taktik gibt, sag das und erkläre die Idee der Engine-Linie. Kein Markdown.`;
+const STYLE=()=>`Sprache: Deutsch, einfach und konkret für einen Lernenden (${level()}). Fachbegriffe beim ersten Vorkommen kurz in Klammern erklären. Die Stockfish-Daten und die geprüften Fakten sind maßgeblich. Nenne nur Züge, die in den Engine-Linien vorkommen, und nur Figuren und Felder, die laut Figurenliste dort stehen. Erfinde keine Drohungen, Fesselungen oder Gabeln, die nicht in den Fakten stehen; wenn es keine Taktik gibt, sag das und erkläre die Idee der Engine-Linie. Schreib Züge genau so wie in den Linien (englische Kurzschrift: Q Dame, R Turm, B Läufer, N Springer, K König, z. B. Qh5+, Nxd5). Kein Markdown.`;
 
 /* Erklärung */
 const EXC=ls.get('expl6',{});
@@ -936,10 +936,10 @@ function showExpl(){const o=$('explOut'),k=exKey(cur);o.innerHTML='';$('exSec').
  $('explBtn').textContent='Erklären';
  if(exBusy===k)o.innerHTML='<p class="mu">Erklärung wird geschrieben …</p>'}
 function schedAuto(){clearTimeout(autoT);if(!$('autoEx').checked||PZ||!cur)return;autoT=setTimeout(()=>{const c=classify(cur);if((c==='inacc'||c==='mist'||c==='blun')&&!EXC[exKey(cur)])explain(cur)},900)}
-const SANRE=/\b(?:O-O(?:-O)?|[KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8](?:=[QRBN])?)[+#]?/g;
+const SANRE=/\b(?:O-O(?:-O)?|[KQRBNDTLS][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8](?:=[QRBNDTLS])?)[+#]?/g;const DE2EN={D:'Q',T:'R',L:'B',S:'N'};
 function linesSans(i){const P=PL(),A=new Set();for(const j of[i-1,i]){if(j<0)continue;const e=EV(j,P);if(e&&e.lines)for(const l of e.lines)toSan(P[j].ff,l.pv,12).forEach(x=>A.add(x.replace(/[+#]/g,'')))}
  G.P.forEach(q=>q.san&&A.add(q.san.replace(/[+#]/g,'')));if(VAR)VAR.line.forEach(q=>q.san&&A.add(q.san.replace(/[+#]/g,'')));return A}
-function badMoves(t,A){return[...new Set((t.match(SANRE)||[]).map(x=>x.replace(/[+#]/g,'')).filter(x=>!A.has(x)))]}
+function badMoves(t,A){return[...new Set((t.match(SANRE)||[]).map(x=>x.replace(/[+#]/g,'').replace(/^[DTLS]/,c=>DE2EN[c]).replace(/=([DTLS])/,(m,c)=>'='+DE2EN[c])).filter(x=>!A.has(x)))]}
 async function checkedLLM(prompt,A,onText,big){let t=await llm([{role:'user',content:prompt}],onText,big);let bad=badMoves(t,A);
  if(bad.length){t=await llm([{role:'user',content:prompt},{role:'assistant',content:t},{role:'user',content:`Diese Züge stehen in keiner der angegebenen Engine-Linien und sind deshalb nicht geprüft: ${bad.join(', ')}. Schreib die Antwort im selben Format neu und nenne nur Züge aus den Linien oder der Partie.`}],onText,big);bad=badMoves(t,A)}
  if(bad.length)t+=`\nHinweis: Nicht geprüft: ${bad.join(', ')}.`;return t}
