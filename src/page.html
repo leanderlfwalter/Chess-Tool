@@ -540,15 +540,21 @@ function mvFacts(ff,u){try{const c=new Chess(ff),side=c.turn(),opp=side==='w'?'b
  if(F.cap)F.capFree=!attackers(g0,mv.to,opp).length;
  F.attacks=[];for(let r=0;r<8;r++)for(let f=0;f<8;f++){const t=g1[r][f];if(!t||colorOf(t)!==opp)continue;const k=t.toLowerCase();if(k==='p')continue;const sq=FILES[f]+(8-r);if(attackers(g1,sq,side).includes(mv.to))F.attacks.push([k,sq])}
  F.attacks.sort((a,b)=>(b[0]==='k'?99:PV[b[0]])-(a[0]==='k'?99:PV[a[0]]));
+ {const ob=new Set(enPrise(ff,opp));F.threats=enPrise(f2,opp).filter(q=>!ob.has(q)&&attackers(g1,q,side).includes(mv.to)).map(q=>[pieceAt(g1,q).toLowerCase(),q]).filter(x=>x[0]!=='k')}
  F.saved=[...before].filter(q=>q===mv.from?!after.has(mv.to):!after.has(q)).map(q=>[pieceAt(g0,q).toLowerCase(),q,q===mv.from]).filter(x=>x[0]!=='p');
  F.hangs=[...after].filter(q=>!before.has(q===mv.to?mv.from:q)).map(q=>[pieceAt(g1,q).toLowerCase(),q]);
  return F}catch(e){return null}}
 /* Materialbilanz entlang der Engine-Linie bis zum letzten Schlag */
-function pvGain(ff,pv,side,max=6){const c=new Chess(ff),m0=matFor(ff,side);let gain=0,n=0,mate=false;const sans=[];
+function pvGain(ff,pv,side,max=6){const c=new Chess(ff),m0=matFor(ff,side);let gain=0,n=0,mate=false;const sans=[],cl=[];
  for(const u of(pv||[]).slice(0,12)){const mv=c.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||'q'});if(!mv)break;
-  if(sans.length>=max&&!mv.captured&&!mv.promotion)break;sans.push(mv.san);
+  if(sans.length>=max&&!mv.captured&&!mv.promotion)break;sans.push(mv.san);if(mv.captured)cl.push([mv.color,mv.captured,sans.length]);
   const g=matFor(c.fen(),side)-m0;if(g!==gain){gain=g;n=sans.length}if(c.in_checkmate()){mate=true;n=sans.length;break}}
- return{gain,n,sans,mate}}
+ const caps={w:[],b:[]};for(const[cc,pc,k]of cl)if(k<=n)caps[cc].push(pc);
+ return{gain,n,sans,mate,caps}}
+const NOMP={p:'Bauern',n:'Springer',b:'Läufer',r:'Türme',q:'Damen'},ZAHL=['','ein','zwei','drei','vier','fünf','sechs','sieben','acht'];
+function capList(a){if(!a.length)return'nichts';const c={};for(const x of a)c[x]=(c[x]||0)+1;return joinDe(['q','r','b','n','p'].filter(k=>c[k]).map(k=>c[k]===1?(k==='q'?'die Dame':k==='p'?'einen Bauern':'einen '+NOM[k]):(ZAHL[c[k]]||c[k])+' '+NOMP[k]))}
+function balTxt(g){return`${CN.w} schlägt ${capList(g.caps.w)}, ${CN.b} ${capList(g.caps.b)}`}
+function ptsTxt(x){return x===1?'1 Punkt':x+' Punkte'}
 function mateFor(l,side){return l&&l.m!=null&&(l.m>0)===(side==='w')?Math.abs(l.m):null}
 /* kurze, exakte Begründung eines Zugs (für "Besser" und die Top-Züge) */
 function whyMove(ff,l){const u=l.pv[0],F=mvFacts(ff,u);if(!F)return{lines:[],chips:[],F:null};
@@ -559,9 +565,10 @@ function whyMove(ff,l){const u=l.pv[0],F=mvFacts(ff,u);if(!F)return{lines:[],chi
  if(F.promo){L.push('Wandelt in '+(F.promo==='q'?'eine Dame':NOM[F.promo])+' um.');C.push(['Umwandlung',1])}
  if(F.check&&!m){L.push('Gibt Schach.');C.push(['Schach',0])}
  if(F.attacks.length>=2&&!F.mate){L.push(`Greift ${joinDe(F.attacks.slice(0,3).map(([k,q])=>NOM[k]+' '+q))} gleichzeitig an.`);C.push(['Doppelangriff',1])}
+ if(F.threats.length&&F.attacks.length<2&&!F.mate){const[k,q]=F.threats[0];L.push(`Greift ${ACC[k]} ${q} an, der nicht ausreichend gedeckt ist.`);C.push(['Drohung',1])}
  if(F.saved.length){const[k,q,mvd]=F.saved[0];L.push(mvd?`Bringt ${ACC[k]} ${q} in Sicherheit.`:`Sichert ${ACC[k]} ${q}.`);C.push([NOM[k]+' sicher',0])}
- if(!m&&!F.mate){if(g.gain>=1&&!(F.cap&&g.gain===PV[F.cap]&&g.n===1)){L.push(`${ln(g.n)}: ${CN[F.side]} gewinnt ${matW(g.gain)}.`);C.push(['+'+({1:'Bauer',2:'2 Bauern',3:'Figur',5:'Turm',9:'Dame'}[g.gain]||g.gain),1])}
-  else if(g.gain<=-1){L.push(`Gibt ${matW(-g.gain)} her (${ln(g.n)}).`);C.push(['Opfer',1])}}
+ if(!m&&!F.mate){if(g.gain>=1&&!(F.cap&&g.gain===PV[F.cap]&&g.n===1)){L.push(`${ln(g.n)}: ${balTxt(g)} – ${CN[F.side]} steht ${ptsTxt(g.gain)} besser im Material.`);C.push(['+'+g.gain+' Material',1])}
+  else if(g.gain<=-1){L.push(`${ln(g.n)}: ${balTxt(g)} – ${CN[F.side]} gibt ${ptsTxt(-g.gain)} Material für die Stellung.`);C.push(['Opfer',1])}}
  if(!L.length)L.push('Ruhiger Stellungszug, keine direkte Taktik.');
  return{lines:L.slice(0,3),chips:C.slice(0,3),F,g,m}}
 /* was der gespielte Zug zulässt */
@@ -569,7 +576,7 @@ function whyBad(i,P=PL()){const p=P[i],e1=EV(i,P),l=e1&&e1.lines&&e1.lines[0],si
  const F=mvFacts(P[i-1].ff,p.u);let reply=null;
  if(l){const g=pvGain(p.ff,l.pv,opp),m=mateFor(l,opp);reply=g.sans[0];
   if(m)L.push(`Danach ${numbered(p.ff,g.sans.slice(0,Math.min(g.sans.length,2*m-1)))}: ${CN[opp]} setzt matt.`);
-  else if(g.gain>=1)L.push(`Danach ${numbered(p.ff,g.sans.slice(0,g.n))}: ${CN[opp]} gewinnt ${matW(g.gain)}.`)}
+  else{const t=pvGain(P[i-1].ff,[p.u].concat(l.pv),side,7);if(t.gain<=-1)L.push(`${numbered(P[i-1].ff,t.sans.slice(0,t.n))}: ${balTxt(t)} – unterm Strich verliert ${CN[side]} ${ptsTxt(-t.gain)} Material.`)}}
  if(!L.length&&F&&F.hangs.length)L.push(`Lässt ${joinDe(F.hangs.map(([k,q])=>ACC[k]+' '+q))} ungeschützt.`);
  if(!L.length&&l){const sn=toSan(p.ff,l.pv,3);if(sn.length)L.push(`Beste Antwort: ${numbered(p.ff,sn)}.`)}
  return{lines:L,F,reply}}
@@ -580,6 +587,7 @@ function howFind(W,B){const F=W.F;if(!F)return'';
  if(F.cap&&F.capFree)return`Schlagzüge prüfen: ${F.to} war nicht gedeckt.`;
  if(F.cap&&W.g&&W.g.gain>=1)return`Schlagzüge zu Ende rechnen: ${numbered(B,W.g.sans.slice(0,W.g.n))}.`;
  if(F.check)return`Zuerst alle Schachgebote prüfen: ${F.san} ist eins davon.`;
+ if(F.threats&&F.threats.length)return`Drohungen suchen: ${F.san} greift ${NOM[F.threats[0][0]]} ${F.threats[0][1]} an.`;
  if(F.attacks.length>=2)return`Doppelangriffe suchen: von ${F.to} aus trifft ${F.piece==='p'?'der Bauer':'die Figur'} ${F.attacks.length} Ziele.`;
  if(F.saved.length)return`Erst fragen „Was greift der Gegner an?“: ${F.saved[0][1]} hing.`;
  return'Keine Taktik da: Kandidaten vergleichen und die schwächste Figur verbessern.'}
@@ -743,7 +751,7 @@ function renderReport(){
  if($('t-bericht').hidden||!G)return;
  const h=G.h,{S,errs,missing}=stats(),me=mySide();
  $('rTitle').textContent=name('w')+' gegen '+name('b')+(h.Result&&h.Result!=='*'?', '+h.Result:'');
- $('rMeta').textContent=[h.ECO?'ECO '+h.ECO:'',h.TimeControl?'Bedenkzeit '+tc(h.TimeControl):'',h.Date&&!/\?/.test(h.Date)?h.Date.replace(/(\d+)\.(\d+)\.(\d+)/,'$3.$2.$1'):'',h.Termination||'',missing?'Engine rechnet noch ('+missing+' Züge offen)':''].filter(Boolean).join(' · ');
+ $('rMeta').textContent=[h.ECO?'ECO '+h.ECO:'',h.TimeControl?'Bedenkzeit '+tc(h.TimeControl):'',h.Date&&!/\?/.test(h.Date)?h.Date.replace(/(\d+)\.(\d+)\.(\d+)/,'$3.$2.$1'):'',(h.Termination||'').split(h.White||'\u0000').join(name('w')).split(h.Black||'\u0000').join(name('b')),missing?'Engine rechnet noch ('+missing+' Züge offen)':''].filter(Boolean).join(' · ');
  const oi=openingInfo(),ro=$('rOpen');ro.hidden=!oi;if(oi){ro.innerHTML='';const b=document.createElement('b');b.textContent='Eröffnung: ';const a=document.createElement('a');a.href=openingUrl(oi.name);a.target='_blank';a.rel='noopener';a.style.color='var(--eng)';a.textContent=oi.eco+' '+oi.name;ro.append(b,a,oi.leave&&G.P[oi.leave]?` · Buch verlassen mit ${mvName(G.P[oi.leave])}`:'')}
  const pp=$('rPlayers');pp.innerHTML='';
  for(const s of['w','b']){const d=document.createElement('div');const t=document.createElement('h3');t.textContent=name(s)+(me===s?' (du)':'');
@@ -751,7 +759,7 @@ function renderReport(){
   const big=document.createElement('div');big.className='big';
   big.innerHTML=`<div><small>Genauigkeit</small><strong>${a!=null?a.toFixed(1)+' %':'…'}</strong></div>${(()=>{const pi=poolInfo(curTcl());if(a==null||!pi)return'';const d=a-pi.mean;return`<div><small>Gegenüber Schnitt</small><strong style="color:${d>=0?'var(--good)':'var(--bad)'}">${d>=0?'+':'−'}${Math.abs(d).toFixed(1)}</strong></div>`})()}`;
   const cn=document.createElement('div');cn.className='cnt';cn.innerHTML=['blun','mist','inacc'].map(k=>{const n=S[s].cnt[k]||0;const w=k==='blun'?(n===1?'Patzer':'Patzer'):k==='mist'?(n===1?'Fehler':'Fehler'):(n===1?'Ungenauigkeit':'Ungenauigkeiten');return`<span style="color:${CL[k][1]}">${n} ${w}</span>`}).join('');
-  const el=document.createElement('p');el.className='mu';el.style.cssText='margin:6px 0 0;font-size:13px';el.textContent=elo?'Wertungszahl in der Partie: '+elo:'';
+  const el=document.createElement('p');el.className='mu';el.style.cssText='margin:6px 0 0;font-size:13px';const pe=perfElo(G);el.textContent=[pe[s]?'Spielstärke in dieser Partie ≈ '+pe[s]+' (Schätzung, ± ca. 300)':'',elo?'Wertung: '+elo:''].filter(Boolean).join(' · ');
   d.append(t,big,cn,el);pp.append(d)}
  const L=$('rErrs');L.innerHTML='';
  if(!errs.length){L.innerHTML=`<p class="mu" style="margin:0">${missing?'Noch keine groben Fehler gefunden, die Engine rechnet noch.':'Keine groben Fehler in dieser Partie.'}</p>`}
@@ -917,7 +925,7 @@ function factsBlock(i){const P=PL();if(!i)return'';const p=P[i],B=P[i-1].ff,e0=E
 const STYLE=()=>`Sprache: Deutsch, einfach und konkret für einen Lernenden (${level()}). Fachbegriffe beim ersten Vorkommen kurz in Klammern erklären. Die Stockfish-Daten und die geprüften Fakten sind maßgeblich. Nenne nur Züge, die in den Engine-Linien vorkommen, und nur Figuren und Felder, die laut Figurenliste dort stehen. Erfinde keine Drohungen, Fesselungen oder Gabeln, die nicht in den Fakten stehen; wenn es keine Taktik gibt, sag das und erkläre die Idee der Engine-Linie. Kein Markdown.`;
 
 /* Erklärung */
-const EXC=ls.get('expl5',{});
+const EXC=ls.get('expl6',{});
 function exKey(i){const P=PL();return i?P[i-1].ff+'|'+P[i].san:'start|'+P[0].ff}
 let exBusy=null,autoT=null;
 $('autoEx').checked=ls.get('autoEx2',true);
@@ -928,6 +936,13 @@ function showExpl(){const o=$('explOut'),k=exKey(cur);o.innerHTML='';$('exSec').
  $('explBtn').textContent='Erklären';
  if(exBusy===k)o.innerHTML='<p class="mu">Erklärung wird geschrieben …</p>'}
 function schedAuto(){clearTimeout(autoT);if(!$('autoEx').checked||PZ||!cur)return;autoT=setTimeout(()=>{const c=classify(cur);if((c==='inacc'||c==='mist'||c==='blun')&&!EXC[exKey(cur)])explain(cur)},900)}
+const SANRE=/\b(?:O-O(?:-O)?|[KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8](?:=[QRBN])?)[+#]?/g;
+function linesSans(i){const P=PL(),A=new Set();for(const j of[i-1,i]){if(j<0)continue;const e=EV(j,P);if(e&&e.lines)for(const l of e.lines)toSan(P[j].ff,l.pv,12).forEach(x=>A.add(x.replace(/[+#]/g,'')))}
+ G.P.forEach(q=>q.san&&A.add(q.san.replace(/[+#]/g,'')));if(VAR)VAR.line.forEach(q=>q.san&&A.add(q.san.replace(/[+#]/g,'')));return A}
+function badMoves(t,A){return[...new Set((t.match(SANRE)||[]).map(x=>x.replace(/[+#]/g,'')).filter(x=>!A.has(x)))]}
+async function checkedLLM(prompt,A,onText,big){let t=await llm([{role:'user',content:prompt}],onText,big);let bad=badMoves(t,A);
+ if(bad.length){t=await llm([{role:'user',content:prompt},{role:'assistant',content:t},{role:'user',content:`Diese Züge stehen in keiner der angegebenen Engine-Linien und sind deshalb nicht geprüft: ${bad.join(', ')}. Schreib die Antwort im selben Format neu und nenne nur Züge aus den Linien oder der Partie.`}],onText,big);bad=badMoves(t,A)}
+ if(bad.length)t+=`\nHinweis: Nicht geprüft: ${bad.join(', ')}.`;return t}
 async function explain(i,force){
  const k=exKey(i);if(exBusy||(!force&&EXC[k]))return;exBusy=k;if(i===cur)showExpl();
  await need(i);await need(i-1);
@@ -939,7 +954,7 @@ Schreib genau diese drei Zeilen, jede mit Label und Doppelpunkt, je ein kurzer S
 Idee: was der bessere Zug (oder, wenn der gespielte der beste war, dieser) konkret erreicht.
 Fehler: was am gespielten Zug falsch war; wenn er gut war, schreib „keiner“.
 Merke: eine kurze Faustregel.`;
- try{const t=await llm([{role:'user',content:prompt}],({text})=>{if(exKey(cur)===k){const o=$('explOut');o.innerHTML='';o.append(fmtExpl(text))}},true);EXC[k]=t;ls.set('expl5',EXC)}
+ try{const t=await checkedLLM(prompt,linesSans(i),({text})=>{if(exKey(cur)===k){const o=$('explOut');o.innerHTML='';o.append(fmtExpl(text))}},true);EXC[k]=t;ls.set('expl6',EXC)}
  catch(e){exBusy=null;if(exKey(cur)===k){const o=$('explOut');o.innerHTML='';const q=document.createElement('p');q.className='mu';q.textContent=errText(e);o.append(q)}return}
  exBusy=null;if(exKey(cur)===k)showExpl();schedAuto()}
 $('explBtn').onclick=()=>{delete EXC[exKey(cur)];explain(cur,true)};
@@ -961,7 +976,7 @@ Schreib genau diese drei Zeilen mit Label und Doppelpunkt, je ein kurzer Satz, i
 Idee: was der Zug konkret erreicht oder droht.
 Warum: welcher Vorteil in der Stellung dadurch entsteht.
 Vergleich: was ihn von den anderen Top-Zügen unterscheidet.`;
- try{const t=await llm([{role:'user',content:prompt}],({text})=>{if(tx.isConnected){tx.innerHTML='';tx.append(fmtExpl(text))}},false);EXC[key]=t;ls.set('expl5',EXC);candBusy[key]=false;render()}
+ try{const A=new Set();e.lines.forEach(x=>toSan(p.ff,x.pv,12).forEach(y=>A.add(y.replace(/[+#]/g,''))));G.P.forEach(q=>q.san&&A.add(q.san.replace(/[+#]/g,'')));const t=await checkedLLM(prompt,A,({text})=>{if(tx.isConnected){tx.innerHTML='';tx.append(fmtExpl(text))}},false);EXC[key]=t;ls.set('expl6',EXC);candBusy[key]=false;render()}
  catch(err){candBusy[key]=false;if(tx.isConnected){tx.innerHTML='';const q=document.createElement('p');q.className='mu';q.textContent=errText(err);tx.append(q)}}}
 
 /* Fragen */
@@ -1065,6 +1080,7 @@ function gameMeta(g){const out=[],t=g.tc||pgnHdr(g.pgn,'TimeControl');
  let my=g.sum&&g.sum.myElo,op=g.sum&&g.sum.oppElo;if(!my&&!op){if(wh&&!bl){my=we;op=be}else if(bl&&!wh){my=be;op=we}}
  if(my||op){if(wh!==bl||my&&op){out.push(['elo me','Du '+(my||'?')]);out.push(['elo','Gegner '+(op||'?')+(my&&op?' ('+(op-my>0?'+':'')+(op-my)+')':'')])}}
  else if(we||be)out.push(['elo','Weiß '+(we||'?')+' · Schwarz '+(be||'?')]);
+ {const sd=wh!==bl?(wh?'w':'b'):null,pe=g.sum&&g.sum.pe;if(sd&&pe&&pe[sd])out.push(['pe','Leistung ≈ '+pe[sd]])}
  return out}
 function renderGames(){
  const L=$('gList');if(!L||$('t-partien').hidden)return;L.innerHTML='';
@@ -1236,7 +1252,10 @@ $('allBtn').onclick=()=>startPuzzles(allItems(),'all');
 $('routine').onchange=()=>ls.set('routine',$('routine').checked);
 
 /* ---------- Zusammenfassung pro Partie (v3) ---------- */
-const SUMV=4;
+const SUMV=5;
+/* Spielstärke einer Partie: Schätzung aus dem durchschnittlichen Bauernverlust pro Zug (ohne Buchzüge, Einzelverlust gedeckelt bei 3 Bauern) */
+function perfElo(g){const o={};for(const sd of['w','b']){let sum=0,n=0;for(let i=1;i<=g.N;i++){const p=g.P[i];if((p.w?'w':'b')!==sd||classify(i,g.P)==='book')continue;const L=lossAt(i,g.P);if(L==null)continue;sum+=Math.min(300,Math.max(0,L));n++}
+ o[sd]=n>=8?Math.round(Math.max(100,Math.min(2900,3100*Math.exp(-0.01*sum/n)))/25)*25:null;o[sd+'cpl']=n?Math.round(sum/n):null}return o}
 function tcClass(tc){const m=(tc||'').match(/^(\d+)(?:\+(\d+))?/);if(!m)return'other';const t=+m[1]+40*(+m[2]||0);return t<180?'bullet':t<600?'blitz':t<1800?'rapid':'classical'}
 const TCN={bullet:'Bullet',blitz:'Blitz',rapid:'Schnellschach',classical:'Klassisch',daily:'Fernschach',other:'Sonstige'};
 function clocks(pgn){const a=[],re=/\[%clk (\d+):(\d+):(\d+(?:\.\d+)?)\]/g;let m;while((m=re.exec(pgn||'')))a.push(+m[1]*3600+ +m[2]*60+ +m[3]);return a}
@@ -1259,7 +1278,7 @@ function summaryOf(g,rec){
  const R=h.Result,res=!side?null:R==='1-0'?(side==='w'?1:0):R==='0-1'?(side==='b'?1:0):R==='1/2-1/2'?0.5:null;
  const o=openingInfo(g);
  return{v:SUMV,side,res,myElo:side?+(side==='w'?h.WhiteElo:h.BlackElo)||null:null,oppElo:side?+(side==='w'?h.BlackElo:h.WhiteElo)||null:null,opp:null,
-  ts:gameTs(h,rec),tcl:(rec&&rec.timeClass)||tcClass(h.TimeControl),acc:{w:S.w.accuracy||null,b:S.b.accuracy||null},cls,tags,items,ph,moves,
+  ts:gameTs(h,rec),tcl:(rec&&rec.timeClass)||tcClass(h.TimeControl),acc:{w:S.w.accuracy||null,b:S.b.accuracy||null},pe:perfElo(g),cls,tags,items,ph,moves,
   pun:{opp:pOpp,hit:pHit},conv:{had:maxA>=300,won:res===1},def:{had:minA<=-300,saved:res!=null&&res>0},missedMates,time:{has:clk.length>0,errs,tt:ttErr},
   opening:o?{eco:o.eco,name:o.name,fam:o.name.split(':')[0],leave:o.leave&&P[o.leave]?mvName(P[o.leave]):null}:null}}
 

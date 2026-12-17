@@ -292,3 +292,4 @@ aside{background:var(--card)}
 .find{border-top-color:rgba(74,60,36,.16)}
 #graph{background:var(--card)}
 ::selection{background:rgba(78,154,114,.22)}
+.gmeta .pe{background:var(--accT);color:var(--accD);border-color:transparent}
