@@ -733,6 +733,8 @@ function calib(tcl){const c=CAL[tcl];if(c&&Date.now()-c.t<30000)return c;const p
  const r={n:pts.length,t:Date.now()};if(pts.length>=30){const n=pts.length,mx=pts.reduce((s,p)=>s+p[0],0)/n,my=pts.reduce((s,p)=>s+p[1],0)/n;let sxy=0,sxx=0,syy=0;for(const[x,y]of pts){sxy+=(x-mx)*(y-my);sxx+=(x-mx)**2;syy+=(y-my)**2}
   r.b=sxy/sxx;r.a=my-r.b*mx;r.r=sxy/Math.sqrt(sxx*syy);const ys=pts.map(p=>p[1]).sort((a,b)=>a-b);r.lo=ys[Math.floor(n*0.05)];r.hi=ys[Math.floor(n*0.95)];r.sd=Math.sqrt(pts.reduce((s,[x,y])=>s+(y-(r.a+r.b*x))**2,0)/n)}
  return CAL[tcl]=r}
+/* Partie-Elo: Wertung + 15 Punkte je Prozentpunkt Genauigkeit über/unter dem Schnitt deiner Partien (gleiche Zeitklasse), höchstens ±400 */
+function gameElo(acc,rating,tcl){if(acc==null||!rating)return null;const pi=poolInfo(tcl),m=pi?pi.mean:72;const d=Math.max(-400,Math.min(400,15*(acc-m)));return Math.round((rating+d)/25)*25}
 function poolInfo(tcl){const c=calib(tcl);if(c.n<30)return null;const ps=[];for(const g of Store.games){const x=g.sum;if(!x||x.v!==SUMV||!x.side||x.tcl!==tcl)continue;if(x.acc.w!=null)ps.push(x.acc.w);if(x.acc.b!=null)ps.push(x.acc.b)}return{mean:ps.reduce((a,b)=>a+b,0)/ps.length,n:ps.length,r:c.r}}
 function estElo(acc,tcl){const c=calib(tcl);if(c.b>0&&c.r>0.1){const v=c.a+c.b*acc;return{v:Math.round(Math.max(c.lo-150,Math.min(c.hi+150,v))/5)*5,n:c.n,r:c.r,sd:c.sd}}return{v:accElo(acc),n:0}}
 function curTcl(){return(G.sum&&G.sum.tcl)||tcClass(G.h.TimeControl)}
@@ -759,12 +761,12 @@ function renderReport(){
   const big=document.createElement('div');big.className='big';
   big.innerHTML=`<div><small>Genauigkeit</small><strong>${a!=null?a.toFixed(1)+' %':'…'}</strong></div>${(()=>{const pi=poolInfo(curTcl());if(a==null||!pi)return'';const d=a-pi.mean;return`<div><small>Gegenüber Schnitt</small><strong style="color:${d>=0?'var(--good)':'var(--bad)'}">${d>=0?'+':'−'}${Math.abs(d).toFixed(1)}</strong></div>`})()}`;
   const cn=document.createElement('div');cn.className='cnt';cn.innerHTML=['blun','mist','inacc'].map(k=>{const n=S[s].cnt[k]||0;const w=k==='blun'?(n===1?'Patzer':'Patzer'):k==='mist'?(n===1?'Fehler':'Fehler'):(n===1?'Ungenauigkeit':'Ungenauigkeiten');return`<span style="color:${CL[k][1]}">${n} ${w}</span>`}).join('');
-  const el=document.createElement('p');el.className='mu';el.style.cssText='margin:6px 0 0;font-size:13px';const pe=perfElo(G);el.textContent=[pe[s]?'Spielstärke in dieser Partie ≈ '+pe[s]+' (Schätzung, ± ca. 300)':'',elo?'Wertung: '+elo:''].filter(Boolean).join(' · ');
+  const el=document.createElement('p');el.className='mu';el.style.cssText='margin:6px 0 0;font-size:13px';const ge=gameElo(a,+elo,curTcl());el.textContent=[ge?'Partie-Elo ≈ '+ge:'',elo?'Wertung: '+elo:''].filter(Boolean).join(' · ');
   d.append(t,big,cn,el);pp.append(d)}
  const L=$('rErrs');L.innerHTML='';
  if(!errs.length){L.innerHTML=`<p class="mu" style="margin:0">${missing?'Noch keine groben Fehler gefunden, die Engine rechnet noch.':'Keine groben Fehler in dieser Partie.'}</p>`}
  for(const x of errs){const p=G.P[x.i],b=document.createElement('button');const i1=document.createElement('i');i1.textContent=mvName(p)+' '+CL[x.c][2];i1.style.color=CL[x.c][1];const sp=document.createElement('span');const bs=bestSan(x.i-1,G.P);const tg=TAGS[tagMistake(G.P,x.i)];sp.textContent=name(x.side)+(tg?' · '+tg.n:'')+(bs?' · besser '+bs:'');const em=document.createElement('em');em.textContent=x.loss>=900?'entscheidend':'−'+(x.loss/100).toFixed(1);b.append(i1,sp,em);b.onclick=()=>{VAR=null;tab('zug');go(x.i)};L.append(b)}
- {const pi=poolInfo(curTcl());$('eloNote').textContent='Genauigkeit nach der Lichess-Formel (Gewinnchancen-Verlust pro Zug, volatilitätsgewichtet), berechnet mit Stockfish lite im Browser statt der tieferen Lichess-Serveranalyse. Die Werte liegen daher nah an Lichess, aber nicht exakt darauf. '+(pi?`„Gegenüber Schnitt“ vergleicht mit der Durchschnittsgenauigkeit aller Spieler in deinen ${TCN[curTcl()]||''}-Partien (${pi.mean.toFixed(1)} % aus ${pi.n} Leistungen). Eine Partie-Elo zeige ich bewusst nicht: In deinen Partien hängt die Genauigkeit einer einzelnen Partie kaum mit der Wertung zusammen (r = ${pi.r.toFixed(2)}), eine Schätzung wäre Zufall.`:'Eine Partie-Elo aus einer einzelnen Partie zeige ich bewusst nicht, weil sie stark streut. Sobald genug eigene Partien analysiert sind, erscheint hier ein Vergleich mit dem Schnitt deiner Gegner und dir.')}
+ {const pi=poolInfo(curTcl());$('eloNote').textContent='Genauigkeit nach der Lichess-Formel (Gewinnchancen-Verlust pro Zug, volatilitätsgewichtet), berechnet mit Stockfish lite im Browser statt der tieferen Lichess-Serveranalyse. Die Werte liegen daher nah an Lichess, aber nicht exakt darauf. '+(pi?`„Gegenüber Schnitt“ vergleicht mit der Durchschnittsgenauigkeit aller Spieler in deinen ${TCN[curTcl()]||''}-Partien (${pi.mean.toFixed(1)} % aus ${pi.n} Leistungen). „Partie-Elo“ ist eine Schätzung: Wertung des Spielers plus 15 Punkte je Prozentpunkt Genauigkeit über oder unter diesem Schnitt (höchstens ±400). Einzelne Partien streuen stark, aussagekräftig ist erst der Verlauf über viele Partien.`:'„Partie-Elo“ ist eine Schätzung: Wertung plus 15 Punkte je Prozentpunkt Genauigkeit über oder unter dem Schnitt (vorläufig 72 %, bis genug eigene Partien analysiert sind).')}
  const mine=trainList();$('trainBtn').disabled=!mine.length;$('trainBtn').textContent=me?'Meine Fehler üben':'Fehler üben';
  $('trainInfo').textContent=mine.length?mine.length+' Aufgabe'+(mine.length===1?'':'n'):'';
  renderLessons();
@@ -1080,7 +1082,7 @@ function gameMeta(g){const out=[],t=g.tc||pgnHdr(g.pgn,'TimeControl');
  let my=g.sum&&g.sum.myElo,op=g.sum&&g.sum.oppElo;if(!my&&!op){if(wh&&!bl){my=we;op=be}else if(bl&&!wh){my=be;op=we}}
  if(my||op){if(wh!==bl||my&&op){out.push(['elo me','Du '+(my||'?')]);out.push(['elo','Gegner '+(op||'?')+(my&&op?' ('+(op-my>0?'+':'')+(op-my)+')':'')])}}
  else if(we||be)out.push(['elo','Weiß '+(we||'?')+' · Schwarz '+(be||'?')]);
- {const sd=wh!==bl?(wh?'w':'b'):null,pe=g.sum&&g.sum.pe;if(sd&&pe&&pe[sd])out.push(['pe','Leistung ≈ '+pe[sd]])}
+ {const x=g.sum,sd=x&&x.side;const ge=sd?gameElo(x.acc[sd],x.myElo,x.tcl):null;if(ge)out.push(['pe','Partie-Elo ≈ '+ge])}
  return out}
 function renderGames(){
  const L=$('gList');if(!L||$('t-partien').hidden)return;L.innerHTML='';
