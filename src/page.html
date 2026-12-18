@@ -1848,7 +1848,7 @@ function installSteps(){if(STANDALONE)return null;
 function renderPhone(){const w=$('phoneWrap');if(!w)return;if(inClaude){w.hidden=true;return}
  $('phSt').textContent=STANDALONE?'Läuft als App ✓ Beim Öffnen holt sie neue Partien von Chess.com.':TOUCH?'Als App startest du direkt bei „Heute“ und reviewst gleich nach der Partie.':'Installier das Tool auf deinem Handy, dann reviewst du direkt nach jeder Partie.';
  const ol=$('phSteps');ol.innerHTML='';const st=installSteps();if(st)for(const t of st){const li=document.createElement('li');li.textContent=t;ol.append(li)}ol.hidden=!st;
- $('phInstall').hidden=!PWA_EVT;$('phQr').hidden=TOUCH}
+ $('phInstall').hidden=!PWA_EVT;$('phInstall').textContent=TOUCH?'App installieren':'Auch auf diesem Computer installieren';$('phQr').hidden=TOUCH}
 function renderPwaHint(){const el=$('hPwa');if(!el)return;const show=!inClaude&&TOUCH&&!STANDALONE&&!ls.get('pwaHintOff',0);el.hidden=!show;if(!show)return;el.innerHTML='';
  const t=document.createElement('div');t.className='hpt';const b=document.createElement('b');b.textContent='Als App installieren';const s=document.createElement('span');s.className='mu';s.textContent=IOS?'In Safari: Teilen → „Zum Home-Bildschirm“. Dann startest du direkt hier.':'Dann startest du direkt hier und reviewst gleich nach jeder Partie.';t.append(b,s);el.append(t);
  if(PWA_EVT){const i=document.createElement('button');i.className='btn';i.textContent='Installieren';i.onclick=doInstall;el.append(i)}
