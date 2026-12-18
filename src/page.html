@@ -1920,7 +1920,7 @@ async function gamesMerge(R){let add=0,ev=0,sm=0;const have=new Map(Store.games.
   if(x.ev){try{const gm=gsBuild(id,x.pgn);if(gm)gm.P.forEach((p,i)=>{const a=x.ev[i];if(a&&!EVS[p.ff]){const e=evUnpack(a);EVS[p.ff]=e;if(IDB.ok)IDB.set('ev',p.ff,e);ev++}})}catch(e){}}}
  if(add)try{await dedupeGames()}catch(e){}
  return{add,ev,sm}}
-async function gsSync(){if(!gsTok()||inClaude)return;if(GS.busy){GS.again=true;return}GS.busy=true;GS.err='';GS.status=0;renderGs();
+async function gsSync(n){if(!gsTok()||inClaude)return;if(GS.busy){GS.again=true;return}GS.busy=true;GS.err='';GS.status=0;renderGs();
  try{let id=await gsFind(),g;try{g=await gh('/gists/'+id)}catch(e){if(e.status===404){ls.set('ghGist','');id=await gsFind();g=await gh('/gists/'+id)}else throw e}
   const f=g.files&&g.files[GSF];let txt=f?f.content:null;if(f&&f.truncated&&f.raw_url)txt=await fetch(f.raw_url,{cache:'no-store'}).then(r=>r.text());
   let rem=null;try{rem=txt?JSON.parse(txt):null}catch(e){}let ch=null;if(rem&&rem.app==='schach-training'&&rem.at!==ls.get('ghAt',0))ch=await mergeProgress(rem);
@@ -1932,7 +1932,7 @@ async function gsSync(){if(!gsTok()||inClaude)return;if(GS.busy){GS.again=true;r
   const sig=gamesSig(MG);if(sig!==GS.rsig&&(Date.now()-(GS.gup||0)>45e3||!gf)){await gh('/gists/'+id,{method:'PATCH',body:JSON.stringify({files:{[GSG]:{content:JSON.stringify({app:'schach-training',at:Date.now(),games:MG})}}})});GS.gup=Date.now();GS.rsig=sig;GS.rgames=MG}
   else if(sig!==GS.rsig){clearTimeout(GS.gt);GS.gt=setTimeout(()=>gsSync(),46e3)}
   if((ch&&(ch.n||ch.r))||(gm&&(gm.add||gm.ev||gm.sm))){renderGames();renderHeute();renderTraining();renderLernen();renderCoach();updBadge()}}
- catch(e){GS.status=e.status||0;GS.err=e.status===401?'Der GitHub-Schlüssel wird nicht akzeptiert. Bitte neu verbinden.':e.status===403||e.status===404?'Der Schlüssel darf keine Gists anlegen. Beim Erstellen das Häkchen „gist“ setzen.':e.code==='net'?'Keine Verbindung zu GitHub. Wird beim nächsten Öffnen nachgeholt.':'Sync fehlgeschlagen: '+e.message}
+ catch(e){if(e.status===409&&(n||0)<3){GS.busy=false;await sleep(1500+Math.random()*2500);return gsSync((n||0)+1)}GS.status=e.status||0;GS.err=e.status===401?'Der GitHub-Schlüssel wird nicht akzeptiert. Bitte neu verbinden.':e.status===403||e.status===404?'Der Schlüssel darf keine Gists anlegen. Beim Erstellen das Häkchen „gist“ setzen.':e.code==='net'?'Keine Verbindung zu GitHub. Wird beim nächsten Öffnen nachgeholt.':'Sync fehlgeschlagen: '+e.message}
  finally{GS.busy=false;renderGs();if(GS.again){GS.again=false;gsSoon()}}}
 function renderGs(){const b=$('gsBox');if(!b)return;b.innerHTML='';const mk=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
  if(inClaude){b.append(mk('p','mu','Der Sync läuft in der GitHub-Pages-Version.'));return}
