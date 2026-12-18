@@ -349,3 +349,60 @@ aside{background:var(--card)}
  .hh h2{font-size:20px}
  .hweek i{width:22px;height:22px;font-size:10px}
 }
+/* ===== Diese Woche ===== */
+.hweekly{grid-column:1/-1;display:grid;gap:12px}
+.hweekly .hh{margin:0}
+.wk4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.wk4>div{display:grid;gap:2px;align-content:start;padding:12px;border-radius:12px;background:var(--soft)}
+.wk4 small{font-size:12.5px;color:var(--mute)}
+.wk4 b{font-size:26px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.15;letter-spacing:-.01em}
+.wk4 span{font-size:12.5px;color:var(--mute)}
+.wk4 .gd{color:var(--good);font-weight:600}.wk4 .bd{color:var(--bad);font-weight:600}
+.wkm{display:flex;flex-wrap:wrap;gap:8px}
+.wkm span{font-size:13.5px;padding:6px 11px;border-radius:999px;background:var(--soft)}
+.wkm .g{background:var(--accT);color:var(--accD)}.wkm .b{background:#FBEDE4;color:#9A4B16}
+.wkf{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14.5px;font-weight:500}
+.wkf .gh{min-height:34px;font-size:14px;padding:0 12px}
+.wkl{font-size:12.5px;margin-top:2px}
+.wkch{width:100%;height:120px;display:block;color:var(--ink)}
+/* ===== Lernen ===== */
+.lgrid{max-width:1060px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}
+.lgrid>.card{margin:0}
+.lsub{margin:-4px 0 14px;font-size:14px}
+.lcard{border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px;background:var(--card2);display:grid;gap:8px}
+.lcard+.lcard{margin-top:10px}
+.lhd{display:flex;gap:10px;align-items:center;min-width:0}
+.lsd{width:16px;height:16px;border-radius:5px;border:1px solid var(--line2);flex:none}.lsd.w{background:#fff}.lsd.b{background:#2A2722;border-color:#2A2722}
+.ltt{display:grid;min-width:0}
+.ltt b{font-family:var(--serif);font-weight:500;font-size:20px;line-height:1.2;letter-spacing:-.01em}
+.lvar{font-size:13px;color:var(--mute)}
+.lmeta{font-size:13px;color:var(--mute)}
+.lline{font-size:15px;line-height:1.75;font-variant-numeric:tabular-nums}
+.lline i{font-style:normal;color:var(--mute2);font-size:12.5px;margin-right:3px}
+.lline .me{font-weight:650}
+.lline .op{color:var(--mute)}
+.lline .fx{background:var(--accT);color:var(--accD);border-radius:6px;padding:1px 5px;font-weight:700}
+.lfix{margin:0;padding:8px 11px;border-radius:10px;background:#FBF1E8;color:#7A3E12;font-size:13.5px;line-height:1.45}
+.lfix b{color:#5A2B0B}
+.lpend{margin:0;font-size:13px}
+.lfoot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:2px}
+.ldots{display:flex;gap:3px}.ldots i{width:8px;height:8px;border-radius:50%;background:var(--line2)}.ldots i.on{background:var(--accS)}
+.lst{font-size:13px;color:var(--mute);margin-right:auto}
+.lst.due{color:#B45309;font-weight:600}
+.lfoot .btn,.lfoot .gh{min-height:34px;font-size:14px;padding:0 14px}
+.lfoot a{font-size:13.5px;color:var(--accD);text-decoration:none}
+.lfoot a:hover{text-decoration:underline}
+.egrow{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.egrow:first-child{border-top:0}
+.egn{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;background:var(--soft);color:var(--mute);border:1px solid var(--line2)}
+.egrow.done .egn{background:var(--accS);color:#fff;border-color:transparent}
+.egrow.next .egn{border-color:var(--accS);color:var(--accD);background:var(--accT)}
+.egrow.lock{opacity:.5}
+.egt{display:grid;min-width:0}.egt b{font-size:15px;font-weight:600}.egt span{font-size:13px;color:var(--mute)}
+.egr{display:flex;align-items:center;gap:8px}
+.egs{color:#C08A1E;letter-spacing:1px;font-size:13px}
+.eglk{font-size:14px}
+.egrow .btn,.egrow .gh{min-height:34px;font-size:14px;padding:0 12px}
+#pzMsg .warnp{padding:7px 10px;border-radius:10px;background:#FBF1E8;color:#7A3E12;font-size:14px}
+@media(max-width:860px){.lgrid{grid-template-columns:1fr}}
+@media(max-width:600px){.wk4{grid-template-columns:repeat(2,minmax(0,1fr))}.wk4 b{font-size:22px}.egrow{grid-template-columns:30px minmax(0,1fr)}.egr{grid-column:2}.egn{width:30px;height:30px;font-size:13px}}
