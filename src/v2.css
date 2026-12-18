@@ -496,3 +496,4 @@ aside{background:var(--card)}
  .chh h2{font-size:26px}
  .cwr{grid-template-columns:minmax(0,1.4fr) minmax(40px,1fr) 40px}
 }
+@media(max-width:600px){.top-nav nav button{flex:0 0 auto}.top-nav .in{min-width:0}}
