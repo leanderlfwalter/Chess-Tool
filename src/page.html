@@ -444,7 +444,8 @@ table.ot{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:6px}
 <div class="row"><button class="btn" id="profBtn">Gesamtprofil von Claude erstellen</button><span class="mu" id="profInfo" style="font-size:14px"></span></div>
 <div id="profAI" class="les"></div>
 <div id="phoneWrap"><h3>Auf dem Handy</h3><div class="phc"><div class="phl"><p class="mu" id="phSt" style="margin:4px 0 0;font-size:14px"></p><ol class="phs" id="phSteps"></ol><div class="row" id="phBtns"><button class="btn" id="phInstall" hidden>App installieren</button></div>
-<h4 style="margin:14px 0 4px">Fortschritt übertragen</h4><p class="mu" style="font-size:13px;margin:0">Jedes Gerät speichert für sich. Partien holt sich jedes Gerät selbst von Chess.com. Serie, XP, Wiederholungen, Reviews und Lektionen nimmst du so mit: hier exportieren, auf dem anderen Gerät importieren. Doppeltes wird zusammengeführt, nichts geht verloren.</p>
+<h4 style="margin:14px 0 4px">Laptop und Handy synchronisieren</h4><div id="gsBox"></div>
+<h4 style="margin:14px 0 4px">Fortschritt übertragen</h4><p class="mu" style="font-size:13px;margin:0">Ohne Sync von Hand: hier exportieren, auf dem anderen Gerät importieren. Doppeltes wird zusammengeführt.</p>
 <div class="row"><button class="gh" id="xpExport">Fortschritt exportieren</button><button class="gh" id="xpImport">Importieren</button><input type="file" id="xpFile" accept=".json,application/json" hidden></div><p class="mu" id="xpSt" style="font-size:13px;margin:6px 0 0"></p></div>
 <div class="phq" id="phQr">/*QRSVG*/<span class="mu">Mit der Handy-Kamera scannen</span></div></div></div>
 <h3>Partien holen</h3>
@@ -501,7 +502,8 @@ const CL={book:['Buchzug','var(--c-book)',''],best:['Bester Zug','var(--c-best)'
 const COL={e:'#2F6A92',e2:'#93B5CC',g:'#2E7D4F',h2:'#7A5FB5',h3:'#C0843A'};let HOVL=null;
 const DEPTH=15;
 const $=id=>document.getElementById(id);
-const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(SYNCK.has(k))gsSoon()}};
+const SYNCK=new Set(['srs','eg','days','bestStreak','dailyDay','focusDay','learnDay','xp','mot','coach','cvd','cchat']);
 let G=null,cur=0,flip=false,VAR=null,VARS=[],AP=null,sel=null,targets=[];
 const IDB={db:null,ok:true,
  open(){if(this.db)return Promise.resolve(this.db);return new Promise((res,rej)=>{try{const r=indexedDB.open('chesstool',1);r.onupgradeneeded=()=>{const d=r.result;for(const st of['ev','games'])if(!d.objectStoreNames.contains(st))d.createObjectStore(st)};r.onsuccess=()=>{this.db=r.result;res(this.db)};r.onerror=()=>{this.ok=false;rej(r.error)}}catch(e){this.ok=false;rej(e)}})},
@@ -1114,7 +1116,7 @@ async function seedGames(){if(!SEED.length)return 0;
   await Store.save({id:g.id,white:g.h.White||'?',black:g.h.Black||'?',date:g.h.Date||'',result:g.h.Result||'*',me:ME()||'LeanderWalter',pgn:p,savedAt:Date.now(),src:'chess.com',sum:(G&&G.id===g.id&&G.sum)||null,lessons:null});n++}
  ls.set('seeded',[...done]);return n}
 async function saveGame(){if(!G)return;try{await Store.save(recOf());Store.err=null}catch(e){Store.err='Speichern hat nicht geklappt.'}renderGames()}
-async function updateSaved(id,patch){const g=Store.games.find(x=>x.id===id);if(!g)return;try{await Store.save(Object.assign({},g,patch))}catch(e){}}
+async function updateSaved(id,patch){const g=Store.games.find(x=>x.id===id);if(!g)return;try{await Store.save(Object.assign({},g,patch))}catch(e){}if('reviewed' in patch||'lessons' in patch)gsSoon()}
 let delAsk=null;
 function pgnHdr(pgn,k){const m=(pgn||'').match(new RegExp('\\['+k+' "([^"]*)"'));return m?m[1]:''}
 function tcLabel(t){if(!t)return'';if(/^1\/\d+/.test(t))return'Täglich';const m=t.match(/^(\d+)(?:\+(\d+))?$/);if(!m)return t;const sec=+m[1],inc=+(m[2]||0),base=sec<60?sec+' s':(sec%60?(sec/60).toFixed(1).replace('.',','):sec/60);return inc?base+'+'+inc:(sec<60?base:base+' Min')}
@@ -1378,7 +1380,7 @@ function renderHeute(){if(!Store.ready||!$('t-heute'))return;updBadge();if($('t-
  renderWeekly();
  const ls0=ls.get('lastSync',0);$('hSync').textContent=inClaude?'':SYNCING?'holt Partien …':ls0?'Chess.com: '+fmtWhen(ls0):'';$('hSyncNow').hidden=inClaude||!ls.get('ccUser','');$('hSyncNow').disabled=SYNCING;renderPwaHint()}
 /* nur für automatische Tests */
-function __dbg(){return{Store,G,PZ,SRS,updateSaved,dedupeGames,egMove,EGL,REPQ,EVS,cvMove,askCoach,exportProgress,importProgress}}
+function __dbg(){return{Store,G,PZ,SRS,updateSaved,dedupeGames,egMove,EGL,REPQ,EVS,cvMove,askCoach,exportProgress,importProgress,gsSync,GS}}
 function lichessSet(tag,n){const T=TAGS[tag];return Array.from({length:n},()=>({src:'lichess',theme:T?T.slug:tag,tag,diff:'easiest'}))}
 
 /* ================= Lernen: Eröffnungs-Repertoire aus eigenen Partien ================= */
@@ -1858,8 +1860,10 @@ $('phInstall').onclick=doInstall;
 $('hSyncNow').onclick=()=>{const u=ls.get('ccUser','');if(!u||SYNCING)return;ls.set('lastTry',Date.now());SYNCING=true;renderHeute();Promise.resolve(syncChessCom(u,'30',true)).finally(()=>{SYNCING=false;renderHeute()})};
 const XK=['srs','eg','days','bestStreak','dailyDay','focusDay','learnDay','xp','mot','coach','cvd','cchat','ccUser','me','routine','pTc','pPer'];
 function gkey(g){const p=g.pgn||'';return(pgnHdr(p,'UTCDate')||'')+'|'+(pgnHdr(p,'UTCTime')||'')}
-async function exportProgress(){const o={app:'schach-training',v:1,at:Date.now(),ls:{},g:{}};for(const k of XK){const v=localStorage.getItem(k);if(v!=null)o.ls[k]=v}
+function buildProgress(){const o={app:'schach-training',v:1,at:Date.now(),ls:{},g:{}};for(const k of XK){const v=localStorage.getItem(k);if(v!=null)o.ls[k]=v}
  for(const g of Store.games)if(g.reviewed||g.rv||g.lessons)o.g[g.id]={k:gkey(g),reviewed:g.reviewed||null,rv:g.rv||null,lessons:g.lessons||null};
+ const pend=ls.get('ghPend',{});for(const id in pend)if(!o.g[id])o.g[id]=pend[id];return o}
+async function exportProgress(){const o=buildProgress();
  const name='schach-fortschritt-'+dayKey(Date.now())+'.json',blob=new Blob([JSON.stringify(o)],{type:'application/json'});
  try{const f=new File([blob],name,{type:'application/json'});if(TOUCH&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Schach-Fortschritt'});$('xpSt').textContent='Geteilt. Auf dem anderen Gerät unter Profil → Auf dem Handy → Importieren öffnen.';return}}catch(e){if(e&&e.name==='AbortError')return}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000);
@@ -1867,6 +1871,10 @@ async function exportProgress(){const o={app:'schach-training',v:1,at:Date.now()
 function readText(f){return f.text?f.text():new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsText(f)})}
 async function importProgress(file){let o;try{o=JSON.parse(await readText(file))}catch(e){$('xpSt').textContent='Die Datei konnte nicht gelesen werden.';return}
  if(!o||o.app!=='schach-training'||!o.ls){$('xpSt').textContent='Das ist keine Fortschritts-Datei aus diesem Tool.';return}
+ const R=await mergeProgress(o);
+ $('xpSt').textContent=`Übernommen: ${R.n} Wiederholungen, ${R.r} Reviews, dazu Serie, XP, Lektionen und Coach-Fortschritt.`+(R.miss?` ${R.miss} Reviews gehören zu Partien, die hier noch fehlen: Sie werden übernommen, sobald die Partien geladen sind.`:'');
+ renderHeute();renderTraining();renderLernen();renderCoach();updBadge()}
+async function mergeProgress(o){GS.merging=true;try{
  const I=k=>{try{return o.ls[k]!=null?JSON.parse(o.ls[k]):undefined}catch(e){return undefined}};let n=0;
  const a=I('srs');if(a){const m=ls.get('srs',{});for(const id in a)if(!m[id]||(a[id].last||0)>(m[id].last||0)){m[id]=a[id];n++}ls.set('srs',m);SRS.map=m}
  const d=I('days');if(Array.isArray(d)){const s=new Set(ls.get('days',[]));d.forEach(x=>s.add(x));ls.set('days',[...s].sort().slice(-400))}
@@ -1879,10 +1887,40 @@ async function importProgress(file){let o;try{o=JSON.parse(await readText(file))
  const co=I('coach');if(co){const m=ls.get('coach',{f:{},m:{}});m.f=m.f||{};m.m=m.m||{};for(const k in co.f||{})if(!m.f[k]||co.f[k].t<m.f[k].t)m.f[k]=co.f[k];for(const k in co.m||{})if(!m.m[k])m.m[k]=co.m[k];ls.set('coach',m)}
  const ch=I('cchat');if(Array.isArray(ch)&&ch.length>ls.get('cchat',[]).length)ls.set('cchat',ch);
  for(const k of['ccUser','me','routine','pTc','pPer']){const v=I(k);if(v!=null&&ls.get(k,null)==null)ls.set(k,v)}
- let r=0,miss=0;const byK=new Map(Store.games.map(g=>[gkey(g),g]));
- for(const id in o.g||{}){const q=o.g[id],g=Store.games.find(y=>y.id===id)||(q.k&&q.k!=='|'?byK.get(q.k):null);if(!g){miss++;continue}const patch={};if(q.reviewed&&!g.reviewed){patch.reviewed=q.reviewed;patch.rv=q.rv}if(q.lessons&&!g.lessons)patch.lessons=q.lessons;if(Object.keys(patch).length){await updateSaved(g.id,patch);r++}}
- CO.key='';$('xpSt').textContent=`Übernommen: ${n} Wiederholungen, ${r} Reviews, dazu Serie, XP, Lektionen und Coach-Fortschritt.`+(miss?` ${miss} Reviews gehören zu Partien, die hier noch fehlen: erst Partien von Chess.com holen, dann noch einmal importieren.`:'');
- renderHeute();renderTraining();renderLernen();renderCoach();updBadge()}
+ let r=0,miss=0;const byK=new Map(Store.games.map(g=>[gkey(g),g])),pend=ls.get('ghPend',{});
+ for(const id in o.g||{}){const q=o.g[id],g=Store.games.find(y=>y.id===id)||(q.k&&q.k!=='|'?byK.get(q.k):null);if(!g){miss++;pend[id]=q;continue}delete pend[id];const patch={};if(q.reviewed&&!g.reviewed){patch.reviewed=q.reviewed;patch.rv=q.rv}if(q.lessons&&!g.lessons)patch.lessons=q.lessons;if(Object.keys(patch).length){await updateSaved(g.id,patch);r++}}
+ ls.set('ghPend',pend);CO.key='';return{n,r,miss}}finally{GS.merging=false}}
+/* noch offene Reviews anwenden, sobald die Partie da ist */
+async function applyPend(){const pend=ls.get('ghPend',{});if(!Object.keys(pend).length)return;await mergeProgress({g:pend,ls:{}})}
+
+/* ================= Sync zwischen Geräten über ein privates GitHub-Gist ================= */
+const GS={busy:false,again:false,merging:false,t:null,last:0,err:''},GSF='schach-training-sync.json';
+function gsTok(){return ls.get('ghTok','')}
+function gsSoon(){try{if(GS.merging||!gsTok()||inClaude)return;clearTimeout(GS.t);GS.t=setTimeout(()=>gsSync(),4000)}catch(e){}}
+async function gh(path,opt){opt=opt||{};let r;try{r=await fetch('https://api.github.com'+path,{method:opt.method||'GET',headers:Object.assign({Authorization:'Bearer '+gsTok(),Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},opt.body?{'Content-Type':'application/json'}:{}),body:opt.body,cache:'no-store'})}catch(e){const x=new Error('net');x.code='net';throw x}
+ if(!r.ok){const x=new Error('HTTP '+r.status);x.status=r.status;throw x}return r.status===204?null:r.json()}
+async function gsFind(){const id=ls.get('ghGist','');if(id)return id;
+ for(let p=1;p<=10;p++){const L=await gh('/gists?per_page=100&page='+p);const g=L.find(x=>x.files&&x.files[GSF]);if(g){ls.set('ghGist',g.id);return g.id}if(L.length<100)break}
+ const n=await gh('/gists',{method:'POST',body:JSON.stringify({description:'Schach-Training: Fortschritt (wird automatisch synchronisiert)',public:false,files:{[GSF]:{content:JSON.stringify(buildProgress())}}})});ls.set('ghGist',n.id);return n.id}
+async function gsSync(){if(!gsTok()||inClaude)return;if(GS.busy){GS.again=true;return}GS.busy=true;GS.err='';GS.status=0;renderGs();
+ try{let id=await gsFind(),g;try{g=await gh('/gists/'+id)}catch(e){if(e.status===404){ls.set('ghGist','');id=await gsFind();g=await gh('/gists/'+id)}else throw e}
+  const f=g.files&&g.files[GSF];let txt=f?f.content:null;if(f&&f.truncated&&f.raw_url)txt=await fetch(f.raw_url,{cache:'no-store'}).then(r=>r.text());
+  let rem=null;try{rem=txt?JSON.parse(txt):null}catch(e){}let ch=null;if(rem&&rem.app==='schach-training'&&rem.at!==ls.get('ghAt',0))ch=await mergeProgress(rem);
+  const mine=buildProgress();await gh('/gists/'+id,{method:'PATCH',body:JSON.stringify({files:{[GSF]:{content:JSON.stringify(mine)}}})});ls.set('ghAt',mine.at);GS.last=Date.now();ls.set('ghLast',GS.last);
+  if(ch&&(ch.n||ch.r)){renderHeute();renderTraining();renderLernen();renderCoach();updBadge()}}
+ catch(e){GS.status=e.status||0;GS.err=e.status===401?'Der GitHub-Schlüssel wird nicht akzeptiert. Bitte neu verbinden.':e.status===403||e.status===404?'Der Schlüssel darf keine Gists anlegen. Beim Erstellen das Häkchen „gist“ setzen.':e.code==='net'?'Keine Verbindung zu GitHub. Wird beim nächsten Öffnen nachgeholt.':'Sync fehlgeschlagen: '+e.message}
+ finally{GS.busy=false;renderGs();if(GS.again){GS.again=false;gsSoon()}}}
+function renderGs(){const b=$('gsBox');if(!b)return;b.innerHTML='';const mk=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
+ if(inClaude){b.append(mk('p','mu','Der Sync läuft in der GitHub-Pages-Version.'));return}
+ if(gsTok()){const last=ls.get('ghLast',0);b.append(mk('p','gsok',GS.busy?'Synchronisiert gerade …':GS.err?'':'Synchronisiert ✓ '+(last?'· zuletzt '+fmtWhen(last):'')));if(GS.err)b.append(mk('p','gser',GS.err));
+  const r=mk('div','row');const s=mk('button','gh','Jetzt synchronisieren');s.onclick=()=>gsSync();s.disabled=GS.busy;const x=mk('button','gh','Trennen');x.onclick=()=>{ls.set('ghTok','');ls.set('ghGist','');GS.err='';renderGs()};r.append(s,x);b.append(r);
+  b.append(mk('p','mu gsn','Auf dem anderen Gerät denselben Schlüssel eintragen. Danach gleichen sich beide beim Öffnen und nach jedem Training automatisch ab.'));return}
+ b.append(mk('p','mu gsn','Einmal einrichten, dann haben Laptop und Handy immer denselben Stand: Serie, XP, Reviews, Wiederholungen, Lektionen und Coach. Gespeichert wird in einem privaten Gist in deinem GitHub-Konto.'));
+ const ol=mk('ol','phs');const l1=mk('li');const a=mk('a',null,'Schlüssel bei GitHub erstellen');a.href='https://github.com/settings/tokens/new?scopes=gist&description=Schach-Training%20Sync';a.target='_blank';a.rel='noopener';l1.append(a,' (nur das Häkchen „gist“ ist gesetzt, Ablaufdatum „No expiration“ oder 1 Jahr), dann unten auf „Generate token“.');
+ ol.append(l1,mk('li',null,'Den Schlüssel kopieren (beginnt mit ghp_) und hier einfügen.'),mk('li',null,'Auf dem Handy dasselbe: Profil → hier denselben Schlüssel einfügen.'));b.append(ol);
+ const f=mk('form','flt');const i=mk('input');i.type='password';i.placeholder='ghp_…';i.autocomplete='off';i.setAttribute('aria-label','GitHub-Schlüssel');const go=mk('button','btn','Verbinden');f.append(i,go);
+ f.onsubmit=async e=>{e.preventDefault();const t=i.value.trim();if(!/^(ghp_|github_pat_)[A-Za-z0-9_]{20,}$/.test(t)){GS.err='Das sieht nicht wie ein GitHub-Schlüssel aus (beginnt mit ghp_).';renderGs();return}ls.set('ghTok',t);ls.set('ghGist','');await gsSync();if(GS.status===401||GS.status===403){const er=GS.err;ls.set('ghTok','');GS.err=er;renderGs()}};b.append(f);if(GS.err)b.append(mk('p','gser',GS.err))}
+
 $('xpExport').onclick=()=>exportProgress();$('xpImport').onclick=()=>$('xpFile').click();$('xpFile').onchange=()=>{const f=$('xpFile').files[0];if(f)importProgress(f);$('xpFile').value=''};
 
 /* ---------- Training-Tab ---------- */
@@ -1964,7 +2002,7 @@ async function syncChessCom(user,limit,quiet){
    await sleep(250)}
   ls.set('lastSync',Date.now());st.textContent=`${added} neue Partien importiert (${seen} geprüft). Die Analyse läuft im Hintergrund, solange die Seite offen ist.`;
   if(quiet&&!added)st.textContent='Alles aktuell. Zuletzt synchronisiert gerade eben.';
-  renderGames();renderTraining();renderHeute();pump()}
+  renderGames();renderTraining();renderHeute();pump();if(added)applyPend().then(()=>gsSoon()).catch(()=>0)}
  catch(e){st.textContent='Import fehlgeschlagen: '+(e.message||'Netzwerkfehler')}
  $('syncBtn').disabled=false}
 
@@ -2020,7 +2058,7 @@ function kpi(label,val,sub){return`<div><small>${label}</small><strong>${val}</s
 function trArrow(d,goodUp,unit){if(d==null||Math.abs(d)<(unit||0.5))return'';const up=d>0,good=up===goodUp;return`<b style="color:${good?'var(--good)':'var(--bad)'}">${up?'▲':'▼'} ${Math.abs(d).toFixed(1)}</b>`}
 function renderTraining(){
  const el=$('t-training');if(!el||el.hidden)return;batchNextFen();
- $('pTc').value=ls.get('pTc','all');$('pPer').value=ls.get('pPer','100');$('anLimit').value=ls.get('anLimit',TOUCH?'25':'100');renderPhone();$('ccUser').value=ls.get('ccUser',ME()||'');
+ $('pTc').value=ls.get('pTc','all');$('pPer').value=ls.get('pPer','100');$('anLimit').value=ls.get('anLimit',TOUCH?'25':'100');renderPhone();renderGs();$('ccUser').value=ls.get('ccUser',ME()||'');
  const L=profData();profL=L;const A=agg(L);
  $('anSt').textContent=BA.total?`Analysiert: ${BA.done} von ${BA.total} Partien`+(BA.done<BA.total?' · läuft im Hintergrund, solange die Seite offen ist':''):'';
  $('tpMeta').textContent=A.n?`${A.n} Partie${A.n===1?'':'n'} von dir im gewählten Zeitraum.`:'Noch keine ausgewerteten Partien. Hol dir deine Partien von Chess.com oder füge welche ein – das Profil füllt sich, sobald die Analyse durch ist.';
@@ -2113,8 +2151,8 @@ $('doLoad').onclick=()=>{
 setGame((()=>{const lp=ls.get('lastPgn',null);return lp&&buildGame(lp)||DEF})());
 {const h=location.hash.slice(1);if(h==='profil'||h==='partien'||h==='heute'||h==='lernen'||h==='coach')view(h,true);else if(!h)view('heute',true)}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-Store.init().then(()=>SRS.init()).then(()=>seedGames()).then(()=>dedupeGames()).catch(()=>0).then(()=>{renderGames();renderTraining();renderHeute();renderLernen();renderCoach();pump();maybeSync(true)});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){maybeSync(true);if(!$('t-heute').hidden)renderHeute()}});
+Store.init().then(()=>SRS.init()).then(()=>seedGames()).then(()=>dedupeGames()).catch(()=>0).then(()=>{renderGames();renderTraining();renderHeute();renderLernen();renderCoach();pump();maybeSync(true);applyPend().catch(()=>0);gsSync()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){maybeSync(true);if(Date.now()-GS.last>30e3)gsSync();if(!$('t-heute').hidden)renderHeute()}});
 setInterval(()=>{if(!$('t-heute').hidden&&!document.hidden)maybeSync()},5*60e3);
 const roP=new ResizeObserver(()=>{if(!$('t-training').hidden)drawProfCharts()});roP.observe($('chRating'));
 }

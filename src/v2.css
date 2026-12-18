@@ -515,3 +515,7 @@ aside{background:var(--card)}
 .phq span{font-size:12px}
 body{padding-bottom:env(safe-area-inset-bottom)}
 @media(max-width:600px){.phc{display:block}.hsetup input{font-size:16px}}
+.gsok{margin:4px 0 0;font-size:14px;color:var(--good);font-weight:600}
+.gser{margin:4px 0 0;font-size:13.5px;color:var(--bad)}
+.gsn{font-size:13px;margin:6px 0 0}
+#gsBox .flt input{flex:1;min-width:0}

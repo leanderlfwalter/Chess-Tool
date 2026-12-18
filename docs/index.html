@@ -451,7 +451,8 @@ table.ot{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:6px}
 <div class="row"><button class="btn" id="profBtn">Gesamtprofil von Claude erstellen</button><span class="mu" id="profInfo" style="font-size:14px"></span></div>
 <div id="profAI" class="les"></div>
 <div id="phoneWrap"><h3>Auf dem Handy</h3><div class="phc"><div class="phl"><p class="mu" id="phSt" style="margin:4px 0 0;font-size:14px"></p><ol class="phs" id="phSteps"></ol><div class="row" id="phBtns"><button class="btn" id="phInstall" hidden>App installieren</button></div>
-<h4 style="margin:14px 0 4px">Fortschritt übertragen</h4><p class="mu" style="font-size:13px;margin:0">Jedes Gerät speichert für sich. Partien holt sich jedes Gerät selbst von Chess.com. Serie, XP, Wiederholungen, Reviews und Lektionen nimmst du so mit: hier exportieren, auf dem anderen Gerät importieren. Doppeltes wird zusammengeführt, nichts geht verloren.</p>
+<h4 style="margin:14px 0 4px">Laptop und Handy synchronisieren</h4><div id="gsBox"></div>
+<h4 style="margin:14px 0 4px">Fortschritt übertragen</h4><p class="mu" style="font-size:13px;margin:0">Ohne Sync von Hand: hier exportieren, auf dem anderen Gerät importieren. Doppeltes wird zusammengeführt.</p>
 <div class="row"><button class="gh" id="xpExport">Fortschritt exportieren</button><button class="gh" id="xpImport">Importieren</button><input type="file" id="xpFile" accept=".json,application/json" hidden></div><p class="mu" id="xpSt" style="font-size:13px;margin:6px 0 0"></p></div>
 <div class="phq" id="phQr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37" class="qr" role="img" aria-label="QR-Code zur App"><rect width="100%" height="100%" fill="#fff"/><path d="M2,2H3V3H2zM3,2H4V3H3zM4,2H5V3H4zM5,2H6V3H5zM6,2H7V3H6zM7,2H8V3H7zM8,2H9V3H8zM12,2H13V3H12zM18,2H19V3H18zM20,2H21V3H20zM21,2H22V3H21zM22,2H23V3H22zM25,2H26V3H25zM28,2H29V3H28zM29,2H30V3H29zM30,2H31V3H30zM31,2H32V3H31zM32,2H33V3H32zM33,2H34V3H33zM34,2H35V3H34zM2,3H3V4H2zM8,3H9V4H8zM17,3H18V4H17zM18,3H19V4H18zM20,3H21V4H20zM24,3H25V4H24zM26,3H27V4H26zM28,3H29V4H28zM34,3H35V4H34zM2,4H3V5H2zM4,4H5V5H4zM5,4H6V5H5zM6,4H7V5H6zM8,4H9V5H8zM10,4H11V5H10zM14,4H15V5H14zM16,4H17V5H16zM17,4H18V5H17zM18,4H19V5H18zM22,4H23V5H22zM23,4H24V5H23zM24,4H25V5H24zM28,4H29V5H28zM30,4H31V5H30zM31,4H32V5H31zM32,4H33V5H32zM34,4H35V5H34zM2,5H3V6H2zM4,5H5V6H4zM5,5H6V6H5zM6,5H7V6H6zM8,5H9V6H8zM10,5H11V6H10zM11,5H12V6H11zM12,5H13V6H12zM13,5H14V6H13zM17,5H18V6H17zM20,5H21V6H20zM23,5H24V6H23zM26,5H27V6H26zM28,5H29V6H28zM30,5H31V6H30zM31,5H32V6H31zM32,5H33V6H32zM34,5H35V6H34zM2,6H3V7H2zM4,6H5V7H4zM5,6H6V7H5zM6,6H7V7H6zM8,6H9V7H8zM10,6H11V7H10zM11,6H12V7H11zM16,6H17V7H16zM17,6H18V7H17zM18,6H19V7H18zM22,6H23V7H22zM23,6H24V7H23zM25,6H26V7H25zM26,6H27V7H26zM28,6H29V7H28zM30,6H31V7H30zM31,6H32V7H31zM32,6H33V7H32zM34,6H35V7H34zM2,7H3V8H2zM8,7H9V8H8zM10,7H11V8H10zM13,7H14V8H13zM14,7H15V8H14zM15,7H16V8H15zM21,7H22V8H21zM23,7H24V8H23zM24,7H25V8H24zM26,7H27V8H26zM28,7H29V8H28zM34,7H35V8H34zM2,8H3V9H2zM3,8H4V9H3zM4,8H5V9H4zM5,8H6V9H5zM6,8H7V9H6zM7,8H8V9H7zM8,8H9V9H8zM10,8H11V9H10zM12,8H13V9H12zM14,8H15V9H14zM16,8H17V9H16zM18,8H19V9H18zM20,8H21V9H20zM22,8H23V9H22zM24,8H25V9H24zM26,8H27V9H26zM28,8H29V9H28zM29,8H30V9H29zM30,8H31V9H30zM31,8H32V9H31zM32,8H33V9H32zM33,8H34V9H33zM34,8H35V9H34zM10,9H11V10H10zM11,9H12V10H11zM12,9H13V10H12zM14,9H15V10H14zM18,9H19V10H18zM21,9H22V10H21zM22,9H23V10H22zM23,9H24V10H23zM24,9H25V10H24zM2,10H3V11H2zM4,10H5V11H4zM5,10H6V11H5zM6,10H7V11H6zM7,10H8V11H7zM8,10H9V11H8zM11,10H12V11H11zM13,10H14V11H13zM15,10H16V11H15zM18,10H19V11H18zM19,10H20V11H19zM21,10H22V11H21zM22,10H23V11H22zM24,10H25V11H24zM25,10H26V11H25zM26,10H27V11H26zM28,10H29V11H28zM29,10H30V11H29zM30,10H31V11H30zM31,10H32V11H31zM32,10H33V11H32zM2,11H3V12H2zM4,11H5V12H4zM6,11H7V12H6zM10,11H11V12H10zM13,11H14V12H13zM15,11H16V12H15zM18,11H19V12H18zM19,11H20V12H19zM21,11H22V12H21zM22,11H23V12H22zM24,11H25V12H24zM25,11H26V12H25zM28,11H29V12H28zM29,11H30V12H29zM31,11H32V12H31zM32,11H33V12H32zM34,11H35V12H34zM2,12H3V13H2zM6,12H7V13H6zM7,12H8V13H7zM8,12H9V13H8zM9,12H10V13H9zM12,12H13V13H12zM14,12H15V13H14zM15,12H16V13H15zM16,12H17V13H16zM17,12H18V13H17zM19,12H20V13H19zM24,12H25V13H24zM26,12H27V13H26zM30,12H31V13H30zM32,12H33V13H32zM3,13H4V14H3zM4,13H5V14H4zM7,13H8V14H7zM10,13H11V14H10zM13,13H14V14H13zM15,13H16V14H15zM17,13H18V14H17zM19,13H20V14H19zM20,13H21V14H20zM22,13H23V14H22zM25,13H26V14H25zM27,13H28V14H27zM28,13H29V14H28zM30,13H31V14H30zM31,13H32V14H31zM32,13H33V14H32zM33,13H34V14H33zM34,13H35V14H34zM4,14H5V15H4zM6,14H7V15H6zM8,14H9V15H8zM9,14H10V15H9zM10,14H11V15H10zM12,14H13V15H12zM13,14H14V15H13zM16,14H17V15H16zM18,14H19V15H18zM21,14H22V15H21zM22,14H23V15H22zM23,14H24V15H23zM24,14H25V15H24zM25,14H26V15H25zM26,14H27V15H26zM30,14H31V15H30zM31,14H32V15H31zM33,14H34V15H33zM34,14H35V15H34zM3,15H4V16H3zM4,15H5V16H4zM5,15H6V16H5zM6,15H7V16H6zM10,15H11V16H10zM11,15H12V16H11zM12,15H13V16H12zM15,15H16V16H15zM17,15H18V16H17zM20,15H21V16H20zM23,15H24V16H23zM25,15H26V16H25zM28,15H29V16H28zM31,15H32V16H31zM33,15H34V16H33zM34,15H35V16H34zM3,16H4V17H3zM4,16H5V17H4zM5,16H6V17H5zM6,16H7V17H6zM8,16H9V17H8zM10,16H11V17H10zM12,16H13V17H12zM13,16H14V17H13zM14,16H15V17H14zM15,16H16V17H15zM17,16H18V17H17zM18,16H19V17H18zM19,16H20V17H19zM20,16H21V17H20zM22,16H23V17H22zM27,16H28V17H27zM28,16H29V17H28zM30,16H31V17H30zM31,16H32V17H31zM33,16H34V17H33zM3,17H4V18H3zM7,17H8V18H7zM9,17H10V18H9zM10,17H11V18H10zM15,17H16V18H15zM17,17H18V18H17zM20,17H21V18H20zM23,17H24V18H23zM25,17H26V18H25zM27,17H28V18H27zM28,17H29V18H28zM29,17H30V18H29zM31,17H32V18H31zM32,17H33V18H32zM2,18H3V19H2zM4,18H5V19H4zM6,18H7V19H6zM7,18H8V19H7zM8,18H9V19H8zM9,18H10V19H9zM13,18H14V19H13zM15,18H16V19H15zM17,18H18V19H17zM19,18H20V19H19zM20,18H21V19H20zM24,18H25V19H24zM25,18H26V19H25zM26,18H27V19H26zM27,18H28V19H27zM29,18H30V19H29zM30,18H31V19H30zM32,18H33V19H32zM34,18H35V19H34zM3,19H4V20H3zM4,19H5V20H4zM5,19H6V20H5zM15,19H16V20H15zM16,19H17V20H16zM18,19H19V20H18zM20,19H21V20H20zM21,19H22V20H21zM22,19H23V20H22zM23,19H24V20H23zM25,19H26V20H25zM28,19H29V20H28zM29,19H30V20H29zM31,19H32V20H31zM32,19H33V20H32zM34,19H35V20H34zM2,20H3V21H2zM3,20H4V21H3zM8,20H9V21H8zM9,20H10V21H9zM11,20H12V21H11zM13,20H14V21H13zM14,20H15V21H14zM15,20H16V21H15zM17,20H18V21H17zM20,20H21V21H20zM22,20H23V21H22zM23,20H24V21H23zM27,20H28V21H27zM28,20H29V21H28zM29,20H30V21H29zM30,20H31V21H30zM32,20H33V21H32zM33,20H34V21H33zM2,21H3V22H2zM6,21H7V22H6zM7,21H8V22H7zM11,21H12V22H11zM13,21H14V22H13zM14,21H15V22H14zM16,21H17V22H16zM17,21H18V22H17zM18,21H19V22H18zM23,21H24V22H23zM24,21H25V22H24zM26,21H27V22H26zM27,21H28V22H27zM29,21H30V22H29zM30,21H31V22H30zM31,21H32V22H31zM32,21H33V22H32zM33,21H34V22H33zM2,22H3V23H2zM5,22H6V23H5zM6,22H7V23H6zM8,22H9V23H8zM10,22H11V23H10zM11,22H12V23H11zM15,22H16V23H15zM17,22H18V23H17zM20,22H21V23H20zM23,22H24V23H23zM26,22H27V23H26zM27,22H28V23H27zM30,22H31V23H30zM31,22H32V23H31zM34,22H35V23H34zM2,23H3V24H2zM3,23H4V24H3zM6,23H7V24H6zM9,23H10V24H9zM10,23H11V24H10zM14,23H15V24H14zM17,23H18V24H17zM18,23H19V24H18zM19,23H20V24H19zM22,23H23V24H22zM24,23H25V24H24zM25,23H26V24H25zM27,23H28V24H27zM32,23H33V24H32zM34,23H35V24H34zM2,24H3V25H2zM6,24H7V25H6zM8,24H9V25H8zM9,24H10V25H9zM10,24H11V25H10zM11,24H12V25H11zM12,24H13V25H12zM16,24H17V25H16zM19,24H20V25H19zM21,24H22V25H21zM23,24H24V25H23zM24,24H25V25H24zM27,24H28V25H27zM28,24H29V25H28zM31,24H32V25H31zM33,24H34V25H33zM2,25H3V26H2zM5,25H6V26H5zM6,25H7V26H6zM7,25H8V26H7zM9,25H10V26H9zM10,25H11V26H10zM12,25H13V26H12zM13,25H14V26H13zM15,25H16V26H15zM18,25H19V26H18zM20,25H21V26H20zM21,25H22V26H21zM22,25H23V26H22zM23,25H24V26H23zM25,25H26V26H25zM31,25H32V26H31zM32,25H33V26H32zM33,25H34V26H33zM2,26H3V27H2zM4,26H5V27H4zM5,26H6V27H5zM7,26H8V27H7zM8,26H9V27H8zM9,26H10V27H9zM12,26H13V27H12zM15,26H16V27H15zM16,26H17V27H16zM18,26H19V27H18zM19,26H20V27H19zM21,26H22V27H21zM24,26H25V27H24zM25,26H26V27H25zM26,26H27V27H26zM27,26H28V27H27zM28,26H29V27H28zM29,26H30V27H29zM30,26H31V27H30zM33,26H34V27H33zM34,26H35V27H34zM10,27H11V28H10zM13,27H14V28H13zM14,27H15V28H14zM15,27H16V28H15zM18,27H19V28H18zM19,27H20V28H19zM20,27H21V28H20zM21,27H22V28H21zM22,27H23V28H22zM26,27H27V28H26zM30,27H31V28H30zM32,27H33V28H32zM34,27H35V28H34zM2,28H3V29H2zM3,28H4V29H3zM4,28H5V29H4zM5,28H6V29H5zM6,28H7V29H6zM7,28H8V29H7zM8,28H9V29H8zM12,28H13V29H12zM13,28H14V29H13zM14,28H15V29H14zM16,28H17V29H16zM17,28H18V29H17zM18,28H19V29H18zM19,28H20V29H19zM22,28H23V29H22zM24,28H25V29H24zM25,28H26V29H25zM26,28H27V29H26zM28,28H29V29H28zM30,28H31V29H30zM32,28H33V29H32zM33,28H34V29H33zM2,29H3V30H2zM8,29H9V30H8zM10,29H11V30H10zM11,29H12V30H11zM12,29H13V30H12zM16,29H17V30H16zM17,29H18V30H17zM19,29H20V30H19zM20,29H21V30H20zM21,29H22V30H21zM22,29H23V30H22zM25,29H26V30H25zM26,29H27V30H26zM30,29H31V30H30zM31,29H32V30H31zM32,29H33V30H32zM34,29H35V30H34zM2,30H3V31H2zM4,30H5V31H4zM5,30H6V31H5zM6,30H7V31H6zM8,30H9V31H8zM10,30H11V31H10zM13,30H14V31H13zM15,30H16V31H15zM16,30H17V31H16zM18,30H19V31H18zM22,30H23V31H22zM23,30H24V31H23zM24,30H25V31H24zM26,30H27V31H26zM27,30H28V31H27zM28,30H29V31H28zM29,30H30V31H29zM30,30H31V31H30zM31,30H32V31H31zM33,30H34V31H33zM34,30H35V31H34zM2,31H3V32H2zM4,31H5V32H4zM5,31H6V32H5zM6,31H7V32H6zM8,31H9V32H8zM10,31H11V32H10zM11,31H12V32H11zM12,31H13V32H12zM13,31H14V32H13zM14,31H15V32H14zM17,31H18V32H17zM20,31H21V32H20zM23,31H24V32H23zM25,31H26V32H25zM26,31H27V32H26zM27,31H28V32H27zM30,31H31V32H30zM34,31H35V32H34zM2,32H3V33H2zM4,32H5V33H4zM5,32H6V33H5zM6,32H7V33H6zM8,32H9V33H8zM10,32H11V33H10zM11,32H12V33H11zM13,32H14V33H13zM15,32H16V33H15zM17,32H18V33H17zM18,32H19V33H18zM19,32H20V33H19zM22,32H23V33H22zM24,32H25V33H24zM25,32H26V33H25zM26,32H27V33H26zM28,32H29V33H28zM29,32H30V33H29zM32,32H33V33H32zM2,33H3V34H2zM8,33H9V34H8zM12,33H13V34H12zM15,33H16V34H15zM17,33H18V34H17zM23,33H24V34H23zM27,33H28V34H27zM30,33H31V34H30zM31,33H32V34H31zM32,33H33V34H32zM2,34H3V35H2zM3,34H4V35H3zM4,34H5V35H4zM5,34H6V35H5zM6,34H7V35H6zM7,34H8V35H7zM8,34H9V35H8zM10,34H11V35H10zM11,34H12V35H11zM12,34H13V35H12zM13,34H14V35H13zM14,34H15V35H14zM15,34H16V35H15zM17,34H18V35H17zM19,34H20V35H19zM22,34H23V35H22zM24,34H25V35H24zM25,34H26V35H25zM26,34H27V35H26zM29,34H30V35H29zM33,34H34V35H33z" fill="#2A2722"/></svg><span class="mu">Mit der Handy-Kamera scannen</span></div></div></div>
 <h3>Partien holen</h3>
@@ -1011,6 +1012,10 @@ aside{background:var(--card)}
 .phq span{font-size:12px}
 body{padding-bottom:env(safe-area-inset-bottom)}
 @media(max-width:600px){.phc{display:block}.hsetup input{font-size:16px}}
+.gsok{margin:4px 0 0;font-size:14px;color:var(--good);font-weight:600}
+.gser{margin:4px 0 0;font-size:13.5px;color:var(--bad)}
+.gsn{font-size:13px;margin:6px 0 0}
+#gsBox .flt input{flex:1;min-width:0}
 
 </style>
 <script src="chess-0.10.3.js"></script>
@@ -1025,7 +1030,8 @@ const CL={book:['Buchzug','var(--c-book)',''],best:['Bester Zug','var(--c-best)'
 const COL={e:'#2F6A92',e2:'#93B5CC',g:'#2E7D4F',h2:'#7A5FB5',h3:'#C0843A'};let HOVL=null;
 const DEPTH=15;
 const $=id=>document.getElementById(id);
-const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(SYNCK.has(k))gsSoon()}};
+const SYNCK=new Set(['srs','eg','days','bestStreak','dailyDay','focusDay','learnDay','xp','mot','coach','cvd','cchat']);
 let G=null,cur=0,flip=false,VAR=null,VARS=[],AP=null,sel=null,targets=[];
 const IDB={db:null,ok:true,
  open(){if(this.db)return Promise.resolve(this.db);return new Promise((res,rej)=>{try{const r=indexedDB.open('chesstool',1);r.onupgradeneeded=()=>{const d=r.result;for(const st of['ev','games'])if(!d.objectStoreNames.contains(st))d.createObjectStore(st)};r.onsuccess=()=>{this.db=r.result;res(this.db)};r.onerror=()=>{this.ok=false;rej(r.error)}}catch(e){this.ok=false;rej(e)}})},
@@ -1638,7 +1644,7 @@ async function seedGames(){if(!SEED.length)return 0;
   await Store.save({id:g.id,white:g.h.White||'?',black:g.h.Black||'?',date:g.h.Date||'',result:g.h.Result||'*',me:ME()||'LeanderWalter',pgn:p,savedAt:Date.now(),src:'chess.com',sum:(G&&G.id===g.id&&G.sum)||null,lessons:null});n++}
  ls.set('seeded',[...done]);return n}
 async function saveGame(){if(!G)return;try{await Store.save(recOf());Store.err=null}catch(e){Store.err='Speichern hat nicht geklappt.'}renderGames()}
-async function updateSaved(id,patch){const g=Store.games.find(x=>x.id===id);if(!g)return;try{await Store.save(Object.assign({},g,patch))}catch(e){}}
+async function updateSaved(id,patch){const g=Store.games.find(x=>x.id===id);if(!g)return;try{await Store.save(Object.assign({},g,patch))}catch(e){}if('reviewed' in patch||'lessons' in patch)gsSoon()}
 let delAsk=null;
 function pgnHdr(pgn,k){const m=(pgn||'').match(new RegExp('\\['+k+' "([^"]*)"'));return m?m[1]:''}
 function tcLabel(t){if(!t)return'';if(/^1\/\d+/.test(t))return'Täglich';const m=t.match(/^(\d+)(?:\+(\d+))?$/);if(!m)return t;const sec=+m[1],inc=+(m[2]||0),base=sec<60?sec+' s':(sec%60?(sec/60).toFixed(1).replace('.',','):sec/60);return inc?base+'+'+inc:(sec<60?base:base+' Min')}
@@ -1902,7 +1908,7 @@ function renderHeute(){if(!Store.ready||!$('t-heute'))return;updBadge();if($('t-
  renderWeekly();
  const ls0=ls.get('lastSync',0);$('hSync').textContent=inClaude?'':SYNCING?'holt Partien …':ls0?'Chess.com: '+fmtWhen(ls0):'';$('hSyncNow').hidden=inClaude||!ls.get('ccUser','');$('hSyncNow').disabled=SYNCING;renderPwaHint()}
 /* nur für automatische Tests */
-function __dbg(){return{Store,G,PZ,SRS,updateSaved,dedupeGames,egMove,EGL,REPQ,EVS,cvMove,askCoach,exportProgress,importProgress}}
+function __dbg(){return{Store,G,PZ,SRS,updateSaved,dedupeGames,egMove,EGL,REPQ,EVS,cvMove,askCoach,exportProgress,importProgress,gsSync,GS}}
 function lichessSet(tag,n){const T=TAGS[tag];return Array.from({length:n},()=>({src:'lichess',theme:T?T.slug:tag,tag,diff:'easiest'}))}
 
 /* ================= Lernen: Eröffnungs-Repertoire aus eigenen Partien ================= */
@@ -2382,8 +2388,10 @@ $('phInstall').onclick=doInstall;
 $('hSyncNow').onclick=()=>{const u=ls.get('ccUser','');if(!u||SYNCING)return;ls.set('lastTry',Date.now());SYNCING=true;renderHeute();Promise.resolve(syncChessCom(u,'30',true)).finally(()=>{SYNCING=false;renderHeute()})};
 const XK=['srs','eg','days','bestStreak','dailyDay','focusDay','learnDay','xp','mot','coach','cvd','cchat','ccUser','me','routine','pTc','pPer'];
 function gkey(g){const p=g.pgn||'';return(pgnHdr(p,'UTCDate')||'')+'|'+(pgnHdr(p,'UTCTime')||'')}
-async function exportProgress(){const o={app:'schach-training',v:1,at:Date.now(),ls:{},g:{}};for(const k of XK){const v=localStorage.getItem(k);if(v!=null)o.ls[k]=v}
+function buildProgress(){const o={app:'schach-training',v:1,at:Date.now(),ls:{},g:{}};for(const k of XK){const v=localStorage.getItem(k);if(v!=null)o.ls[k]=v}
  for(const g of Store.games)if(g.reviewed||g.rv||g.lessons)o.g[g.id]={k:gkey(g),reviewed:g.reviewed||null,rv:g.rv||null,lessons:g.lessons||null};
+ const pend=ls.get('ghPend',{});for(const id in pend)if(!o.g[id])o.g[id]=pend[id];return o}
+async function exportProgress(){const o=buildProgress();
  const name='schach-fortschritt-'+dayKey(Date.now())+'.json',blob=new Blob([JSON.stringify(o)],{type:'application/json'});
  try{const f=new File([blob],name,{type:'application/json'});if(TOUCH&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Schach-Fortschritt'});$('xpSt').textContent='Geteilt. Auf dem anderen Gerät unter Profil → Auf dem Handy → Importieren öffnen.';return}}catch(e){if(e&&e.name==='AbortError')return}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000);
@@ -2391,6 +2399,10 @@ async function exportProgress(){const o={app:'schach-training',v:1,at:Date.now()
 function readText(f){return f.text?f.text():new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsText(f)})}
 async function importProgress(file){let o;try{o=JSON.parse(await readText(file))}catch(e){$('xpSt').textContent='Die Datei konnte nicht gelesen werden.';return}
  if(!o||o.app!=='schach-training'||!o.ls){$('xpSt').textContent='Das ist keine Fortschritts-Datei aus diesem Tool.';return}
+ const R=await mergeProgress(o);
+ $('xpSt').textContent=`Übernommen: ${R.n} Wiederholungen, ${R.r} Reviews, dazu Serie, XP, Lektionen und Coach-Fortschritt.`+(R.miss?` ${R.miss} Reviews gehören zu Partien, die hier noch fehlen: Sie werden übernommen, sobald die Partien geladen sind.`:'');
+ renderHeute();renderTraining();renderLernen();renderCoach();updBadge()}
+async function mergeProgress(o){GS.merging=true;try{
  const I=k=>{try{return o.ls[k]!=null?JSON.parse(o.ls[k]):undefined}catch(e){return undefined}};let n=0;
  const a=I('srs');if(a){const m=ls.get('srs',{});for(const id in a)if(!m[id]||(a[id].last||0)>(m[id].last||0)){m[id]=a[id];n++}ls.set('srs',m);SRS.map=m}
  const d=I('days');if(Array.isArray(d)){const s=new Set(ls.get('days',[]));d.forEach(x=>s.add(x));ls.set('days',[...s].sort().slice(-400))}
@@ -2403,10 +2415,40 @@ async function importProgress(file){let o;try{o=JSON.parse(await readText(file))
  const co=I('coach');if(co){const m=ls.get('coach',{f:{},m:{}});m.f=m.f||{};m.m=m.m||{};for(const k in co.f||{})if(!m.f[k]||co.f[k].t<m.f[k].t)m.f[k]=co.f[k];for(const k in co.m||{})if(!m.m[k])m.m[k]=co.m[k];ls.set('coach',m)}
  const ch=I('cchat');if(Array.isArray(ch)&&ch.length>ls.get('cchat',[]).length)ls.set('cchat',ch);
  for(const k of['ccUser','me','routine','pTc','pPer']){const v=I(k);if(v!=null&&ls.get(k,null)==null)ls.set(k,v)}
- let r=0,miss=0;const byK=new Map(Store.games.map(g=>[gkey(g),g]));
- for(const id in o.g||{}){const q=o.g[id],g=Store.games.find(y=>y.id===id)||(q.k&&q.k!=='|'?byK.get(q.k):null);if(!g){miss++;continue}const patch={};if(q.reviewed&&!g.reviewed){patch.reviewed=q.reviewed;patch.rv=q.rv}if(q.lessons&&!g.lessons)patch.lessons=q.lessons;if(Object.keys(patch).length){await updateSaved(g.id,patch);r++}}
- CO.key='';$('xpSt').textContent=`Übernommen: ${n} Wiederholungen, ${r} Reviews, dazu Serie, XP, Lektionen und Coach-Fortschritt.`+(miss?` ${miss} Reviews gehören zu Partien, die hier noch fehlen: erst Partien von Chess.com holen, dann noch einmal importieren.`:'');
- renderHeute();renderTraining();renderLernen();renderCoach();updBadge()}
+ let r=0,miss=0;const byK=new Map(Store.games.map(g=>[gkey(g),g])),pend=ls.get('ghPend',{});
+ for(const id in o.g||{}){const q=o.g[id],g=Store.games.find(y=>y.id===id)||(q.k&&q.k!=='|'?byK.get(q.k):null);if(!g){miss++;pend[id]=q;continue}delete pend[id];const patch={};if(q.reviewed&&!g.reviewed){patch.reviewed=q.reviewed;patch.rv=q.rv}if(q.lessons&&!g.lessons)patch.lessons=q.lessons;if(Object.keys(patch).length){await updateSaved(g.id,patch);r++}}
+ ls.set('ghPend',pend);CO.key='';return{n,r,miss}}finally{GS.merging=false}}
+/* noch offene Reviews anwenden, sobald die Partie da ist */
+async function applyPend(){const pend=ls.get('ghPend',{});if(!Object.keys(pend).length)return;await mergeProgress({g:pend,ls:{}})}
+
+/* ================= Sync zwischen Geräten über ein privates GitHub-Gist ================= */
+const GS={busy:false,again:false,merging:false,t:null,last:0,err:''},GSF='schach-training-sync.json';
+function gsTok(){return ls.get('ghTok','')}
+function gsSoon(){try{if(GS.merging||!gsTok()||inClaude)return;clearTimeout(GS.t);GS.t=setTimeout(()=>gsSync(),4000)}catch(e){}}
+async function gh(path,opt){opt=opt||{};let r;try{r=await fetch('https://api.github.com'+path,{method:opt.method||'GET',headers:Object.assign({Authorization:'Bearer '+gsTok(),Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},opt.body?{'Content-Type':'application/json'}:{}),body:opt.body,cache:'no-store'})}catch(e){const x=new Error('net');x.code='net';throw x}
+ if(!r.ok){const x=new Error('HTTP '+r.status);x.status=r.status;throw x}return r.status===204?null:r.json()}
+async function gsFind(){const id=ls.get('ghGist','');if(id)return id;
+ for(let p=1;p<=10;p++){const L=await gh('/gists?per_page=100&page='+p);const g=L.find(x=>x.files&&x.files[GSF]);if(g){ls.set('ghGist',g.id);return g.id}if(L.length<100)break}
+ const n=await gh('/gists',{method:'POST',body:JSON.stringify({description:'Schach-Training: Fortschritt (wird automatisch synchronisiert)',public:false,files:{[GSF]:{content:JSON.stringify(buildProgress())}}})});ls.set('ghGist',n.id);return n.id}
+async function gsSync(){if(!gsTok()||inClaude)return;if(GS.busy){GS.again=true;return}GS.busy=true;GS.err='';GS.status=0;renderGs();
+ try{let id=await gsFind(),g;try{g=await gh('/gists/'+id)}catch(e){if(e.status===404){ls.set('ghGist','');id=await gsFind();g=await gh('/gists/'+id)}else throw e}
+  const f=g.files&&g.files[GSF];let txt=f?f.content:null;if(f&&f.truncated&&f.raw_url)txt=await fetch(f.raw_url,{cache:'no-store'}).then(r=>r.text());
+  let rem=null;try{rem=txt?JSON.parse(txt):null}catch(e){}let ch=null;if(rem&&rem.app==='schach-training'&&rem.at!==ls.get('ghAt',0))ch=await mergeProgress(rem);
+  const mine=buildProgress();await gh('/gists/'+id,{method:'PATCH',body:JSON.stringify({files:{[GSF]:{content:JSON.stringify(mine)}}})});ls.set('ghAt',mine.at);GS.last=Date.now();ls.set('ghLast',GS.last);
+  if(ch&&(ch.n||ch.r)){renderHeute();renderTraining();renderLernen();renderCoach();updBadge()}}
+ catch(e){GS.status=e.status||0;GS.err=e.status===401?'Der GitHub-Schlüssel wird nicht akzeptiert. Bitte neu verbinden.':e.status===403||e.status===404?'Der Schlüssel darf keine Gists anlegen. Beim Erstellen das Häkchen „gist“ setzen.':e.code==='net'?'Keine Verbindung zu GitHub. Wird beim nächsten Öffnen nachgeholt.':'Sync fehlgeschlagen: '+e.message}
+ finally{GS.busy=false;renderGs();if(GS.again){GS.again=false;gsSoon()}}}
+function renderGs(){const b=$('gsBox');if(!b)return;b.innerHTML='';const mk=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
+ if(inClaude){b.append(mk('p','mu','Der Sync läuft in der GitHub-Pages-Version.'));return}
+ if(gsTok()){const last=ls.get('ghLast',0);b.append(mk('p','gsok',GS.busy?'Synchronisiert gerade …':GS.err?'':'Synchronisiert ✓ '+(last?'· zuletzt '+fmtWhen(last):'')));if(GS.err)b.append(mk('p','gser',GS.err));
+  const r=mk('div','row');const s=mk('button','gh','Jetzt synchronisieren');s.onclick=()=>gsSync();s.disabled=GS.busy;const x=mk('button','gh','Trennen');x.onclick=()=>{ls.set('ghTok','');ls.set('ghGist','');GS.err='';renderGs()};r.append(s,x);b.append(r);
+  b.append(mk('p','mu gsn','Auf dem anderen Gerät denselben Schlüssel eintragen. Danach gleichen sich beide beim Öffnen und nach jedem Training automatisch ab.'));return}
+ b.append(mk('p','mu gsn','Einmal einrichten, dann haben Laptop und Handy immer denselben Stand: Serie, XP, Reviews, Wiederholungen, Lektionen und Coach. Gespeichert wird in einem privaten Gist in deinem GitHub-Konto.'));
+ const ol=mk('ol','phs');const l1=mk('li');const a=mk('a',null,'Schlüssel bei GitHub erstellen');a.href='https://github.com/settings/tokens/new?scopes=gist&description=Schach-Training%20Sync';a.target='_blank';a.rel='noopener';l1.append(a,' (nur das Häkchen „gist“ ist gesetzt, Ablaufdatum „No expiration“ oder 1 Jahr), dann unten auf „Generate token“.');
+ ol.append(l1,mk('li',null,'Den Schlüssel kopieren (beginnt mit ghp_) und hier einfügen.'),mk('li',null,'Auf dem Handy dasselbe: Profil → hier denselben Schlüssel einfügen.'));b.append(ol);
+ const f=mk('form','flt');const i=mk('input');i.type='password';i.placeholder='ghp_…';i.autocomplete='off';i.setAttribute('aria-label','GitHub-Schlüssel');const go=mk('button','btn','Verbinden');f.append(i,go);
+ f.onsubmit=async e=>{e.preventDefault();const t=i.value.trim();if(!/^(ghp_|github_pat_)[A-Za-z0-9_]{20,}$/.test(t)){GS.err='Das sieht nicht wie ein GitHub-Schlüssel aus (beginnt mit ghp_).';renderGs();return}ls.set('ghTok',t);ls.set('ghGist','');await gsSync();if(GS.status===401||GS.status===403){const er=GS.err;ls.set('ghTok','');GS.err=er;renderGs()}};b.append(f);if(GS.err)b.append(mk('p','gser',GS.err))}
+
 $('xpExport').onclick=()=>exportProgress();$('xpImport').onclick=()=>$('xpFile').click();$('xpFile').onchange=()=>{const f=$('xpFile').files[0];if(f)importProgress(f);$('xpFile').value=''};
 
 /* ---------- Training-Tab ---------- */
@@ -2488,7 +2530,7 @@ async function syncChessCom(user,limit,quiet){
    await sleep(250)}
   ls.set('lastSync',Date.now());st.textContent=`${added} neue Partien importiert (${seen} geprüft). Die Analyse läuft im Hintergrund, solange die Seite offen ist.`;
   if(quiet&&!added)st.textContent='Alles aktuell. Zuletzt synchronisiert gerade eben.';
-  renderGames();renderTraining();renderHeute();pump()}
+  renderGames();renderTraining();renderHeute();pump();if(added)applyPend().then(()=>gsSoon()).catch(()=>0)}
  catch(e){st.textContent='Import fehlgeschlagen: '+(e.message||'Netzwerkfehler')}
  $('syncBtn').disabled=false}
 
@@ -2544,7 +2586,7 @@ function kpi(label,val,sub){return`<div><small>${label}</small><strong>${val}</s
 function trArrow(d,goodUp,unit){if(d==null||Math.abs(d)<(unit||0.5))return'';const up=d>0,good=up===goodUp;return`<b style="color:${good?'var(--good)':'var(--bad)'}">${up?'▲':'▼'} ${Math.abs(d).toFixed(1)}</b>`}
 function renderTraining(){
  const el=$('t-training');if(!el||el.hidden)return;batchNextFen();
- $('pTc').value=ls.get('pTc','all');$('pPer').value=ls.get('pPer','100');$('anLimit').value=ls.get('anLimit',TOUCH?'25':'100');renderPhone();$('ccUser').value=ls.get('ccUser',ME()||'');
+ $('pTc').value=ls.get('pTc','all');$('pPer').value=ls.get('pPer','100');$('anLimit').value=ls.get('anLimit',TOUCH?'25':'100');renderPhone();renderGs();$('ccUser').value=ls.get('ccUser',ME()||'');
  const L=profData();profL=L;const A=agg(L);
  $('anSt').textContent=BA.total?`Analysiert: ${BA.done} von ${BA.total} Partien`+(BA.done<BA.total?' · läuft im Hintergrund, solange die Seite offen ist':''):'';
  $('tpMeta').textContent=A.n?`${A.n} Partie${A.n===1?'':'n'} von dir im gewählten Zeitraum.`:'Noch keine ausgewerteten Partien. Hol dir deine Partien von Chess.com oder füge welche ein – das Profil füllt sich, sobald die Analyse durch ist.';
@@ -2637,8 +2679,8 @@ $('doLoad').onclick=()=>{
 setGame((()=>{const lp=ls.get('lastPgn',null);return lp&&buildGame(lp)||DEF})());
 {const h=location.hash.slice(1);if(h==='profil'||h==='partien'||h==='heute'||h==='lernen'||h==='coach')view(h,true);else if(!h)view('heute',true)}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-Store.init().then(()=>SRS.init()).then(()=>seedGames()).then(()=>dedupeGames()).catch(()=>0).then(()=>{renderGames();renderTraining();renderHeute();renderLernen();renderCoach();pump();maybeSync(true)});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){maybeSync(true);if(!$('t-heute').hidden)renderHeute()}});
+Store.init().then(()=>SRS.init()).then(()=>seedGames()).then(()=>dedupeGames()).catch(()=>0).then(()=>{renderGames();renderTraining();renderHeute();renderLernen();renderCoach();pump();maybeSync(true);applyPend().catch(()=>0);gsSync()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){maybeSync(true);if(Date.now()-GS.last>30e3)gsSync();if(!$('t-heute').hidden)renderHeute()}});
 setInterval(()=>{if(!$('t-heute').hidden&&!document.hidden)maybeSync()},5*60e3);
 const roP=new ResizeObserver(()=>{if(!$('t-training').hidden)drawProfCharts()});roP.observe($('chRating'));
 }
