@@ -2432,19 +2432,20 @@ async function gsFind(){const id=ls.get('ghGist','');if(id)return id;
  const n=await gh('/gists',{method:'POST',body:JSON.stringify({description:'Schach-Training: Fortschritt (wird automatisch synchronisiert)',public:false,files:{[GSF]:{content:JSON.stringify(buildProgress())}}})});ls.set('ghGist',n.id);return n.id}
 
 /* ---- Partien + Analysen im Sync: letzte 100 Partien mit Auswertung, Engine-Werte für offene Reviews ---- */
-const GSG='schach-training-partien.json';
+const GSG='schach-training-partien.json',GSB={};
+function gsBuild(id,pgn){return BA.cache[id]||GSB[id]||(GSB[id]=buildGame(pgn))}
 function evPack(e){if(!e)return 0;return[e.d||0,e.best||'',e.cp!=null?e.cp:null,e.m!=null?e.m:null,(e.lines||[]).map(l=>[l.pv.slice(0,8).join(' '),l.cp!=null?l.cp:null,l.m!=null?l.m:null])]}
 function evUnpack(a){const e={d:a[0],best:a[1]||null,lines:(a[4]||[]).map(x=>{const o={pv:x[0]?x[0].split(' '):[]};if(x[2]!=null)o.m=x[2];else o.cp=x[1];return o})};if(a[3]!=null)e.m=a[3];else e.cp=a[2]!=null?a[2]:0;return e}
 function gamesPack(){const now=Date.now(),out={};const L=myGames().sort((a,b)=>recTime(b)-recTime(a)).slice(0,100);
  for(const r of L){const o={pgn:r.pgn,end:r.end||null,tc:r.tc||null,timeClass:r.timeClass||null,url:r.url||null,src:r.src||null,me:r.me||null,white:r.white||null,black:r.black||null,date:r.date||null,result:r.result||null,savedAt:r.savedAt||null,sum:r.sum&&r.sum.v===SUMV?r.sum:null};
-  if(!r.reviewed&&now-recTime(r)<3*DAYMS){try{const g=BA.cache[r.id]||buildGame(r.pgn);if(g&&g.P.every(p=>EVS[p.ff]||p.over))o.ev=g.P.map(p=>p.over?0:evPack(EVS[p.ff]))}catch(e){}}
+  if(!r.reviewed&&now-recTime(r)<3*DAYMS){try{const g=gsBuild(r.id,r.pgn);if(g&&g.P.every(p=>EVS[p.ff]||p.over))o.ev=g.P.map(p=>p.over?0:evPack(EVS[p.ff]))}catch(e){}}
   out[r.id]=o}return out}
 function gamesSig(G){return Object.keys(G).sort().map(id=>id+(G[id].sum?'s':'')+(G[id].ev?'e':'')).join(',')}
 async function gamesMerge(R){let add=0,ev=0,sm=0;const have=new Map(Store.games.map(g=>[g.id,g])),haveK=new Set(Store.games.map(g=>gkey(g)));
  for(const id in R){const x=R[id];let g=have.get(id);
   if(!g){const k=gkey({pgn:x.pgn});if(k!=='|'&&haveK.has(k))continue;const rec={id,pgn:x.pgn,end:x.end,tc:x.tc,timeClass:x.timeClass,url:x.url,src:x.src,me:x.me||ls.get('ccUser',''),white:x.white,black:x.black,date:x.date,result:x.result,savedAt:x.savedAt||Date.now(),sum:x.sum||null,lessons:null};try{await Store.save(rec);add++;g=rec;haveK.add(k)}catch(e){continue}}
   else if(x.sum&&(!g.sum||g.sum.v!==SUMV)){await updateSaved(id,{sum:x.sum});sm++}
-  if(x.ev){try{const gm=buildGame(x.pgn);if(gm)gm.P.forEach((p,i)=>{const a=x.ev[i];if(a&&!EVS[p.ff]){const e=evUnpack(a);EVS[p.ff]=e;if(IDB.ok)IDB.set('ev',p.ff,e);ev++}})}catch(e){}}}
+  if(x.ev){try{const gm=gsBuild(id,x.pgn);if(gm)gm.P.forEach((p,i)=>{const a=x.ev[i];if(a&&!EVS[p.ff]){const e=evUnpack(a);EVS[p.ff]=e;if(IDB.ok)IDB.set('ev',p.ff,e);ev++}})}catch(e){}}}
  if(add)try{await dedupeGames()}catch(e){}
  return{add,ev,sm}}
 async function gsSync(){if(!gsTok()||inClaude)return;if(GS.busy){GS.again=true;return}GS.busy=true;GS.err='';GS.status=0;renderGs();
