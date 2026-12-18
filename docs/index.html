@@ -803,6 +803,13 @@ aside{background:var(--card)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,8px);opacity:0;pointer-events:none;z-index:60;padding:10px 16px;border-radius:12px;background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line);box-shadow:var(--sh-lg);font-size:14px;transition:opacity .26s var(--ease-out),transform .26s var(--ease-out)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media(max-width:860px){.hgrid{grid-template-columns:1fr}.hrowg{grid-template-columns:32px minmax(0,1fr)}.hact{grid-column:2}}
+@media(max-width:600px){
+ .top-nav .brand{font-size:0!important;margin:0!important;gap:0!important}
+ .top-nav nav button{padding:0 4px!important;font-size:13px!important;min-width:0}
+ .nb{min-width:16px;height:16px;font-size:10px;margin-left:3px;padding:0 4px}
+ .hh h2{font-size:20px}
+ .hweek i{width:22px;height:22px;font-size:10px}
+}
 
 </style>
 <script src="chess-0.10.3.js"></script>
@@ -923,7 +930,7 @@ function whyMove(ff,l){const u=l.pv[0],F=mvFacts(ff,u);if(!F)return{lines:[],chi
  if(F.threats.length&&F.attacks.length<2&&!F.mate){const[k,q]=F.threats[0];L.push(`Greift ${ACC[k]} ${q} an, der nicht ausreichend gedeckt ist.`);C.push(['Drohung',1])}
  if(F.saved.length){const[k,q,mvd]=F.saved[0];L.push(mvd?`Bringt ${ACC[k]} ${q} in Sicherheit.`:`Sichert ${ACC[k]} ${q}.`);C.push([NOM[k]+' sicher',0])}
  if(!m&&!F.mate){if(g.gain>=1&&!(F.cap&&g.gain===PV[F.cap]&&g.n===1)){L.push(`${ln(g.n)}: ${balTxt(g)} – ${CN[F.side]} steht ${ptsTxt(g.gain)} besser im Material.`);C.push(['+'+g.gain+' Material',1])}
-  else if(g.gain<=-1){L.push(`${ln(g.n)}: ${balTxt(g)} – ${CN[F.side]} gibt ${ptsTxt(-g.gain)} Material für die Stellung.`);C.push(['Opfer',1])}}
+  else if(g.gain<=-1){const sv=l.m!=null||l.cp!=null?sc(l):'';L.push(`${ln(g.n)}: ${balTxt(g)} – kurzfristig ${ptsTxt(-g.gain)} weniger Material, trotzdem bewertet die Engine die Stellung mit ${sv}.`);C.push(['Opfer',1])}}
  if(!L.length)L.push('Ruhiger Stellungszug, keine direkte Taktik.');
  return{lines:L.slice(0,3),chips:C.slice(0,3),F,g,m}}
 /* was der gespielte Zug zulässt */

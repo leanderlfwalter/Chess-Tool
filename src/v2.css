@@ -342,3 +342,10 @@ aside{background:var(--card)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,8px);opacity:0;pointer-events:none;z-index:60;padding:10px 16px;border-radius:12px;background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line);box-shadow:var(--sh-lg);font-size:14px;transition:opacity .26s var(--ease-out),transform .26s var(--ease-out)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media(max-width:860px){.hgrid{grid-template-columns:1fr}.hrowg{grid-template-columns:32px minmax(0,1fr)}.hact{grid-column:2}}
+@media(max-width:600px){
+ .top-nav .brand{font-size:0!important;margin:0!important;gap:0!important}
+ .top-nav nav button{padding:0 4px!important;font-size:13px!important;min-width:0}
+ .nb{min-width:16px;height:16px;font-size:10px;margin-left:3px;padding:0 4px}
+ .hh h2{font-size:20px}
+ .hweek i{width:22px;height:22px;font-size:10px}
+}
