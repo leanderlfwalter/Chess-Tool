@@ -1791,7 +1791,7 @@ function renderBau(cd){const box=$('cBau');box.innerHTML='';const hh=cmk('div','
  cd.top.forEach((c,i)=>{const k=cmk('div','cb'+(c.done?' done':''));const h=cmk('div','cbh');h.append(cmk('span','cbn',String(i+1)),cmk('b',null,c.title),cmk('span','cbp',`−${ptsTen(c.ppg)} Punkte / 10 Partien`));k.append(h);
   for(const t of c.diag)k.append(cmk('p','cbd',t));
   if(c.metric.cur!=null){const g=cmk('div','cbg');const lab=c.done?`Ziel erreicht ✓ ${c.metric.fmt(c.base)} → ${c.metric.fmt(c.now)}`:c.now!=null?`Start ${c.metric.fmt(c.base)} → jetzt ${c.metric.fmt(c.now)} · Ziel ${c.metric.fmt(c.target)}`:`Start ${c.metric.fmt(c.base!=null?c.base:c.metric.cur)} · Ziel ${c.metric.fmt(c.target!=null?c.target:c.metric.cur)} · Fortschritt ab 5 neuen Partien`;
-   const bar=cmk('span','cbb');const fi=cmk('i');fi.style.width=Math.round((c.prog||0)*100)+'%';bar.append(fi);g.append(cmk('small',null,c.metric.name),bar,cmk('span',null,lab));k.append(g)}
+   const bar=cmk('span','cbpb');const fi=cmk('i');fi.style.width=Math.round((c.prog||0)*100)+'%';bar.append(fi);g.append(cmk('small',null,c.metric.name),bar,cmk('span',null,lab));k.append(g)}
   const r=cmk('p','cbr');r.append(cmk('b',null,'Regel: '),c.rule);k.append(r);
   const ft=cmk('div','cbf');for(const t of c.train){const b=cmk('button',i===0?'btn':'gh',t.t);b.title=t.s;b.onclick=()=>{t.f();if(PZ){PZ.focus=true;PZ.from='coach'}};ft.append(b)}
   if(c.ex){const r0=Store.games.find(g=>g.id===c.ex.rid);if(r0){const a=cmk('button','lk',`Beispiel: ${c.ex.mv} (${new Date(c.ex.when).toLocaleDateString('de-DE')})`);a.onclick=()=>openRec(r0,c.ex.i);ft.append(a)}}
