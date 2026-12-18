@@ -1897,9 +1897,9 @@ async function egMove(from,to){if(!PZ||PZ.kind!=='eg')return;
  if(c.insufficient_material()){if(L.goal==='draw'){egWin('Nur noch die Könige: Remis gehalten.');return}egOops('Zu wenig Material zum Mattsetzen: Remis.',before);return}
  const j=await tbGet(c.fen());if(PZ!==pz)return;
  if(!j){PZ.state='err';PZ.msg='Die Lichess-Endspieldatenbank ist gerade nicht erreichbar. Prüf die Internetverbindung und starte neu.';render();return}
- const cat=tbCat(j);
- if(L.goal!=='draw'&&cat!=='loss'){egOops(cat==='draw'?'Damit ist der Gewinn weg: nur noch Remis.':'Damit verlierst du sogar.',before);return}
- if(L.goal==='draw'&&cat==='win'){egOops('Damit ist die Stellung verloren.',before);return}
+ const cat=tbCat(j),rp=(j.moves||[])[0],hang=rp&&/x/.test(rp.san)&&rp.uci.slice(2,4)===mv.to?` ${NOM[mv.piece]==='Dame'?'Die Dame':NOM[mv.piece]==='Turm'?'Der Turm':'Deine Figur'} auf ${mv.to} ist ungedeckt: ${rp.san}.`:'';
+ if(L.goal!=='draw'&&cat!=='loss'){egOops((cat==='draw'?'Damit ist der Gewinn weg: nur noch Remis.':'Damit verlierst du sogar.')+hang,before);return}
+ if(L.goal==='draw'&&cat==='win'){egOops('Damit ist die Stellung verloren.'+hang,before);return}
  if(L.goal==='queen'&&mv.promotion){egWin('Umgewandelt! Der Rest ist Technik.');return}
  if(L.goal==='draw'&&PZ.moves>=L.lim){egWin(L.lim+' Züge gehalten: Remis.');return}
  const r=(j.moves||[])[0];if(!r){PZ.state='err';PZ.msg='Keine Antwort in der Datenbank gefunden.';render();return}
@@ -1968,11 +1968,11 @@ function renderWeekly(){const el=$('hWeekly');if(!el)return;el.innerHTML='';let 
  tile('Genauigkeit',w.a!=null?Math.round(w.a)+' %':'–',w.a0!=null?'vorher '+Math.round(w.a0)+' %':'',w.a!=null&&w.a0!=null?(w.a>=w.a0+1.5?'gd':w.a<=w.a0-1.5?'bd':''):'');
  el.append(g);
  const ch=mk('div','wkm');ch.append(mk('span',w.td>=5?'g':'',`Trainiert an ${w.td} von 7 Tagen`));
- if(w.up)ch.append(mk('span','g',`Seltener: ${TAGS[w.up.k].n} (${Math.round(w.up.d*100)} %)`));
+ if(w.up)ch.append(mk('span','g',`Seltener: ${TAGS[w.up.k].n} (−${Math.round(-w.up.d*100)} %)`));
  if(w.dn)ch.append(mk('span','b',`Häufiger: ${TAGS[w.dn.k].n} (+${Math.round(w.dn.d*100)} %)`));
  el.append(ch);
  if(w.dn&&!inClaude){const f=mk('div','wkf');f.append(mk('span',null,'Fokus für die nächsten Tage: '+TAGS[w.dn.k].n));const b=mk('button','gh','5 Aufgaben dazu');b.onclick=()=>startPuzzles(lichessSet(w.dn.k,5),'theme',{from:'heute'});f.append(b);el.append(f)}
- if(w.R.length>=3){el.append(mk('small','mu wkl','Wertung'+(w.main&&TCN[w.main]?' '+TCN[w.main]:'')+', letzte 30 Tage'));const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('class','wkch');s.setAttribute('role','img');s.setAttribute('aria-label','Wertungsverlauf der letzten 30 Tage');el.append(s);requestAnimationFrame(()=>lineChart(s,w.R,{c:'#3E875F'}))}}
+ if(w.R.length>=3){el.append(mk('small','mu wkl','Wertung'+(w.main&&TCN[w.main]?' '+TCN[w.main]:'')+', letzte 30 Tage'));const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('class','wkch');s.setAttribute('role','img');s.setAttribute('aria-label','Wertungsverlauf der letzten 30 Tage');el.append(s);lineChart(s,w.R,{c:'#3E875F'})}}
 
 /* ---------- Training-Tab ---------- */
 $('srsBtn').onclick=()=>startPuzzles(dueItems().slice(0,10),'srs');
