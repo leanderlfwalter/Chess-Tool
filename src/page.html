@@ -121,7 +121,7 @@ use.b{--f:url(#gb);--s:#0a0a0a;--d:#d8d2c2}
 .view>.card{max-width:1000px;margin:0 auto}
 @media(max-width:600px){.top-nav .brand{display:none}.top-nav nav button{padding:0 10px}}
 </style>
-<header class="top-nav"><div class="in"><span class="brand">Schach-Training</span><nav aria-label="Hauptbereiche"><button data-v="analyse" aria-current="page">Analyse</button><button data-v="profil">Profil</button><button data-v="partien">Partien</button></nav><span class="sp1"></span><button class="btn" id="openPaste">+ Neue Partie</button></div></header>
+<header class="top-nav"><div class="in"><span class="brand">Schach-Training</span><nav aria-label="Hauptbereiche"><button data-v="heute">Heute<span class="nb" id="navBadge" hidden></span></button><button data-v="analyse" aria-current="page">Analyse</button><button data-v="profil">Profil</button><button data-v="partien">Partien</button></nav><span class="sp1"></span><button class="btn" id="openPaste">+ Neue Partie</button></div></header>
 <main id="v-analyse">
 <section aria-label="Brett">
 <div class="bwrap">
@@ -231,7 +231,7 @@ aside{display:grid;gap:14px}
 <div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline"><h2 id="pzTitle">Aufgabe</h2><span class="mu" id="pzScore"></span></div>
 <p class="mu" id="pzSrc" style="font-size:13px;margin:2px 0 0"></p>
 <div id="pzMsg" style="font-size:15.5px"></div>
-<div class="row"><button class="btn" id="pzDone">Fertig</button><button class="gh" id="pzNone">Keine</button><button class="gh" id="pzHint">Tipp</button><button class="gh" id="pzSol">Lösung zeigen</button><button class="btn" id="pzNext">Nächste Aufgabe</button><button class="gh" id="pzEnd">Beenden</button></div>
+<div class="row"><button class="btn" id="pzDone">Fertig</button><button class="gh" id="pzNone">Keine</button><button class="gh" id="pzHint">Tipp</button><button class="gh" id="pzSol">Lösung zeigen</button><button class="btn" id="pzNext">Nächste Aufgabe</button><button class="btn" id="pzMore" hidden>Nächste Partie</button><button class="gh" id="pzOpen" hidden>Ganze Partie ansehen</button><button class="gh" id="pzEnd">Beenden</button></div>
 </div>
 <div class="card" id="mv" aria-live="polite">
 <div class="mh" id="mh"><span class="cbg" id="mbadge"></span><div class="mt"><b id="mno"></b><span id="mtag"></span></div><span class="mev" id="mev"></span></div>
@@ -386,6 +386,17 @@ table.ot{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:6px}
 .ot th,.ot td{text-align:left;padding:6px 6px;border-bottom:1px solid var(--line)}.ot th{font-size:12.5px;color:var(--mute);font-weight:500}
 .ot a{color:var(--eng)}
 </style>
+<div id="t-heute" class="view" hidden>
+<div class="hgrid">
+<div class="card hnudge" id="hNudge" hidden></div>
+<div class="card hinbox"><div class="hh"><h2>Review</h2><span class="mu" id="hSync"></span></div><div id="hInbox"></div></div>
+<div class="hside">
+<div class="card hstat"><div class="hrow"><div class="hstreak"><b id="hStreak">0</b><span>Tage Serie</span></div><div class="hweek" id="hWeek"></div></div>
+<div class="hrow2"><div><b id="hPlayed">0</b><span>heute gespielt</span></div><div><b id="hRev">0</b><span>reviewt</span></div><div id="hDebtBox"><b id="hDebt">0</b><span>ohne Review</span></div></div></div>
+<div class="card hdaily" id="hDaily"></div>
+</div>
+</div>
+</div>
 <div id="t-training" class="view" hidden><div class="card tr">
 <h2>Dein Profil</h2>
 <p class="meta mu" id="tpMeta"></p>
@@ -778,10 +789,10 @@ function trainList(){const me=mySide(),out=[];for(let i=1;i<=G.N;i++){if(!isBig(
 function go(i){stopAP();cur=Math.max(0,Math.min(LN(),i));if(VAR&&cur<VAR.base)VAR=null;render();pump();schedAuto()}
 function jumpErr(dir){const base=VAR?VAR.base+(dir<0?1:0):cur;if(dir>0){for(let i=base+1;i<=G.N;i++)if(isBig(i)){VAR=null;return go(i)}}else{for(let i=Math.min(base-1,G.N);i>=1;i--)if(isBig(i)){VAR=null;return go(i)}}}
 function tab(t){if(t==='training'||t==='partien'){view(t==='training'?'profil':'partien');return}if($('v-analyse').hidden)view('analyse');document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));for(const k of['zug','bericht','zuege'])$('t-'+k).hidden=k!==t;renderReport();if(t==='zuege')render()}
-function view(v,noHash){$('v-analyse').hidden=v!=='analyse';$('t-training').hidden=v!=='profil';$('t-partien').hidden=v!=='partien';document.querySelectorAll('.top-nav nav button').forEach(x=>{if(x.dataset.v===v)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});
- if(!noHash){try{history.replaceState(null,'',v==='analyse'?location.pathname:'#'+v)}catch(e){}}if(v==='profil')renderTraining();if(v==='partien')renderGames();if(v==='analyse'){render();drawGraph()}window.scrollTo(0,0)}
+function view(v,noHash){$('t-heute').hidden=v!=='heute';$('v-analyse').hidden=v!=='analyse';$('t-training').hidden=v!=='profil';$('t-partien').hidden=v!=='partien';document.querySelectorAll('.top-nav nav button').forEach(x=>{if(x.dataset.v===v)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});
+ if(!noHash){try{history.replaceState(null,'',v==='analyse'?location.pathname:'#'+v)}catch(e){}}if(v==='profil')renderTraining();if(v==='partien')renderGames();if(v==='heute'){renderHeute();maybeSync()}if(v==='analyse'){render();drawGraph()}window.scrollTo(0,0)}
 document.querySelector('.top-nav nav').addEventListener('click',e=>{const x=e.target.closest('button');if(x)view(x.dataset.v)});
-window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);view(h==='profil'||h==='partien'?h:'analyse',true)});
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);view(h==='profil'||h==='partien'||h==='heute'?h:'analyse',true)});
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)tab(b.dataset.t)});
 $('moves').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v!=null){const v=VARS[+b.dataset.v];if(!v)return;if(v!==VAR)v.ret=VAR?VAR.ret:cur;VAR=v;go(+b.dataset.k)}else{VAR=null;go(+b.dataset.i)}});
 $('graph').addEventListener('click',e=>{const r=$('graph').getBoundingClientRect();const i=Math.round((e.clientX-r.left)/r.width*Math.max(G.N,LN()));if(VAR&&i>VAR.base&&i<=LN())go(i);else{VAR=null;go(i)}});
@@ -1064,6 +1075,9 @@ const Store={db:null,col:null,ready:false,games:[],
 function recOf(){const h=G.h;return{id:G.id,white:name('w'),black:name('b'),date:h.Date||'',result:h.Result||'*',me:ME(),pgn:G.pgn,savedAt:Date.now(),lessons:LES[G.id]||null,sum:G.sum||null}}
 /* deine letzten Chess.com-Partien, fest eingebaut (Gegner anonymisiert); werden einmalig in die Bibliothek gelegt */
 const SEED=/*SEED*/[];
+async function dedupeGames(){const k=r=>{const a=pgnHdr(r.pgn,'UTCDate'),b=pgnHdr(r.pgn,'UTCTime');return a&&b?a+'|'+b+'|'+(pgnHdr(r.pgn,'Result')||''):null};const G2={};for(const r of Store.games){const x=k(r);if(x)(G2[x]=G2[x]||[]).push(r)}
+ for(const x in G2){const a=G2[x];if(a.length<2)continue;a.sort((p,q)=>(q.src==='chesscom')-(p.src==='chesscom')||((q.sum?1:0)-(p.sum?1:0)));const keep=a[0],patch={};for(const o of a.slice(1)){if(o.reviewed&&!keep.reviewed)patch.reviewed=o.reviewed;if(o.lessons&&!keep.lessons)patch.lessons=o.lessons;if(o.sum&&!keep.sum)patch.sum=o.sum}
+  if(Object.keys(patch).length)await updateSaved(keep.id,patch);for(const o of a.slice(1))if(o.id!==keep.id)await Store.remove(o.id).catch(()=>0)}}
 async function seedGames(){if(!SEED.length)return 0;
  const k=p=>((p||'').match(/\[UTCDate "([^"]*)/)||[])[1]+'|'+((p||'').match(/\[UTCTime "([^"]*)/)||[])[1];
  const have=new Set(Store.games.map(g=>k(g.pgn))),done=new Set(ls.get('seeded',[]));let n=0;
@@ -1192,12 +1206,12 @@ function dueItems(){const now=Date.now();return allItems().filter(it=>{const s=S
 /* ---------- Aufgaben-Modus (eigene Fehler + Lichess) ---------- */
 let PZ=null;
 function routineOn(){return ls.get('routine',true)}
-function startPuzzles(items,kind){if(!items.length)return;PZ={items,k:0,score:0,kind,back:{cur,VAR,flip}};VAR=null;tab('zug');setupPuzzle()}
+function startPuzzles(items,kind,opt){if(!items.length)return;PZ=Object.assign({items,k:0,score:0,kind,back:{cur,VAR,flip}},opt||{});VAR=null;tab('zug');setupPuzzle();window.scrollTo(0,0)}
 async function setupPuzzle(){
  const it=PZ.items[PZ.k];Object.assign(PZ,{state:'load',tries:0,hint:false,last:null,msg:null,step:0,scanSel:new Set(),scanShow:null});
  if(it.src==='lichess'&&!it.fen){render();try{await loadLichess(it)}catch(e){PZ.state='err';PZ.msg='Lichess-Aufgabe konnte nicht geladen werden ('+(e.message||'Netzwerk')+').';render();return}}
  const c=new Chess(it.fen),pre=it.pre;PZ.line=[{ff:it.fen,fen:it.fen.split(' ')[0],san:'',fr:it.fr||null,to:it.to||null,w:it.fen.split(' ')[1]==='b',n:0}];
- flip=it.fen.split(' ')[1]==='b';cur=0;PZ.state=routineOn()?'scan1':'ask';render();pump()}
+ flip=it.fen.split(' ')[1]==='b';cur=0;PZ.state=routineOn()&&PZ.kind!=='review'?'scan1':'ask';render();pump()}
 async function loadLichess(it){
  const r=await fetch('https://lichess.org/api/puzzle/next?angle='+encodeURIComponent(it.theme)+'&difficulty='+(it.diff||'easier'),{headers:{Accept:'application/json'}});if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();
  const toks=j.game.pgn.replace(/\d+\.+/g,' ').trim().split(/\s+/);const c=new Chess();let last=null;
@@ -1223,10 +1237,12 @@ function scanDone(){const want=new Set(scanTarget()),got=PZ.scanSel;const missed
  PZ.scanOk=!missed.length&&!wrong.length;PZ.scanShow=[...want];PZ.scanSel=new Set();PZ.state=PZ.state==='scan1'?'scan2':'ask';render()}
 function renderPZ(){
  const box=$('pz');box.hidden=!PZ;if(!PZ)return;const it=PZ.items[PZ.k]||{},n=PZ.items.length,m=$('pzMsg');m.innerHTML='';const show=(id,v)=>{$(id).hidden=!v};
- ['pzDone','pzNone','pzHint','pzSol','pzNext','pzEnd'].forEach(x=>show(x,0));show('pzEnd',1);
+ ['pzDone','pzNone','pzHint','pzSol','pzNext','pzEnd','pzMore','pzOpen'].forEach(x=>show(x,0));show('pzEnd',1);
  $('pzScore').textContent=PZ.done?'':'Richtig: '+PZ.score+' / '+n;
+ if(PZ.done&&PZ.kind==='review'){reviewDone();return}
+ if(PZ.done&&PZ.kind==='daily'){dailyDone();return}
  if(PZ.done){$('pzTitle').textContent='Training fertig';m.textContent=`${PZ.score} von ${n} Aufgaben beim ersten Versuch gelöst.`+(PZ.score<n?' Falsch gelöste eigene Fehler kommen bald wieder dran.':' Stark!');$('pzEnd').textContent='Schließen';$('pzSrc').textContent='';return}
- $('pzEnd').textContent='Beenden';$('pzTitle').textContent='Aufgabe '+(PZ.k+1)+' von '+n;
+ $('pzEnd').textContent='Beenden';$('pzTitle').textContent=PZ.kind==='review'?'Review · Moment '+(PZ.k+1)+' von '+n:PZ.kind==='daily'?'Tagestraining · '+(PZ.k+1)+' von '+n:'Aufgabe '+(PZ.k+1)+' von '+n;
  $('pzSrc').textContent=it.src==='lichess'?`Lichess-Aufgabe · ${TAGS[it.tag]?TAGS[it.tag].n:it.theme}${it.rating?' · Wertung '+it.rating:''}`:`Aus deiner Partie ${it.game||''} · ${it.mv||''}`;
  const side=PZ.line&&PZ.line[0].ff.split(' ')[1]==='w'?'Weiß':'Schwarz';
  if(PZ.state==='load'){m.textContent='Aufgabe wird geladen …';return}
@@ -1239,13 +1255,85 @@ function renderPZ(){
   show('pzHint',!PZ.hint);show('pzSol',1);return}
  if(PZ.state==='right'){const p=add('');const s=document.createElement('span');s.className='ok';s.textContent='Richtig! ';p.append(s,it.src==='lichess'?'Aufgabe gelöst.':`${PZ.last} ist einer der besten Züge. In der Partie kam ${it.played}.`)}
  if(PZ.state==='solved'){add(it.src==='lichess'?'Lösung: '+numbered(it.fen,toSan(it.fen,it.sol,it.sol.length))+'.':`Lösung: ${toSan(it.fen,[it.best],1)[0]||'?'} (blauer Pfeil). In der Partie kam ${it.played}.`)}
+ if(it.src!=='lichess'){const e0=EV(0,PZ.line),bl=e0&&e0.lines&&e0.lines[0];if(bl){const W=whyMove(it.fen,bl);const why=W.lines.filter(x=>!/^Ruhiger/.test(x)).slice(0,2);if(why.length){const p=add('');const b=document.createElement('b');b.textContent='Warum: ';p.append(b,why.join(' '))}const f=howFind(W,it.fen);if(f){const p=add('');const b=document.createElement('b');b.textContent='💡 ';p.append(b,f)}}
+  if(PZ.game&&it.gi){const P=PZ.game.P,Bd=whyBad(it.gi,P),a=EV(it.gi-1,P),z=EV(it.gi,P),own=(P[it.gi].w?1:-1),d=a&&z&&val(a)!=null&&val(z)!=null?Math.abs((val(a)-val(z))*own)/100:null;const p=add('');const b=document.createElement('b');b.textContent='Dein Zug '+it.played+': ';p.append(b,`Bewertung ${evS(a)} → ${evS(z)}`+(d!=null&&d>=0.1?` (${d.toFixed(1)} Bauern verschenkt)`:'')+'. '+(Bd.lines[0]||''))}}
  const T=TAGS[it.tag];if(T){const p=add('');const b=document.createElement('b');b.textContent='Merke: ';p.append(b,T.how)}
  show('pzNext',1);$('pzNext').textContent=PZ.k>=n-1?'Ergebnis':'Nächste Aufgabe'}
 $('pzDone').onclick=()=>{if(PZ)scanDone()};$('pzNone').onclick=()=>{if(PZ){PZ.scanSel=new Set();scanDone()}};
 $('pzHint').onclick=()=>{if(!PZ)return;PZ.hint=true;render()};
 $('pzSol').onclick=()=>{if(!PZ)return;const it=PZ.items[PZ.k];PZ.state='solved';PZ.tries++;if(it.src!=='lichess')SRS.rate(it.id,false);render()};
 $('pzNext').onclick=()=>{if(!PZ)return;if(PZ.k>=PZ.items.length-1){PZ.done=true;render();return}PZ.k++;setupPuzzle()};
-$('pzEnd').onclick=()=>{if(!PZ)return;const b=PZ.back;PZ=null;VAR=b.VAR;flip=b.flip;cur=Math.min(b.cur,LN());render();renderTraining()};
+$('pzEnd').onclick=()=>{if(!PZ)return;const b=PZ.back,from=PZ.from;PZ=null;VAR=b.VAR;flip=b.flip;cur=Math.min(b.cur,LN());render();renderTraining();if(from==='heute')view('heute')};
+$('pzMore').onclick=()=>{if(!PZ)return;const rid=PZ.rid,r=inbox().find(x=>x.id!==rid&&x.sum&&x.sum.v===SUMV);const b=PZ.back;PZ=null;VAR=b.VAR;flip=b.flip;cur=Math.min(b.cur,LN());if(r)startReview(r);else view('heute')};
+$('pzOpen').onclick=()=>{if(!PZ||!PZ.rid)return;const r=Store.games.find(x=>x.id===PZ.rid),gi=PZ.items[0]&&PZ.items[0].gi;PZ=null;if(r)openRec(r,gi)};
+/* ================= Heute: Review-Inbox, Balance, Tagestraining ================= */
+const DAYMS=864e5;
+function dayKey(t){const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function recTime(r){if(r.end)return r.end;if(r.sum&&r.sum.ts)return r.sum.ts;const d=(pgnHdr(r.pgn,'UTCDate')||pgnHdr(r.pgn,'Date')).replace(/\./g,'-'),t=pgnHdr(r.pgn,'UTCTime')||'00:00:00';const x=Date.parse(d+'T'+t.slice(0,8)+'Z');return isNaN(x)?(r.savedAt||0):x}
+function sideOf(r){if(r.sum&&r.sum.side)return r.sum.side;const m=(r.me||ME()||'').toLowerCase();if(!m)return null;if((pgnHdr(r.pgn,'White')||r.white||'').toLowerCase()===m)return'w';if((pgnHdr(r.pgn,'Black')||r.black||'').toLowerCase()===m)return'b';return null}
+function resOf(r){if(r.sum&&r.sum.res!=null)return r.sum.res;const s=sideOf(r),R=pgnHdr(r.pgn,'Result')||r.result;if(!s)return null;return R==='1-0'?(s==='w'?1:0):R==='0-1'?(s==='b'?1:0):R==='1/2-1/2'?0.5:null}
+function fullMoves(r){return((r.pgn||'').replace(/\{[^}]*\}/g,'').match(/\b\d+\.(?!\.)/g)||[]).length}
+function myGames(){return Store.games.filter(r=>r.pgn&&sideOf(r))}
+function inbox(){const now=Date.now();return myGames().filter(r=>!r.reviewed&&now-recTime(r)<3*DAYMS&&fullMoves(r)>=6).sort((a,b)=>recTime(b)-recTime(a))}
+function todayStats(){const t=dayKey(Date.now()),mine=myGames().filter(r=>dayKey(recTime(r))===t);return{played:mine.length,rev:Store.games.filter(r=>r.reviewed&&dayKey(r.reviewed)===t).length,debt:mine.filter(r=>!r.reviewed&&fullMoves(r)>=6).length}}
+function tiltCheck(){const g=myGames().filter(r=>resOf(r)!=null).sort((a,b)=>recTime(b)-recTime(a)).slice(0,2);if(g.length<2)return null;if(resOf(g[0])!==0||resOf(g[1])!==0)return null;if(g[0].reviewed||Date.now()-recTime(g[0])>6*3600e3)return null;return g[0]}
+function streakInfo(){const days=new Set(ls.get('days',[]));let n=0,d=Date.now();if(!days.has(dayKey(d)))d-=DAYMS;while(days.has(dayKey(d))){n++;d-=DAYMS}return{n,today:days.has(dayKey(Date.now())),best:ls.get('bestStreak',0),days}}
+function markDay(){const a=new Set(ls.get('days',[]));a.add(dayKey(Date.now()));ls.set('days',[...a].slice(-400));const s=streakInfo();if(s.n>s.best)ls.set('bestStreak',s.n)}
+/* die 2–3 wichtigsten eigenen Fehler einer Partie als Rateaufgaben */
+function reviewItems(r){const g=buildGame(r.pgn);if(!g)return null;const side=sideOf(r),c=[];
+ for(let i=1;i<=g.N;i++){const p=g.P[i];if((p.w?'w':'b')!==side)continue;const k=classify(i,g.P);if(k!=='inacc'&&k!=='mist'&&k!=='blun')continue;const e0=EV(i-1,g.P);if(!e0||!e0.best)continue;c.push({i,k,loss:lossAt(i,g.P)||0})}
+ const big=c.filter(x=>x.k!=='inacc').sort((a,b)=>b.loss-a.loss),pick=(big.length?big:c.sort((a,b)=>b.loss-a.loss)).slice(0,3).sort((a,b)=>a.i-b.i);
+ const nm=s=>s===side?'Du':'Gegner';
+ return{g,items:pick.map(({i,k,loss})=>{const P=g.P,e0=EV(i-1,P),good=goodMoves(i-1,P);return{id:hash(P[i-1].ff+e0.best),fen:P[i-1].ff,good:good.length?good:[e0.best],best:e0.best,played:P[i].san,mv:mvName(P[i]),tag:tagMistake(P,i)||'positional',cls:k,game:nm('w')+' – '+nm('b'),fr:P[i-1].fr||null,to:P[i-1].to||null,gi:i,loss}})}}
+function startReview(r){const x=reviewItems(r);if(!x)return;if(!x.items.length){updateSaved(r.id,{reviewed:Date.now(),rv:{n:0,score:0}}).then(()=>{renderHeute();toast('Saubere Partie – nichts zu reviewen ✓')});return}
+ startPuzzles(x.items,'review',{rid:r.id,game:x.g,from:'heute'})}
+function reviewDone(){const n=PZ.items.length,m=$('pzMsg');$('pzTitle').textContent='Review fertig ✓';$('pzScore').textContent='';$('pzSrc').textContent='';
+ if(!PZ.marked){PZ.marked=1;updateSaved(PZ.rid,{reviewed:Date.now(),rv:{n,score:PZ.score}}).then(()=>{renderHeute();updBadge()})}
+ m.textContent=`${PZ.score} von ${n} Momenten selbst gefunden.`+(PZ.score<n?' Die anderen kommen in deinem Tagestraining wieder.':' Stark!');
+ const more=inbox().filter(x=>x.id!==PZ.rid&&x.sum&&x.sum.v===SUMV).length;$('pzMore').hidden=!more;$('pzMore').textContent='Nächste Partie ('+more+')';$('pzOpen').hidden=false;$('pzEnd').hidden=false;$('pzEnd').textContent='Zu Heute'}
+function weakTag(){try{const A=agg(profData());let best=null,bn=0;for(const k in A.tags){const T=TAGS[k];if(!T||!T.slug||k==='positional')continue;if(A.tags[k]>bn){bn=A.tags[k];best=k}}return best||'hanging'}catch(e){return'hanging'}}
+function dailyPlan(){const tag=weakTag(),due=dueItems(),seen=new Set(due.map(x=>x.id));let own=due.slice(0,5);
+ if(own.length<5){const rest=allItems().filter(x=>!seen.has(x.id)).sort((a,b)=>((SRS.map[a.id]||{}).last||0)-((SRS.map[b.id]||{}).last||0));own=own.concat(rest.slice(0,5-own.length))}
+ const lich=inClaude?[]:lichessSet(tag,3);return{tag,own,lich}}
+function startDaily(){const d=dailyPlan(),L=[];const a=d.own.slice(),b=d.lich.slice();while(a.length||b.length){if(a.length)L.push(a.shift());if(b.length)L.push(b.shift());if(a.length)L.push(a.shift())}if(!L.length){toast('Noch keine Aufgaben – erst eine Partie analysieren.');return}startPuzzles(L,'daily',{from:'heute',tag:d.tag})}
+function dailyDone(){const n=PZ.items.length;$('pzTitle').textContent='Tagestraining fertig ✓';$('pzScore').textContent='';$('pzSrc').textContent='';if(!PZ.marked){PZ.marked=1;markDay();renderHeute()}
+ const s=streakInfo();$('pzMsg').textContent=`${PZ.score} von ${n} beim ersten Versuch. 🔥 Serie: ${s.n} ${s.n===1?'Tag':'Tage'}.`;$('pzEnd').hidden=false;$('pzEnd').textContent='Zu Heute'}
+function toast(t){let el=$('toast');if(!el){el=document.createElement('div');el.id='toast';el.className='toast';el.setAttribute('role','status');document.body.append(el)}el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),2600)}
+function updBadge(){const n=inbox().length,b=$('navBadge');b.hidden=!n;b.textContent=n}
+function maybeSync(){const u=ls.get('ccUser','');if(inClaude||!u||!Store.ready)return;if(Date.now()-ls.get('lastSync',0)>5*60e3)syncChessCom(u,'30',true)}
+function openRec(r,gi){const ng=buildGame(r.pgn);if(!ng)return;if(r.me)ls.set('me',r.me);ng.sum=r.sum||null;setGame(ng);view('analyse');tab('zug');if(gi)go(gi)}
+function fmtWhen(t){const d=new Date(t),td=dayKey(Date.now()),k=dayKey(t),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');return k===td?'heute '+hm:k===dayKey(Date.now()-DAYMS)?'gestern '+hm:d.toLocaleDateString('de-DE',{day:'numeric',month:'numeric'})+' '+hm}
+function renderHeute(){if(!Store.ready||!$('t-heute'))return;updBadge();if($('t-heute').hidden)return;
+ const mk=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
+ /* Zähler + Serie */
+ const st=todayStats(),sk=streakInfo();$('hPlayed').textContent=st.played;$('hRev').textContent=st.rev;$('hDebt').textContent=st.debt;$('hDebtBox').className=st.debt>=3?'warn':st.debt?'':'ok';
+ $('hStreak').textContent=sk.n;const wk=$('hWeek');wk.innerHTML='';for(let k=6;k>=0;k--){const t=Date.now()-k*DAYMS,i=mk('i',sk.days.has(dayKey(t))?'on':'',new Date(t).toLocaleDateString('de-DE',{weekday:'narrow'}));if(k===0)i.classList.add('td');i.title=new Date(t).toLocaleDateString('de-DE');wk.append(i)}
+ /* Tilt-Stopp */
+ const tl=tiltCheck(),nd=$('hNudge');nd.hidden=!tl;nd.innerHTML='';if(tl){const h=mk('div','hh');h.append(mk('b',null,'2 Niederlagen in Folge'));nd.append(h,mk('p',null,'Bevor du die nächste spielst: 3 Minuten Review der letzten Partie. Das bringt mehr als eine weitere Blitzpartie.'));const b=mk('button','btn','Letzte Partie reviewen');b.onclick=()=>startReview(tl);b.disabled=!(tl.sum&&tl.sum.v===SUMV);nd.append(b)}
+ /* Inbox */
+ const box=$('hInbox');box.innerHTML='';const L=inbox();
+ if(st.debt>=3){box.append(mk('p','hwarn',`${st.debt} Partien heute ohne Review. Erst reviewen, dann weiterspielen.`))}
+ if(!L.length){const e=mk('div','hempty');e.append(mk('b',null,'Alles reviewt ✓'),mk('span','mu',inClaude?'Neue Partien über „+ Neue Partie“ einfügen.':ls.get('ccUser','')?'Neue Chess.com-Partien kommen automatisch hierher.':'Unter Profil deinen Chess.com-Namen eintragen, dann kommen deine Partien automatisch.'));box.append(e)}
+ for(const r of L.slice(0,8)){const row=mk('div','hrowg'),res=resOf(r),sd=sideOf(r);
+  const rb=mk('span','hres '+(res===1?'w':res===0?'l':'d'),res===1?'S':res===0?'N':'R');rb.title=res===1?'Sieg':res===0?'Niederlage':'Remis';
+  const mid=mk('div','hmid'),oe=pgnHdr(r.pgn,sd==='w'?'BlackElo':'WhiteElo'),tc=r.tc||pgnHdr(r.pgn,'TimeControl');
+  mid.append(mk('b',null,'Gegner'+(oe?' ('+oe+')':'')+' · '+(sd==='w'?'Weiß':'Schwarz')),mk('span','mu',[tcLabel(tc),fmtWhen(recTime(r))].filter(Boolean).join(' · ')));
+  const ready=r.sum&&r.sum.v===SUMV,act=mk('div','hact');
+  if(ready){const n=Math.min(3,(r.sum.cls.mist||0)+(r.sum.cls.blun||0))||Math.min(1,r.sum.cls.inacc||0);const b=mk('button','btn',n?`Review · ${n} ${n===1?'Moment':'Momente'}`:'Ansehen');b.onclick=()=>startReview(r);act.append(b)}
+  else act.append(mk('span','mu hwait','wird analysiert …'));
+  const sk2=mk('button','hskip','✓');sk2.title='Als erledigt markieren';sk2.setAttribute('aria-label','Als erledigt markieren');sk2.onclick=()=>updateSaved(r.id,{reviewed:Date.now(),rv:{skip:1}}).then(renderHeute);act.append(sk2);
+  row.append(rb,mid,act);box.append(row)}
+ if(L.length>8)box.append(mk('p','mu',`+ ${L.length-8} weitere`));
+ /* Tagestraining */
+ const dl=$('hDaily');dl.innerHTML='';const hh=mk('div','hh');hh.append(mk('h2',null,'Tagestraining'));dl.append(hh);
+ if(sk.today){hh.append(mk('span','hok','erledigt ✓'));dl.append(mk('p','mu','Morgen gibt es neue Aufgaben. Wenn du magst, kannst du trotzdem noch einmal trainieren.'))}
+ const d=dailyPlan(),T=TAGS[d.tag];const ul=mk('ul','hplan');ul.append(mk('li',null,`${d.own.length} eigene Fehler wiederholen`));if(d.lich.length)ul.append(mk('li',null,`${d.lich.length} Aufgaben: ${T?T.n:d.tag}`));dl.append(ul);
+ const sb=mk('button',sk.today?'gh':'btn',sk.today?'Noch einmal trainieren':'Training starten · ca. 10 Min');sb.onclick=startDaily;sb.disabled=!d.own.length&&!d.lich.length;dl.append(sb);
+ if(T){const th=mk('details','htheo');th.open=!sk.today;const su=mk('summary',null,'Theorie heute: '+T.n);th.append(su,mk('p',null,T.t),(()=>{const p=mk('p');p.append(mk('b',null,'So vermeidest du es: '),T.how);return p})());if(T.wiki){const a=mk('a',null,'Mehr dazu (Wikipedia)');a.href=T.wiki;a.target='_blank';a.rel='noopener';th.append(a)}dl.append(th)}
+ /* Sync-Status */
+ const ls0=ls.get('lastSync',0);$('hSync').textContent=inClaude?'':ls0?'Chess.com: '+fmtWhen(ls0):''}
+/* nur für automatische Tests */
+function __dbg(){return{Store,G,PZ,SRS,updateSaved,dedupeGames}}
 function lichessSet(tag,n){const T=TAGS[tag];return Array.from({length:n},()=>({src:'lichess',theme:T?T.slug:tag,tag,diff:'easiest'}))}
 
 /* ---------- Training-Tab ---------- */
@@ -1295,7 +1383,7 @@ function batchNextFen(){
   const g=BA.cache[r.id]||(BA.cache[r.id]=buildGame(r.pgn));if(!g){BA.saving[r.id]='fail';continue}
   for(let i=0;i<=g.N;i++)if(!EV(i,g.P))return g.P[i].ff;
   if(BA.saving[r.id])continue;const s=summaryOf(g,r);if(!s){BA.saving[r.id]='fail';continue}
-  r.sum=s;BA.saving[r.id]=true;Store.save(Object.assign({},r,{sum:s})).catch(()=>{}).then(()=>{delete BA.cache[r.id];clearTimeout(rTr);rTr=setTimeout(renderTraining,500)})}
+  r.sum=s;BA.saving[r.id]=true;Store.save(Object.assign({},r,{sum:s})).catch(()=>{}).then(()=>{delete BA.cache[r.id];clearTimeout(rTr);rTr=setTimeout(()=>{renderTraining();renderHeute()},500)})}
  return null}
 
 /* ---------- Chess.com-Import ---------- */
@@ -1314,7 +1402,7 @@ async function syncChessCom(user,limit,quiet){
    await sleep(250)}
   ls.set('lastSync',Date.now());st.textContent=`${added} neue Partien importiert (${seen} geprüft). Die Analyse läuft im Hintergrund, solange die Seite offen ist.`;
   if(quiet&&!added)st.textContent='Alles aktuell. Zuletzt synchronisiert gerade eben.';
-  renderGames();renderTraining();pump()}
+  renderGames();renderTraining();renderHeute();pump()}
  catch(e){st.textContent='Import fehlgeschlagen: '+(e.message||'Netzwerkfehler')}
  $('syncBtn').disabled=false}
 
@@ -1461,9 +1549,10 @@ $('doLoad').onclick=()=>{
  closePaste();setGame(g);saveGame()};
 
 setGame((()=>{const lp=ls.get('lastPgn',null);return lp&&buildGame(lp)||DEF})());
-{const h=location.hash.slice(1);if(h==='profil'||h==='partien')view(h,true)}
+{const h=location.hash.slice(1);if(h==='profil'||h==='partien'||h==='heute')view(h,true);else if(!h)view('heute',true)}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-Store.init().then(()=>SRS.init()).then(()=>seedGames()).catch(()=>0).then(()=>{renderGames();renderTraining();pump();const u=ls.get('ccUser','');if(!inClaude&&u&&Date.now()-ls.get('lastSync',0)>6*3600e3)syncChessCom(u,'100',true)});
+Store.init().then(()=>SRS.init()).then(()=>seedGames()).then(()=>dedupeGames()).catch(()=>0).then(()=>{renderGames();renderTraining();renderHeute();pump();maybeSync()});
+setInterval(()=>{if(!$('t-heute').hidden&&!document.hidden)maybeSync()},5*60e3);
 const roP=new ResizeObserver(()=>{if(!$('t-training').hidden)drawProfCharts()});roP.observe($('chRating'));
 }
 </script>

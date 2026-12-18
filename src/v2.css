@@ -293,3 +293,52 @@ aside{background:var(--card)}
 #graph{background:var(--card)}
 ::selection{background:rgba(78,154,114,.22)}
 .gmeta .pe{background:var(--accT);color:var(--accD);border-color:transparent}
+
+/* ===== Heute ===== */
+.top-nav nav button{position:relative}
+.nb{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-left:6px;border-radius:999px;background:var(--c-mist);color:#fff;font-size:11px;font-weight:700;line-height:1;vertical-align:1px}
+.hgrid{max-width:1000px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+.hgrid>.card{margin:0}
+.hnudge{grid-column:1/-1;border-color:rgba(217,122,61,.35)!important;background:#FBF1E8!important;display:grid;gap:8px;justify-items:start}
+.hnudge p{margin:0;color:var(--mute);font-size:14.5px}
+.hside{display:grid;gap:16px}
+.hh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px}
+.hh h2{font-size:22px}
+.hh .mu{font-size:12.5px}
+.hrowg{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.hrowg:first-of-type{border-top:0}
+.hres{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-weight:700;font-size:13px;color:#fff}
+.hres.w{background:var(--c-best)}.hres.l{background:var(--c-blun)}.hres.d{background:var(--mute2)}
+.hmid{display:grid;min-width:0}.hmid b{font-size:15px;font-weight:600}.hmid span{font-size:13px}
+.hact{display:flex;gap:6px;align-items:center}
+.hact .btn{min-height:36px;font-size:14px;padding:0 12px}
+.hskip{width:36px;height:36px;border-radius:10px;border:1px solid var(--line2);background:transparent;color:var(--mute);font-size:15px}
+.hskip:hover{background:var(--soft);color:var(--good)}
+.hwait{font-size:13px}
+.hempty{display:grid;gap:4px;padding:18px 0 6px}.hempty b{font-size:16px;color:var(--good)}.hempty span{font-size:14px}
+.hwarn{margin:0 0 8px;padding:8px 12px;border-radius:10px;background:#FBF1E8;color:#9A4B16;font-size:14px}
+.hstat{display:grid;gap:14px}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.hstreak{display:grid;line-height:1.05}.hstreak b{font-family:var(--serif);font-weight:500;font-size:40px;letter-spacing:-.02em}.hstreak b::after{content:" 🔥";font-size:24px}.hstreak span{font-size:13px;color:var(--mute)}
+.hweek{display:flex;gap:5px}
+.hweek i{font-style:normal;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:11px;font-weight:600;color:var(--mute);background:var(--soft);border:1px solid transparent}
+.hweek i.on{background:var(--accS);color:#fff}
+.hweek i.td{border-color:var(--accS)}
+.hrow2{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.hrow2>div{display:grid;padding:10px;border-radius:12px;background:var(--soft)}
+.hrow2 b{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}.hrow2 span{font-size:12px;color:var(--mute)}
+.hrow2 .warn{background:#FBEDE4}.hrow2 .warn b{color:#B45309}
+.hrow2 .ok b{color:var(--good)}
+.hdaily{display:grid;gap:10px}
+.hdaily .hh{margin:0}
+.hok{color:var(--good);font-weight:600;font-size:14px}
+.hplan{margin:0;padding-left:18px;font-size:14.5px;display:grid;gap:2px}
+.hdaily .btn,.hdaily .gh{justify-self:start}
+.htheo{border-top:1px dashed var(--line2);padding-top:10px;font-size:14px}
+.htheo summary{cursor:pointer;font-weight:600}
+.htheo p{margin:8px 0 0;color:var(--mute)}
+.htheo p b{color:var(--ink)}
+.htheo a{display:inline-block;margin-top:8px;color:var(--accD)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,8px);opacity:0;pointer-events:none;z-index:60;padding:10px 16px;border-radius:12px;background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line);box-shadow:var(--sh-lg);font-size:14px;transition:opacity .26s var(--ease-out),transform .26s var(--ease-out)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:860px){.hgrid{grid-template-columns:1fr}.hrowg{grid-template-columns:32px minmax(0,1fr)}.hact{grid-column:2}}
