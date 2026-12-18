@@ -406,3 +406,7 @@ aside{background:var(--card)}
 #pzMsg .warnp{padding:7px 10px;border-radius:10px;background:#FBF1E8;color:#7A3E12;font-size:14px}
 @media(max-width:860px){.lgrid{grid-template-columns:1fr}}
 @media(max-width:600px){.wk4{grid-template-columns:repeat(2,minmax(0,1fr))}.wk4 b{font-size:22px}.egrow{grid-template-columns:30px minmax(0,1fr)}.egr{grid-column:2}.egn{width:30px;height:30px;font-size:13px}}
+.top-nav nav button{white-space:nowrap}
+.hweekly .hh{flex-wrap:wrap;row-gap:2px}
+@media(max-width:600px){.top-nav nav{gap:0!important}.top-nav nav button{padding:0 5px!important;font-size:12.5px!important}}
+@media(max-width:400px){.top-nav .brand{display:none!important}.top-nav nav button{padding:0 4px!important}}

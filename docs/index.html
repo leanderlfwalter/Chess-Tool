@@ -874,6 +874,10 @@ aside{background:var(--card)}
 #pzMsg .warnp{padding:7px 10px;border-radius:10px;background:#FBF1E8;color:#7A3E12;font-size:14px}
 @media(max-width:860px){.lgrid{grid-template-columns:1fr}}
 @media(max-width:600px){.wk4{grid-template-columns:repeat(2,minmax(0,1fr))}.wk4 b{font-size:22px}.egrow{grid-template-columns:30px minmax(0,1fr)}.egr{grid-column:2}.egn{width:30px;height:30px;font-size:13px}}
+.top-nav nav button{white-space:nowrap}
+.hweekly .hh{flex-wrap:wrap;row-gap:2px}
+@media(max-width:600px){.top-nav nav{gap:0!important}.top-nav nav button{padding:0 5px!important;font-size:12.5px!important}}
+@media(max-width:400px){.top-nav .brand{display:none!important}.top-nav nav button{padding:0 4px!important}}
 
 </style>
 <script src="chess-0.10.3.js"></script>
@@ -1026,9 +1030,9 @@ function capturedBy(side,c){const opp=side==='w'?(k=>k):(k=>k.toUpperCase());con
 function playerBar(el,side){
  const h=G.h,m=material(PL()[cur].fen),caps=capturedBy(side,m.c),oc=side==='w'?'b':'w';
  const elo=side==='w'?h.WhiteElo:h.BlackElo,diff=side==='w'?m.w-m.b:m.b-m.w;
- let icons='',last='';for(const k of caps){icons+=`<svg viewBox="0 0 100 100" class="${last&&last!==k?'g':''}"><use href="#${KEY[k]}" class="${oc}"/></svg>`;last=k}
+ let icons='',last='';if(!(PZ&&PZ.kind==='eg'))for(const k of caps){icons+=`<svg viewBox="0 0 100 100" class="${last&&last!==k?'g':''}"><use href="#${KEY[k]}" class="${oc}"/></svg>`;last=k}
  el.innerHTML=`<span class="sw" style="background:${side==='w'?'#f4f2ea':'#2a2a2a'}"></span><span class="nm"></span><span class="el"></span><span class="cap" title="Geschlagene Figuren (Bauer 1, Springer/Läufer 3, Turm 5, Dame 9)">${icons}</span><span class="adv">${diff>0?'+'+diff:''}</span>`;
- el.querySelector('.nm').textContent=PZ?(side==='w'?'Weiß':'Schwarz'):name(side)+(mySide()===side?' (du)':'');
+ el.querySelector('.nm').textContent=PZ?(side==='w'?'Weiß':'Schwarz')+(PZ.kind==='eg'&&PZ.me===side?' (du)':''):name(side)+(mySide()===side?' (du)':'');
  el.querySelector('.el').textContent=elo&&!PZ?'('+elo+')':'';
 }
 
@@ -1062,7 +1066,7 @@ function drawBoard(){
  playerBar(flip?$('plBot'):$('plTop'),'b');playerBar(flip?$('plTop'):$('plBot'),'w');
 }
 function drawBar(){
- const e=EV(cur);$('evb').classList.toggle('fl',flip);
+ const e=EV(cur);$('evb').classList.toggle('fl',flip);$('evb').style.visibility=PZ&&PZ.kind==='eg'&&PZ.state!=='won'?'hidden':'';
  $('evw').style.height=(wfrac(e)*100)+'%';
  const s=short(e),top=$('evt'),bot=$('evbt');top.textContent='';bot.textContent='';
  const wb=flip?top:bot,bb=flip?bot:top;
@@ -1829,7 +1833,7 @@ function repLines(){const tr=repTree();if(!tr)return null;if(REPC&&REPC.key===tr
   if(side==='w'){const m1=top(root,3)[0];if(!m1)continue;starts=top(tr.T.get('w|'+epd(m1.ff)),5).slice(0,2).map(r=>[m1,r]);if(!starts.length)starts=[[m1]]}
   else starts=top(root,5).slice(0,2).map(m=>[m]);
   for(const pre of starts){const x=repWalk(tr,side,pre);if(x)L.push(x)}}
- REPC={key:tr.key,L};return L}
+ REPC={key:tr.key,L};if(REPQ.size)setTimeout(pump,0);return L}
 function repItem(L){const k=L.side==='w'?0:1;return{src:'line',id:L.id,fen:k?L.plies[0].ff:SFEN,sol:L.plies.slice(k).map(p=>p.u),fr:k?L.plies[0].fr:null,to:k?L.plies[0].to:null,name:L.name,side:L.side,fix:L.fix?Object.assign({step:L.fix.at-k},L.fix):null}}
 function repLevel(id){const s=SRS.map[id];if(!s)return{lv:0,due:true,n:0,txt:'Neu'};const lv=s.iv>=30?5:s.iv>=14?4:s.iv>=7?3:s.iv>=3?2:s.iv>=1?1:0,due=!s.due||s.due<=Date.now(),ms=(s.due||0)-Date.now(),d=Math.max(1,Math.round(ms/DAYMS));return{lv,due,n:s.n,txt:due?'Fällig':ms<DAYMS*0.75?'Heute noch einmal':'Wieder in '+d+(d===1?' Tag':' Tagen')}}
 function repDue(){try{const L=repLines();const x=L&&L.find(l=>repLevel(l.id).due);return x?repItem(x):null}catch(e){return null}}
@@ -1964,7 +1968,7 @@ function renderWeekly(){const el=$('hWeekly');if(!el)return;el.innerHTML='';let 
  const g=mk('div','wk4'),tile=(lab,v,sub,cls)=>{const d=mk('div');d.append(mk('small',null,lab),mk('b',null,v));if(sub)d.append(mk('span',cls||null,sub));g.append(d)};
  tile('Wertung'+(w.main&&TCN[w.main]?' '+TCN[w.main]:''),w.rating!=null?String(w.rating):'–',w.rd==null?'':(w.rd>0?'▲ ':w.rd<0?'▼ ':'± ')+Math.abs(w.rd)+' in 7 Tagen',w.rd>0?'gd':w.rd<0?'bd':'');
  tile('Partien',String(w.n),w.n?[w.score!=null?Math.round(w.score*100)+' % Punkte':null,w.pl?w.rev+' von '+w.pl+' reviewt':null].filter(Boolean).join(' · '):'diese Woche noch keine');
- tile('Grobe Fehler pro Partie',w.e!=null?w.e.toFixed(1):'–',w.e0!=null?'vorher '+w.e0.toFixed(1):'',w.e!=null&&w.e0!=null?(w.e<=w.e0-0.2?'gd':w.e>=w.e0+0.2?'bd':''):'');
+ tile('Grobe Fehler/Partie',w.e!=null?w.e.toFixed(1):'–',w.e0!=null?'vorher '+w.e0.toFixed(1):'',w.e!=null&&w.e0!=null?(w.e<=w.e0-0.2?'gd':w.e>=w.e0+0.2?'bd':''):'');
  tile('Genauigkeit',w.a!=null?Math.round(w.a)+' %':'–',w.a0!=null?'vorher '+Math.round(w.a0)+' %':'',w.a!=null&&w.a0!=null?(w.a>=w.a0+1.5?'gd':w.a<=w.a0-1.5?'bd':''):'');
  el.append(g);
  const ch=mk('div','wkm');ch.append(mk('span',w.td>=5?'g':'',`Trainiert an ${w.td} von 7 Tagen`));
