@@ -2103,9 +2103,9 @@ function ptsTen(x){return num1(x*10)}
 const CMET={
  tag:(L,c)=>{const mv=L.reduce((s,x)=>s+x.moves,0);return mv?L.reduce((s,x)=>s+((x.tags[x.side]||{})[c.tag]||0),0)/mv*100:null},
  fast:L=>L.length?L.reduce((s,x)=>s+(x.co.fast.fe||0),0)/L.length:null,
- time:L=>{const e=L.reduce((s,x)=>s+(x.time.errs||0),0);return e>=5?L.reduce((s,x)=>s+(x.time.tt||0),0)/e*100:null},
+ time:L=>L.length?L.filter(x=>x.co.ot>0).length/L.length*10:null,
  conv:L=>{const h=L.filter(x=>x.conv.had);return h.length>=3?h.filter(x=>x.res===1).length/h.length*100:null},
- open:L=>{const v=L.map(x=>x.co.ev10).filter(x=>x!=null);return v.length>=5?avg(v)/100:null},
+ open:L=>{let n=0,l=0;for(const x of L){const p=x.ph&&x.ph['Eröffnung'];if(p){n+=p.n;l+=p.loss}}return n>=20?l/n:null},
  end:L=>{let n=0,l=0;for(const x of L){const p=x.ph&&x.ph.Endspiel;if(p){n+=p.n;l+=p.loss}}return n>=20?l/n:null}};
 function coachData(){const R=coachGames(60),key=R.length+'|'+(R[0]?R[0].id+'|'+R[0].sum.ts:'')+'|'+Store.games.length+'|'+(G&&G.id);if(CO.key===key&&CO.c)return CO.c;
  const L=R.map(r=>r.sum),n=L.length,d={n,L,R};CO.key=key;CO.c=d;if(n<8){d.few=true;return d}
@@ -2123,7 +2123,7 @@ function coachData(){const R=coachGames(60),key=R.length+'|'+(R[0]?R[0].id+'|'+R
  d.dec=R.filter(r=>r.sum.res===0&&r.sum.co.dec).map(r=>Object.assign({rid:r.id,when:recTime(r)},r.sum.co.dec));
  try{d.A=agg(L);d.fac=facets(d.A)}catch(e){d.fac=[]}
  d.cands=coachCands(d);const st=ls.get('coach',{f:{},m:{}});let ch=false;
- const pick=[];let tg=0;for(const c of d.cands){if(c.ppg<0.015)continue;if(c.kind==='tag'&&tg>=2)continue;if(c.kind==='tag')tg++;pick.push(c);if(pick.length>=3)break}
+ const pick=[];let tg=0;for(const c of d.cands){if(c.ppg<0.015||c.tag==='positional')continue;if(c.kind==='tag'&&tg>=2)continue;if(c.kind==='tag')tg++;pick.push(c);if(pick.length>=3)break}
  for(const c of pick){if(!st.f[c.id]&&c.metric.cur!=null){st.f[c.id]={t:Date.now(),b:c.metric.cur};ch=true}const f=st.f[c.id];if(f){c.since=f.t;c.base=f.b;const Ls=L.filter(s=>s.ts>=f.t);c.nSince=Ls.length;c.now=Ls.length>=5?c.metric.fn(Ls,c):null;
    const tgt=c.metric.lower?c.base*0.6:c.metric.kind==='pct'?c.base+15:c.base+0.5;c.target=tgt;c.prog=c.now==null?0:c.metric.lower?Math.max(0,Math.min(1,(c.base-c.now)/Math.max(1e-6,c.base-tgt))):Math.max(0,Math.min(1,(c.now-c.base)/Math.max(1e-6,tgt-c.base)));
    if(c.nSince>=10&&c.prog>=1&&!st.m[c.id]){st.m[c.id]=Date.now();ch=true}c.done=!!st.m[c.id]}}
@@ -2142,10 +2142,10 @@ function coachCands(d){const n=d.n,out=[],L=d.L,last20=L.slice(0,20);
    metric:{name:'schnelle grobe Fehler pro Partie',lower:true,cur:CMET.fast(last20),fn:CMET.fast,fmt:num1},ex:ex(x=>x.fast),
    train:[{t:'Blunder-Check trainieren',s:'8 deiner Fehler, vor jedem Zug die Denk-Routine · ca. 8 Min',f:startBlunderCheck}]})}
  const TT=d.TT;if(TT.has>=10&&TT.errs>=10){const r=TT.tt/TT.errs;
-  out.push({id:'time',kind:'time',title:'Zeitnot',ppg:(TT.dw+TT.ot)/n,share:(TT.dw)/d.lost,
+  out.push({id:'time',kind:'time',title:TT.otN>=3?'Zeitnot und Verluste auf Zeit':'Zeitnot',ppg:(TT.dw+TT.ot)/n,share:(TT.dw)/d.lost,
    diag:[`${pct1(r)} deiner Fehler passieren mit wenig Restzeit (unter 10 % der Bedenkzeit).`,TT.otN?`${TT.otN} Partien auf Zeit verloren, in denen du noch Chancen hattest.`:null,d.avgT!=null?`Ø ${num1(d.avgT)} Sekunden pro Zug.`:null].filter(Boolean),
    rule:'Die ersten 8 bis 10 Züge zügig aus deinem Repertoire spielen. Nach Zug 20 sollte noch mindestens ein Drittel deiner Zeit übrig sein.',
-   metric:{name:'% deiner Fehler in Zeitnot',lower:true,cur:CMET.time(last20),fn:CMET.time,fmt:x=>Math.round(x)+' %'},ex:ex(x=>x.tt),
+   metric:{name:'Verluste auf Zeit pro 10 Partien',lower:true,cur:CMET.time(last20),fn:CMET.time,fmt:num1},ex:ex(x=>x.tt),
    train:[{t:'Eröffnung automatisieren',s:'Repertoire-Linie üben, damit du die ersten Züge ohne Zeitverlust spielst',f:startRepAny}]})}
  if(d.CV.had>=4){const r=d.CV.won/d.CV.had;
   out.push({id:'conv',kind:'conv',title:'Vorteil verwerten',ppg:d.CV.thrown/n*0.8,share:null,
@@ -2153,10 +2153,11 @@ function coachCands(d){const n=d.n,out=[],L=d.L,last20=L.slice(0,20);
    rule:'Bist du klar besser: zuerst die Drohungen des Gegners prüfen, Figuren tauschen, nichts mehr riskieren. Sicher gewinnt vor schön gewinnt.',
    metric:{name:'Verwertungsquote',lower:false,kind:'pct',cur:CMET.conv(last20),fn:CMET.conv,fmt:x=>Math.round(x)+' %'},ex:null,
    train:d.cvPos.length?[{t:'Vorteil verwerten',s:'Deine Stellungen gegen Stockfish halten · ca. 10 Min',f:()=>startCV()}]:[]})}
- const PO=d.P['Eröffnung'];if(PO&&d.ev10!=null){out.push({id:'open',kind:'open',title:'Eröffnung',ppg:PO.dw/n,share:PO.dw/d.lost,
-   diag:[`Nach Zug 10 stehst du im Schnitt bei ${fmtEv(d.ev10)} aus deiner Sicht.`,`${pct1(PO.dw/d.lost)} deiner verschenkten Gewinnchancen passieren schon in den ersten 10 Zügen.`],
+ const PO=d.P['Eröffnung'],oth=['Mittelspiel','Endspiel'].map(k=>d.P[k]).filter(x=>x&&x.n>=20),lo=PO&&PO.n>=30?PO.loss/PO.n:null,lr=oth.length?avg(oth.map(x=>x.loss/x.n)):null;
+ if(lo!=null&&lr!=null&&lo>=lr*0.9){out.push({id:'open',kind:'open',title:'Eröffnung',ppg:PO.dw/n,share:PO.dw/d.lost,
+   diag:[`In den ersten 10 Zügen verlierst du Ø ${Math.round(lo)} Hundertstel Bauern pro Zug, später ${Math.round(lr)}.`,`${pct1(PO.dw/d.lost)} deiner verschenkten Gewinnchancen passieren schon in den ersten 10 Zügen.`],
    rule:'Spiel deine Linie wie geübt. Verlässt der Gegner sie: Zentrum besetzen, Figuren entwickeln, früh rochieren, keine Figur zweimal ziehen.',
-   metric:{name:'Ø Bewertung nach Zug 10',lower:false,cur:CMET.open(last20),fn:CMET.open,fmt:x=>fmtEv(x*100)},ex:null,
+   metric:{name:'Verlust pro Zug in den ersten 10 Zügen',lower:true,cur:CMET.open(last20),fn:CMET.open,fmt:x=>Math.round(x)+''},ex:null,
    train:[{t:'Repertoire üben',s:'Deine Linien aus Lernen, mit Korrekturen der Engine',f:startRepAny}]})}
  const PE=d.P['Endspiel'],PM=d.P['Mittelspiel'];if(PE&&PE.n>=40&&PM&&PM.n>=40){const le=PE.loss/PE.n,lm=PM.loss/PM.n;
   out.push({id:'end',kind:'end',title:'Endspiel',ppg:PE.dw/n*(le>lm?1:0.6),share:PE.dw/d.lost,
@@ -2175,7 +2176,7 @@ function honest(cd){const out=[],now=Date.now(),tcl=r=>r.timeClass||(r.sum&&r.su
  const RM=G2.filter(x=>x.tc===main&&rat(x));
  const m30=G2.filter(x=>x.t>=now-30*DAYMS),rev30=m30.filter(x=>realRev(x.r)).length;
  if(m30.length>=12&&rev30/m30.length<0.3){const a=RM.filter(x=>x.t<now-30*DAYMS).pop(),b=RM[RM.length-1];
-  out.push({k:'rev',sev:0.05+0.05*(1-rev30/m30.length),t:'Viel spielen, kaum auswerten',x:`${m30.length} Partien in 30 Tagen, ${rev30} davon reviewt.`+(a&&b?` Deine Wertung in der Zeit: ${rat(a)} → ${rat(b)}.`:''),r:'Mehr Partien ohne Auswertung wiederholen nur dieselben Fehler. Regel: Jede Niederlage wird reviewt, bevor die nächste startet. Lieber 5 Partien mit Review als 20 ohne.'})}
+  out.push({k:'rev',sev:0.05+0.05*(1-rev30/m30.length),t:'Viel spielen, kaum auswerten',x:`${m30.length} Partien in 30 Tagen, ${rev30} davon reviewt.`+(a&&b?` Deine Wertung in der Zeit: ${rat(a)} → ${rat(b)}.`:''),r:(a&&b&&rat(b)-rat(a)>=30?'Du wirst gerade besser, aber nur durch Masse. Die Fehler aus deinen Niederlagen schaust du dir nie an, also kommen sie wieder. ':'Mehr Partien ohne Auswertung wiederholen nur dieselben Fehler. ')+'Regel: Jede Niederlage wird reviewt, bevor die nächste startet. Lieber 5 Partien mit Review als 20 ohne.'})}
  const after=f=>{const a=[];for(let i=1;i<G2.length;i++){const p=G2[i-1],c=G2[i];if(c.t-p.t<=GAP&&f(p,i))a.push(c)}return a};
  const aL=after(p=>p.res===0),aW=after(p=>p.res===1);
  if(aL.length>=25&&aW.length>=25){const d=sc(aW)-sc(aL);if(d>=0.07)out.push({k:'tilt',sev:d*aL.length/N,t:'Tilt nach Niederlagen',x:`Direkt nach einer Niederlage holst du ${pct1(sc(aL))} der Punkte, nach einem Sieg ${pct1(sc(aW))}. Das betrifft ${aL.length} Partien.`,r:'Nach einer Niederlage nicht sofort die nächste Partie starten. Erst 3 Minuten Review, dann entscheiden.'})}
@@ -2298,7 +2299,8 @@ function renderWhere(cd){const box=$('cWhere');box.innerHTML='';box.append(cmk('
  const mot=Object.entries(cd.M).filter(([k,m])=>TAGS[k]&&m.dw>0).sort((a,b)=>b[1].dw-a[1].dw).slice(0,6).map(([k,m])=>[TAGS[k].n,m.dw,pct1(m.dw/cd.lost)]);if(mot.length)grp('Nach Motiv',mot);
  grp('Nach Partiephase',['Eröffnung','Mittelspiel','Endspiel'].filter(k=>cd.P[k]).map(k=>[k,cd.P[k].dw,pct1(cd.P[k].dw/cd.lost)]));
  if(cd.F.tm){const fd=cd.F.dw,td=cd.TT.dw,rest=Math.max(0,cd.lost-fd-td);grp('Nach Zeitverbrauch',[['Unter 3 Sekunden',fd,pct1(fd/cd.lost)],['In Zeitnot',td,pct1(td/cd.lost)],['Mit normaler Bedenkzeit',rest,pct1(rest/cd.lost)]])}
- const st=(cd.fac||[]).filter(f=>f.score>0.05).sort((a,b)=>b.score-a.score).slice(0,3);if(st.length){const g=cmk('div','cws');g.append(cmk('small',null,'Deine Stärken'));for(const f of st){const p=cmk('p');p.append(cmk('b',null,f.n+': '),f.val+'. '+f.why);g.append(p)}box.append(g)}
+ const clash={'Zeiteinteilung':'time','Eröffnung':'open','Endspiel':'end','Gewonnene Stellungen verwerten':'conv'},topIds=new Set((cd.top||[]).map(c=>c.id));
+ const st=(cd.fac||[]).filter(f=>f.score>0.05&&!topIds.has(clash[f.n])).sort((a,b)=>b.score-a.score).slice(0,3);if(st.length){const g=cmk('div','cws');g.append(cmk('small',null,'Deine Stärken'));for(const f of st){const p=cmk('p');p.append(cmk('b',null,f.n+': '),f.val+'. '+f.why);g.append(p)}box.append(g)}
  box.append(cmk('p','mu cfoot','Verschenkt = Gewinnwahrscheinlichkeit, die ein eigener Zug laut Stockfish gekostet hat, summiert über die Partien.'))}
 function renderMot(cd){const box=$('cMot');box.innerHTML='';const hh=cmk('div','hh');const keys=Object.keys(TAGS).filter(k=>k!=='positional');const S=keys.map(k=>[k,motStage(k,cd.few?null:cd)]);
  hh.append(cmk('h2',null,'Motiv-Sammlung'),cmk('span','mu',S.filter(x=>x[1].st>=1).length+' von '+keys.length+' mit Medaille'));box.append(hh);
@@ -2433,7 +2435,7 @@ function facets(A){
  if(ps.length>=2){const m=avg(ps.map(x=>x[1]));for(const[k,v]of ps)add(phN[k]||k,(m-v)/Math.max(m,1),Math.round(v)+' Hundertstel Bauern Verlust pro Zug',v<m?'Hier spielst du genauer als in den anderen Phasen.':'Hier verlierst du pro Zug am meisten.',null)}
  if(A.time.has>=5&&A.time.errs>=8){const r=A.time.tt/A.time.errs;add('Zeiteinteilung',(0.2-r)*3,pct(r)+' deiner Fehler in Zeitnot',r<=0.2?'Zeitnot ist selten der Grund für deine Fehler.':'Ein großer Teil deiner Fehler passiert mit wenig Restzeit.',null)}
  if(A.n>=5){const r=A.mm/A.n;if(r>0.1)add('Mattchancen nutzen',-r*2,r.toFixed(2)+' verpasste Matts pro Partie','Du hattest Mattführungen und hast sie nicht gesehen.','missedMate')}
- const os=Object.entries(A.open).filter(([k,o])=>o.n>=3).map(([k,o])=>[k,o.s/o.n,o.n]);
+ const os=Object.entries(A.open).filter(([k,o])=>o.n>=6).map(([k,o])=>[k,o.s/o.n,o.n]);
  if(os.length>=2){os.sort((a,b)=>b[1]-a[1]);const[b]=os,w=os[os.length-1];if(b[1]>=0.55)add('Eröffnung '+b[0],(b[1]-0.5)*2,pct(b[1])+` Punkte in ${b[2]} Partien`,'Damit holst du überdurchschnittlich viele Punkte.',null);if(w[1]<=0.4)add('Eröffnung '+w[0],(w[1]-0.5)*2,pct(w[1])+` Punkte in ${w[2]} Partien`,'Damit holst du die wenigsten Punkte. Die typischen Pläne lohnen sich zum Nachlernen.',null)}
  const total=Object.values(A.tags).reduce((x,y)=>x+y,0);const top=Object.entries(A.tags).sort((a,b)=>b[1]-a[1])[0];
  if(top&&total>=8&&top[1]/total>=0.25&&TAGS[top[0]])add(TAGS[top[0]].n,-(top[1]/total)*1.6,pct(top[1]/total)+' deiner Fehler',TAGS[top[0]].how,top[0]);
