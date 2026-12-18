@@ -915,24 +915,24 @@ aside{background:var(--card)}
 .cpi{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .cpi:first-child{border-top:0}
 .cpc{width:24px;height:24px;border-radius:50%;border:2px solid var(--line2);display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff}
-.cpi.ok .cpc{background:var(--accS);border-color:var(--accS)}
-.cpi.ok .cpm b{color:var(--mute);text-decoration:line-through;text-decoration-color:var(--line2)}
+.cpi.iok .cpc{background:var(--accS);border-color:var(--accS)}
+.cpi.iok .cpm b{color:var(--mute);text-decoration:line-through;text-decoration-color:var(--line2)}
 .cpm{display:grid;min-width:0}.cpm b{font-size:15px;font-weight:600}.cpm span{font-size:13px;color:var(--mute)}
 .cpi .btn,.cpi .gh{min-height:34px;font-size:14px;padding:0 12px}
 .crule{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:var(--accT);color:#244F37;font-size:14px;line-height:1.45}
 .crule b{color:#1C3F2B}
 .cb{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--card2);display:grid;gap:6px}
 .cb+.cb{margin-top:10px}
-.cb.done{border-color:rgba(62,135,95,.4)}
+.cb.idone{border-color:rgba(62,135,95,.4)}
 .cbh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .cbn{width:24px;height:24px;border-radius:8px;background:#2A2722;color:#fff;display:grid;place-items:center;font-size:12.5px;font-weight:700;flex:none}
 .cbh b{font-family:var(--serif);font-weight:500;font-size:19px;line-height:1.2;margin-right:auto}
 .cbp{font-size:12.5px;font-weight:600;color:var(--bad);background:#F8E9E4;border-radius:99px;padding:3px 9px}
 .cbd{margin:0;font-size:14px;line-height:1.45;color:var(--ink)}
-.cbg{display:grid;grid-template-columns:auto minmax(80px,1fr);gap:3px 10px;align-items:center;margin-top:4px}
-.cbg small{font-size:12px;color:var(--mute)}
+.cmet{display:grid;grid-template-columns:auto minmax(80px,1fr);gap:3px 10px;align-items:center;margin-top:4px}
+.cmet small{font-size:12px;color:var(--mute)}
 .cbpb{display:block;height:6px;border-radius:99px;background:var(--soft);overflow:hidden;position:static}.cbpb i{display:block;height:100%;background:var(--accS);border-radius:99px}
-.cbg>span:last-child{grid-column:1/-1;font-size:12.5px;color:var(--mute)}
+.cmet>span:last-child{grid-column:1/-1;font-size:12.5px;color:var(--mute)}
 .cbr{margin:4px 0 0;font-size:13.5px;color:var(--mute);line-height:1.45}.cbr b{color:var(--ink)}
 .cbf{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:4px}
 .cbf .btn,.cbf .gh{min-height:34px;font-size:14px;padding:0 12px}
@@ -949,7 +949,7 @@ aside{background:var(--card)}
 .cmg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .cm{display:grid;gap:5px;padding:10px;border-radius:12px;background:var(--soft);cursor:pointer;border:1px solid transparent;transition:border-color .15s}
 .cm:hover{border-color:var(--line2)}
-.cmt{display:flex;gap:7px;align-items:center;min-width:0}.cmt b{font-size:13px;font-weight:600;line-height:1.25}
+.cmtt{display:flex;gap:7px;align-items:center;min-width:0}.cmtt b{font-size:13px;font-weight:600;line-height:1.25}
 .cmd{width:12px;height:12px;border-radius:50%;flex:none;background:var(--line2)}
 .cm.s1 .cmd{background:#B98555}.cm.s2 .cmd{background:#A7B0B8}.cm.s3 .cmd{background:#D9AE3C}
 .cmb{display:block;height:4px;border-radius:99px;background:rgba(74,60,36,.1);overflow:hidden}.cmb i{display:block;height:100%;background:var(--accS)}
@@ -2282,13 +2282,13 @@ function renderPlan(cd){const box=$('cPlan');box.innerHTML='';const hh=cmk('div'
  let lr=null;try{const L=repLines();lr=L&&L.find(l=>repLevel(l.id).due)}catch(e){}const S=ls.get('eg',{}),ni=EGL.findIndex((l,k)=>!S[l.id]&&(k===0||S[EGL[k-1].id]));
  items.push({done:dayDone('learnDay'),t:lr?'Eröffnung: '+(lr.name?lr.name.split(':')[0]:'deine Linie'):ni>=0?'Endspiel: '+EGL[ni].n:'Lernen',s:lr?'Linie wiederholen, ca. 2 Minuten':ni>=0?'Nächste Lektion, ca. 5 Minuten':'Linien und Endspiele wiederholen',b:'Los',f:()=>{if(lr){startPuzzles([repItem(lr)],'rep',{from:'coach'})}else if(ni>=0&&!inClaude){startEG(ni);PZ.from='coach'}else view('lernen')}});
  const dn=items.filter(i=>i.done).length;hh.append(cmk('span',dn===items.length?'hok':'mu',dn===items.length?'alles erledigt ✓':`${dn} von ${items.length} erledigt`));
- const ul=cmk('div','cplan');for(const it of items){const r=cmk('div','cpi'+(it.done?' ok':''));r.append(cmk('span','cpc',it.done?'✓':''));const m=cmk('div','cpm');m.append(cmk('b',null,it.t),cmk('span',null,it.s));r.append(m);if(it.b&&!it.done){const b=cmk('button','btn',it.b);b.onclick=it.f;r.append(b)}else if(it.b&&it.done){const b=cmk('button','gh',it.b==='Review starten'?it.b:'Nochmal');b.onclick=it.f;r.append(b)}ul.append(r)}box.append(ul);
+ const ul=cmk('div','cplan');for(const it of items){const r=cmk('div','cpi'+(it.done?' iok':''));r.append(cmk('span','cpc',it.done?'✓':''));const m=cmk('div','cpm');m.append(cmk('b',null,it.t),cmk('span',null,it.s));r.append(m);if(it.b&&!it.done){const b=cmk('button','btn',it.b);b.onclick=it.f;r.append(b)}else if(it.b&&it.done){const b=cmk('button','gh',it.b==='Review starten'?it.b:'Nochmal');b.onclick=it.f;r.append(b)}ul.append(r)}box.append(ul);
  if(f){const p=cmk('p','crule');p.append(cmk('b',null,'Regel für deine Partien heute: '),f.rule);box.append(p)}}
 function renderBau(cd){const box=$('cBau');box.innerHTML='';const hh=cmk('div','hh');hh.append(cmk('h2',null,'Deine Baustellen'),cmk('span','mu','nach verschenkten Punkten'));box.append(hh);
  if(cd.few||!cd.top||!cd.top.length){box.append(cmk('p','mu',cd.few?'Kommt, sobald genug Partien analysiert sind.':'Keine großen Baustellen gefunden.'));return}
- cd.top.forEach((c,i)=>{const k=cmk('div','cb'+(c.done?' done':''));const h=cmk('div','cbh');h.append(cmk('span','cbn',String(i+1)),cmk('b',null,c.title),cmk('span','cbp',`−${ptsTen(c.ppg)} Punkte / 10 Partien`));k.append(h);
+ cd.top.forEach((c,i)=>{const k=cmk('div','cb'+(c.done?' idone':''));const h=cmk('div','cbh');h.append(cmk('span','cbn',String(i+1)),cmk('b',null,c.title),cmk('span','cbp',`−${ptsTen(c.ppg)} Punkte / 10 Partien`));k.append(h);
   for(const t of c.diag)k.append(cmk('p','cbd',t));
-  if(c.metric.cur!=null){const g=cmk('div','cbg');const lab=c.done?`Ziel erreicht ✓ ${c.metric.fmt(c.base)} → ${c.metric.fmt(c.now)}`:c.now!=null?`Start ${c.metric.fmt(c.base)} → jetzt ${c.metric.fmt(c.now)} · Ziel ${c.metric.fmt(c.target)}`:`Start ${c.metric.fmt(c.base!=null?c.base:c.metric.cur)} · Ziel ${c.metric.fmt(c.target!=null?c.target:c.metric.cur)} · Fortschritt ab 5 neuen Partien`;
+  if(c.metric.cur!=null){const g=cmk('div','cmet');const lab=c.done?`Ziel erreicht ✓ ${c.metric.fmt(c.base)} → ${c.metric.fmt(c.now)}`:c.now!=null?`Start ${c.metric.fmt(c.base)} → jetzt ${c.metric.fmt(c.now)} · Ziel ${c.metric.fmt(c.target)}`:`Start ${c.metric.fmt(c.base!=null?c.base:c.metric.cur)} · Ziel ${c.metric.fmt(c.target!=null?c.target:c.metric.cur)} · Fortschritt ab 5 neuen Partien`;
    const bar=cmk('span','cbpb');const fi=cmk('i');fi.style.width=Math.round((c.prog||0)*100)+'%';bar.append(fi);g.append(cmk('small',null,c.metric.name),bar,cmk('span',null,lab));k.append(g)}
   const r=cmk('p','cbr');r.append(cmk('b',null,'Regel: '),c.rule);k.append(r);
   const ft=cmk('div','cbf');for(const t of c.train){const b=cmk('button',i===0?'btn':'gh',t.t);b.title=t.s;b.onclick=()=>{t.f();if(PZ){PZ.focus=true;PZ.from='coach'}};ft.append(b)}
@@ -2305,7 +2305,7 @@ function renderWhere(cd){const box=$('cWhere');box.innerHTML='';box.append(cmk('
 function renderMot(cd){const box=$('cMot');box.innerHTML='';const hh=cmk('div','hh');const keys=Object.keys(TAGS).filter(k=>k!=='positional');const S=keys.map(k=>[k,motStage(k,cd.few?null:cd)]);
  hh.append(cmk('h2',null,'Motiv-Sammlung'),cmk('span','mu',S.filter(x=>x[1].st>=1).length+' von '+keys.length+' mit Medaille'));box.append(hh);
  const g=cmk('div','cmg');for(const[k,s]of S.sort((a,b)=>b[1].st-a[1].st||b[1].ok-a[1].ok)){const c=cmk('div','cm s'+s.st);c.title=s.st===2?'Gold: in deinen letzten 20 Partien höchstens halb so oft wie früher':'';
-  const top=cmk('div','cmt');top.append(cmk('span','cmd'),cmk('b',null,TAGS[k].n));c.append(top);const bar=cmk('span','cmb');const i=cmk('i');i.style.width=Math.round(Math.min(1,s.next.p)*100)+'%';bar.append(i);c.append(bar);
+  const top=cmk('div','cmtt');top.append(cmk('span','cmd'),cmk('b',null,TAGS[k].n));c.append(top);const bar=cmk('span','cmb');const i=cmk('i');i.style.width=Math.round(Math.min(1,s.next.p)*100)+'%';bar.append(i);c.append(bar);
   c.append(cmk('span','cms',STN[s.st]+' · '+(s.st<2?`${s.ok} / ${s.next.need} richtig`:s.st===2?'Gold: seltener in Partien':'gemeistert')));c.onclick=()=>startFocus(k);g.append(c)}box.append(g);
  box.append(cmk('p','mu cfoot','Bronze ab 10, Silber ab 25 beim ersten Versuch gelösten Aufgaben. Gold, wenn das Motiv in deinen letzten 20 Partien höchstens halb so oft vorkommt wie früher. Antippen startet ein Fokus-Training.'))}
 function renderHon(H){const box=$('cHon');box.innerHTML='';box.hidden=H.length<2;if(H.length<2)return;box.append(cmk('h2',null,'Mehr Klartext'));for(const h of H.slice(1,5)){const d=cmk('div','chon');d.append(cmk('b',null,h.t),cmk('p',null,h.x),cmk('p','ckr',h.r));box.append(d)}}
