@@ -2,8 +2,16 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Schach-Analyse</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#EEE9DD">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Schach">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <meta name="claude:search" content="Schach-Analyse und Lernwerkzeug: Eine Partie als PGN einfügen und Zug für Zug auf einem Brett mit gezeichneten Staunton-Figuren nachspielen. Stockfish bewertet jede Stellung, ein Spielbericht zeigt die Genauigkeit im Vergleich zum Schnitt, Knöpfe springen zu groben Fehlern, und ein Übungsmodus lässt einen bei den eigenen Fehlern den besseren Zug selbst finden. Claude erklärt Züge in einfacher Sprache. Ähnlich der Partieanalyse von Chess.com oder Lichess.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Newsreader:opsz,wght@6..72,400..600&display=swap" rel="stylesheet">
@@ -388,8 +396,9 @@ table.ot{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:6px}
 </style>
 <div id="t-heute" class="view" hidden>
 <div class="hgrid">
+<div class="card hpwa" id="hPwa" hidden></div>
 <div class="card hnudge" id="hNudge" hidden></div>
-<div class="card hinbox"><div class="hh"><h2>Review</h2><span class="mu" id="hSync"></span></div><div id="hInbox"></div></div>
+<div class="card hinbox"><div class="hh"><h2>Review</h2><span class="hsy"><span class="mu" id="hSync"></span><button class="hsn" id="hSyncNow" title="Jetzt von Chess.com holen" aria-label="Jetzt von Chess.com holen" hidden>↻</button></span></div><div id="hInbox"></div></div>
 <div class="hside">
 <div class="card hstat"><div class="hrow"><div class="hstreak"><b id="hStreak">0</b><span>Tage Serie</span></div><div class="hweek" id="hWeek"></div></div>
 <div class="hrow2"><div><b id="hPlayed">0</b><span>heute gespielt</span></div><div><b id="hRev">0</b><span>reviewt</span></div><div id="hDebtBox"><b id="hDebt">0</b><span>ohne Review</span></div></div></div>
@@ -441,6 +450,10 @@ table.ot{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:6px}
 <h3>Gesamtprofil und Trainingsplan</h3>
 <div class="row"><button class="btn" id="profBtn">Gesamtprofil von Claude erstellen</button><span class="mu" id="profInfo" style="font-size:14px"></span></div>
 <div id="profAI" class="les"></div>
+<div id="phoneWrap"><h3>Auf dem Handy</h3><div class="phc"><div class="phl"><p class="mu" id="phSt" style="margin:4px 0 0;font-size:14px"></p><ol class="phs" id="phSteps"></ol><div class="row" id="phBtns"><button class="btn" id="phInstall" hidden>App installieren</button></div>
+<h4 style="margin:14px 0 4px">Fortschritt übertragen</h4><p class="mu" style="font-size:13px;margin:0">Jedes Gerät speichert für sich. Partien holt sich jedes Gerät selbst von Chess.com. Serie, XP, Wiederholungen, Reviews und Lektionen nimmst du so mit: hier exportieren, auf dem anderen Gerät importieren. Doppeltes wird zusammengeführt, nichts geht verloren.</p>
+<div class="row"><button class="gh" id="xpExport">Fortschritt exportieren</button><button class="gh" id="xpImport">Importieren</button><input type="file" id="xpFile" accept=".json,application/json" hidden></div><p class="mu" id="xpSt" style="font-size:13px;margin:6px 0 0"></p></div>
+<div class="phq" id="phQr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37" class="qr" role="img" aria-label="QR-Code zur App"><rect width="100%" height="100%" fill="#fff"/><path d="M2,2H3V3H2zM3,2H4V3H3zM4,2H5V3H4zM5,2H6V3H5zM6,2H7V3H6zM7,2H8V3H7zM8,2H9V3H8zM12,2H13V3H12zM18,2H19V3H18zM20,2H21V3H20zM21,2H22V3H21zM22,2H23V3H22zM25,2H26V3H25zM28,2H29V3H28zM29,2H30V3H29zM30,2H31V3H30zM31,2H32V3H31zM32,2H33V3H32zM33,2H34V3H33zM34,2H35V3H34zM2,3H3V4H2zM8,3H9V4H8zM17,3H18V4H17zM18,3H19V4H18zM20,3H21V4H20zM24,3H25V4H24zM26,3H27V4H26zM28,3H29V4H28zM34,3H35V4H34zM2,4H3V5H2zM4,4H5V5H4zM5,4H6V5H5zM6,4H7V5H6zM8,4H9V5H8zM10,4H11V5H10zM14,4H15V5H14zM16,4H17V5H16zM17,4H18V5H17zM18,4H19V5H18zM22,4H23V5H22zM23,4H24V5H23zM24,4H25V5H24zM28,4H29V5H28zM30,4H31V5H30zM31,4H32V5H31zM32,4H33V5H32zM34,4H35V5H34zM2,5H3V6H2zM4,5H5V6H4zM5,5H6V6H5zM6,5H7V6H6zM8,5H9V6H8zM10,5H11V6H10zM11,5H12V6H11zM12,5H13V6H12zM13,5H14V6H13zM17,5H18V6H17zM20,5H21V6H20zM23,5H24V6H23zM26,5H27V6H26zM28,5H29V6H28zM30,5H31V6H30zM31,5H32V6H31zM32,5H33V6H32zM34,5H35V6H34zM2,6H3V7H2zM4,6H5V7H4zM5,6H6V7H5zM6,6H7V7H6zM8,6H9V7H8zM10,6H11V7H10zM11,6H12V7H11zM16,6H17V7H16zM17,6H18V7H17zM18,6H19V7H18zM22,6H23V7H22zM23,6H24V7H23zM25,6H26V7H25zM26,6H27V7H26zM28,6H29V7H28zM30,6H31V7H30zM31,6H32V7H31zM32,6H33V7H32zM34,6H35V7H34zM2,7H3V8H2zM8,7H9V8H8zM10,7H11V8H10zM13,7H14V8H13zM14,7H15V8H14zM15,7H16V8H15zM21,7H22V8H21zM23,7H24V8H23zM24,7H25V8H24zM26,7H27V8H26zM28,7H29V8H28zM34,7H35V8H34zM2,8H3V9H2zM3,8H4V9H3zM4,8H5V9H4zM5,8H6V9H5zM6,8H7V9H6zM7,8H8V9H7zM8,8H9V9H8zM10,8H11V9H10zM12,8H13V9H12zM14,8H15V9H14zM16,8H17V9H16zM18,8H19V9H18zM20,8H21V9H20zM22,8H23V9H22zM24,8H25V9H24zM26,8H27V9H26zM28,8H29V9H28zM29,8H30V9H29zM30,8H31V9H30zM31,8H32V9H31zM32,8H33V9H32zM33,8H34V9H33zM34,8H35V9H34zM10,9H11V10H10zM11,9H12V10H11zM12,9H13V10H12zM14,9H15V10H14zM18,9H19V10H18zM21,9H22V10H21zM22,9H23V10H22zM23,9H24V10H23zM24,9H25V10H24zM2,10H3V11H2zM4,10H5V11H4zM5,10H6V11H5zM6,10H7V11H6zM7,10H8V11H7zM8,10H9V11H8zM11,10H12V11H11zM13,10H14V11H13zM15,10H16V11H15zM18,10H19V11H18zM19,10H20V11H19zM21,10H22V11H21zM22,10H23V11H22zM24,10H25V11H24zM25,10H26V11H25zM26,10H27V11H26zM28,10H29V11H28zM29,10H30V11H29zM30,10H31V11H30zM31,10H32V11H31zM32,10H33V11H32zM2,11H3V12H2zM4,11H5V12H4zM6,11H7V12H6zM10,11H11V12H10zM13,11H14V12H13zM15,11H16V12H15zM18,11H19V12H18zM19,11H20V12H19zM21,11H22V12H21zM22,11H23V12H22zM24,11H25V12H24zM25,11H26V12H25zM28,11H29V12H28zM29,11H30V12H29zM31,11H32V12H31zM32,11H33V12H32zM34,11H35V12H34zM2,12H3V13H2zM6,12H7V13H6zM7,12H8V13H7zM8,12H9V13H8zM9,12H10V13H9zM12,12H13V13H12zM14,12H15V13H14zM15,12H16V13H15zM16,12H17V13H16zM17,12H18V13H17zM19,12H20V13H19zM24,12H25V13H24zM26,12H27V13H26zM30,12H31V13H30zM32,12H33V13H32zM3,13H4V14H3zM4,13H5V14H4zM7,13H8V14H7zM10,13H11V14H10zM13,13H14V14H13zM15,13H16V14H15zM17,13H18V14H17zM19,13H20V14H19zM20,13H21V14H20zM22,13H23V14H22zM25,13H26V14H25zM27,13H28V14H27zM28,13H29V14H28zM30,13H31V14H30zM31,13H32V14H31zM32,13H33V14H32zM33,13H34V14H33zM34,13H35V14H34zM4,14H5V15H4zM6,14H7V15H6zM8,14H9V15H8zM9,14H10V15H9zM10,14H11V15H10zM12,14H13V15H12zM13,14H14V15H13zM16,14H17V15H16zM18,14H19V15H18zM21,14H22V15H21zM22,14H23V15H22zM23,14H24V15H23zM24,14H25V15H24zM25,14H26V15H25zM26,14H27V15H26zM30,14H31V15H30zM31,14H32V15H31zM33,14H34V15H33zM34,14H35V15H34zM3,15H4V16H3zM4,15H5V16H4zM5,15H6V16H5zM6,15H7V16H6zM10,15H11V16H10zM11,15H12V16H11zM12,15H13V16H12zM15,15H16V16H15zM17,15H18V16H17zM20,15H21V16H20zM23,15H24V16H23zM25,15H26V16H25zM28,15H29V16H28zM31,15H32V16H31zM33,15H34V16H33zM34,15H35V16H34zM3,16H4V17H3zM4,16H5V17H4zM5,16H6V17H5zM6,16H7V17H6zM8,16H9V17H8zM10,16H11V17H10zM12,16H13V17H12zM13,16H14V17H13zM14,16H15V17H14zM15,16H16V17H15zM17,16H18V17H17zM18,16H19V17H18zM19,16H20V17H19zM20,16H21V17H20zM22,16H23V17H22zM27,16H28V17H27zM28,16H29V17H28zM30,16H31V17H30zM31,16H32V17H31zM33,16H34V17H33zM3,17H4V18H3zM7,17H8V18H7zM9,17H10V18H9zM10,17H11V18H10zM15,17H16V18H15zM17,17H18V18H17zM20,17H21V18H20zM23,17H24V18H23zM25,17H26V18H25zM27,17H28V18H27zM28,17H29V18H28zM29,17H30V18H29zM31,17H32V18H31zM32,17H33V18H32zM2,18H3V19H2zM4,18H5V19H4zM6,18H7V19H6zM7,18H8V19H7zM8,18H9V19H8zM9,18H10V19H9zM13,18H14V19H13zM15,18H16V19H15zM17,18H18V19H17zM19,18H20V19H19zM20,18H21V19H20zM24,18H25V19H24zM25,18H26V19H25zM26,18H27V19H26zM27,18H28V19H27zM29,18H30V19H29zM30,18H31V19H30zM32,18H33V19H32zM34,18H35V19H34zM3,19H4V20H3zM4,19H5V20H4zM5,19H6V20H5zM15,19H16V20H15zM16,19H17V20H16zM18,19H19V20H18zM20,19H21V20H20zM21,19H22V20H21zM22,19H23V20H22zM23,19H24V20H23zM25,19H26V20H25zM28,19H29V20H28zM29,19H30V20H29zM31,19H32V20H31zM32,19H33V20H32zM34,19H35V20H34zM2,20H3V21H2zM3,20H4V21H3zM8,20H9V21H8zM9,20H10V21H9zM11,20H12V21H11zM13,20H14V21H13zM14,20H15V21H14zM15,20H16V21H15zM17,20H18V21H17zM20,20H21V21H20zM22,20H23V21H22zM23,20H24V21H23zM27,20H28V21H27zM28,20H29V21H28zM29,20H30V21H29zM30,20H31V21H30zM32,20H33V21H32zM33,20H34V21H33zM2,21H3V22H2zM6,21H7V22H6zM7,21H8V22H7zM11,21H12V22H11zM13,21H14V22H13zM14,21H15V22H14zM16,21H17V22H16zM17,21H18V22H17zM18,21H19V22H18zM23,21H24V22H23zM24,21H25V22H24zM26,21H27V22H26zM27,21H28V22H27zM29,21H30V22H29zM30,21H31V22H30zM31,21H32V22H31zM32,21H33V22H32zM33,21H34V22H33zM2,22H3V23H2zM5,22H6V23H5zM6,22H7V23H6zM8,22H9V23H8zM10,22H11V23H10zM11,22H12V23H11zM15,22H16V23H15zM17,22H18V23H17zM20,22H21V23H20zM23,22H24V23H23zM26,22H27V23H26zM27,22H28V23H27zM30,22H31V23H30zM31,22H32V23H31zM34,22H35V23H34zM2,23H3V24H2zM3,23H4V24H3zM6,23H7V24H6zM9,23H10V24H9zM10,23H11V24H10zM14,23H15V24H14zM17,23H18V24H17zM18,23H19V24H18zM19,23H20V24H19zM22,23H23V24H22zM24,23H25V24H24zM25,23H26V24H25zM27,23H28V24H27zM32,23H33V24H32zM34,23H35V24H34zM2,24H3V25H2zM6,24H7V25H6zM8,24H9V25H8zM9,24H10V25H9zM10,24H11V25H10zM11,24H12V25H11zM12,24H13V25H12zM16,24H17V25H16zM19,24H20V25H19zM21,24H22V25H21zM23,24H24V25H23zM24,24H25V25H24zM27,24H28V25H27zM28,24H29V25H28zM31,24H32V25H31zM33,24H34V25H33zM2,25H3V26H2zM5,25H6V26H5zM6,25H7V26H6zM7,25H8V26H7zM9,25H10V26H9zM10,25H11V26H10zM12,25H13V26H12zM13,25H14V26H13zM15,25H16V26H15zM18,25H19V26H18zM20,25H21V26H20zM21,25H22V26H21zM22,25H23V26H22zM23,25H24V26H23zM25,25H26V26H25zM31,25H32V26H31zM32,25H33V26H32zM33,25H34V26H33zM2,26H3V27H2zM4,26H5V27H4zM5,26H6V27H5zM7,26H8V27H7zM8,26H9V27H8zM9,26H10V27H9zM12,26H13V27H12zM15,26H16V27H15zM16,26H17V27H16zM18,26H19V27H18zM19,26H20V27H19zM21,26H22V27H21zM24,26H25V27H24zM25,26H26V27H25zM26,26H27V27H26zM27,26H28V27H27zM28,26H29V27H28zM29,26H30V27H29zM30,26H31V27H30zM33,26H34V27H33zM34,26H35V27H34zM10,27H11V28H10zM13,27H14V28H13zM14,27H15V28H14zM15,27H16V28H15zM18,27H19V28H18zM19,27H20V28H19zM20,27H21V28H20zM21,27H22V28H21zM22,27H23V28H22zM26,27H27V28H26zM30,27H31V28H30zM32,27H33V28H32zM34,27H35V28H34zM2,28H3V29H2zM3,28H4V29H3zM4,28H5V29H4zM5,28H6V29H5zM6,28H7V29H6zM7,28H8V29H7zM8,28H9V29H8zM12,28H13V29H12zM13,28H14V29H13zM14,28H15V29H14zM16,28H17V29H16zM17,28H18V29H17zM18,28H19V29H18zM19,28H20V29H19zM22,28H23V29H22zM24,28H25V29H24zM25,28H26V29H25zM26,28H27V29H26zM28,28H29V29H28zM30,28H31V29H30zM32,28H33V29H32zM33,28H34V29H33zM2,29H3V30H2zM8,29H9V30H8zM10,29H11V30H10zM11,29H12V30H11zM12,29H13V30H12zM16,29H17V30H16zM17,29H18V30H17zM19,29H20V30H19zM20,29H21V30H20zM21,29H22V30H21zM22,29H23V30H22zM25,29H26V30H25zM26,29H27V30H26zM30,29H31V30H30zM31,29H32V30H31zM32,29H33V30H32zM34,29H35V30H34zM2,30H3V31H2zM4,30H5V31H4zM5,30H6V31H5zM6,30H7V31H6zM8,30H9V31H8zM10,30H11V31H10zM13,30H14V31H13zM15,30H16V31H15zM16,30H17V31H16zM18,30H19V31H18zM22,30H23V31H22zM23,30H24V31H23zM24,30H25V31H24zM26,30H27V31H26zM27,30H28V31H27zM28,30H29V31H28zM29,30H30V31H29zM30,30H31V31H30zM31,30H32V31H31zM33,30H34V31H33zM34,30H35V31H34zM2,31H3V32H2zM4,31H5V32H4zM5,31H6V32H5zM6,31H7V32H6zM8,31H9V32H8zM10,31H11V32H10zM11,31H12V32H11zM12,31H13V32H12zM13,31H14V32H13zM14,31H15V32H14zM17,31H18V32H17zM20,31H21V32H20zM23,31H24V32H23zM25,31H26V32H25zM26,31H27V32H26zM27,31H28V32H27zM30,31H31V32H30zM34,31H35V32H34zM2,32H3V33H2zM4,32H5V33H4zM5,32H6V33H5zM6,32H7V33H6zM8,32H9V33H8zM10,32H11V33H10zM11,32H12V33H11zM13,32H14V33H13zM15,32H16V33H15zM17,32H18V33H17zM18,32H19V33H18zM19,32H20V33H19zM22,32H23V33H22zM24,32H25V33H24zM25,32H26V33H25zM26,32H27V33H26zM28,32H29V33H28zM29,32H30V33H29zM32,32H33V33H32zM2,33H3V34H2zM8,33H9V34H8zM12,33H13V34H12zM15,33H16V34H15zM17,33H18V34H17zM23,33H24V34H23zM27,33H28V34H27zM30,33H31V34H30zM31,33H32V34H31zM32,33H33V34H32zM2,34H3V35H2zM3,34H4V35H3zM4,34H5V35H4zM5,34H6V35H5zM6,34H7V35H6zM7,34H8V35H7zM8,34H9V35H8zM10,34H11V35H10zM11,34H12V35H11zM12,34H13V35H12zM13,34H14V35H13zM14,34H15V35H14zM15,34H16V35H15zM17,34H18V35H17zM19,34H20V35H19zM22,34H23V35H22zM24,34H25V35H24zM25,34H26V35H25zM26,34H27V35H26zM29,34H30V35H29zM33,34H34V35H33z" fill="#2A2722"/></svg><span class="mu">Mit der Handy-Kamera scannen</span></div></div></div>
 <h3>Partien holen</h3>
 <div class="flt"><input type="text" id="ccUser" placeholder="Chess.com-Benutzername" aria-label="Chess.com-Benutzername" autocomplete="off"><select id="syncLim" aria-label="Wie viele Partien"><option value="50">letzte 50</option><option value="100" selected>letzte 100</option><option value="300">letzte 300</option><option value="all">alle</option></select><button class="btn" id="syncBtn">Von Chess.com holen</button></div>
 <p class="mu" id="syncSt" style="font-size:14px;margin:8px 0 0"></p>
@@ -980,6 +993,24 @@ aside{background:var(--card)}
  .cwr{grid-template-columns:minmax(0,1.4fr) minmax(40px,1fr) 40px}
 }
 @media(max-width:600px){.top-nav nav button{flex:0 0 auto}.top-nav .in{min-width:0}}
+/* ===== Handy / App ===== */
+.hpwa{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:12px 14px!important}
+.hpt{display:grid;flex:1;min-width:0}.hpt b{font-size:15px}.hpt span{font-size:13px}
+.hpwa .btn{min-height:36px;font-size:14px;padding:0 12px}
+.hsy{display:inline-flex;align-items:center;gap:6px}
+.hsn{width:30px;height:30px;border-radius:9px;border:1px solid var(--line2);background:transparent;color:var(--mute);font-size:16px;line-height:1;display:grid;place-items:center}
+.hsn:hover{background:var(--soft);color:var(--ink)}.hsn:disabled{opacity:.5}
+.hsetup{display:grid;gap:8px;padding:14px 0 4px}.hsetup b{font-size:16px}.hsetup span{font-size:14px}
+.hsetup input{height:44px;border-radius:12px;border:1px solid var(--line2);background:var(--card);padding:0 12px;font:inherit;font-size:16px;color:var(--ink)}
+.hsetup .btn{justify-self:start}
+.phc{display:flex;gap:18px;align-items:flex-start}
+.phl{flex:1;min-width:0}
+.phs{margin:8px 0 0;padding-left:20px;font-size:14px;display:grid;gap:4px}
+.phq{display:grid;gap:6px;justify-items:center;flex:none}
+.phq .qr{width:132px;height:132px;border-radius:10px;border:1px solid var(--line)}
+.phq span{font-size:12px}
+body{padding-bottom:env(safe-area-inset-bottom)}
+@media(max-width:600px){.phc{display:block}.hsetup input{font-size:16px}}
 
 </style>
 <script src="chess-0.10.3.js"></script>
@@ -1431,6 +1462,7 @@ try{eng=new Worker('stockfish-19-lite-single.js');eng.onmessage=e=>onLine(String
 
 /* ---------- Claude ---------- */
 let sample=null;const inClaude=!!(window.claude&&window.claude.use);
+const TOUCH=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches),STANDALONE=!!((window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone),IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 async function llm(msgs,onText,big){
  if(sample){const r=await sample(msgs,{cache:false,modelTier:'complex',onText});return r.text}
  if(inClaude)throw{code:'unavailable'};
@@ -1835,7 +1867,7 @@ function dailyDone(){const n=PZ.items.length,ok=PZ.items.filter(x=>x.fen).length
  const s=streakInfo();$('pzMsg').textContent=`${PZ.score} von ${ok} beim ersten Versuch. +30 XP. 🔥 Serie: ${s.n} ${s.n===1?'Tag':'Tage'}.`;$('pzEnd').hidden=false;$('pzEnd').textContent='Zu Heute'}
 function toast(t){let el=$('toast');if(!el){el=document.createElement('div');el.id='toast';el.className='toast';el.setAttribute('role','status');document.body.append(el)}el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),2600)}
 function updBadge(){const n=inbox().length,b=$('navBadge');b.hidden=!n;b.textContent=n}
-let SYNCING=false;function maybeSync(){const u=ls.get('ccUser','');if(inClaude||!u||!Store.ready||SYNCING)return;const now=Date.now();if(now-ls.get('lastSync',0)<5*60e3||now-ls.get('lastTry',0)<5*60e3)return;ls.set('lastTry',now);SYNCING=true;Promise.resolve(syncChessCom(u,'30',true)).finally(()=>{SYNCING=false})}
+let SYNCING=false;function maybeSync(force){const u=ls.get('ccUser','');if(inClaude||!u||!Store.ready||SYNCING)return;const now=Date.now(),gap=force?60e3:5*60e3;if(now-ls.get('lastSync',0)<gap||now-ls.get('lastTry',0)<gap)return;ls.set('lastTry',now);SYNCING=true;SYNCING=true;renderHeute();Promise.resolve(syncChessCom(u,'30',true)).finally(()=>{SYNCING=false;renderHeute()})}
 function openRec(r,gi){const ng=buildGame(r.pgn);if(!ng)return;if(r.me)ls.set('me',r.me);ng.sum=r.sum||null;setGame(ng);view('analyse');tab('zug');if(gi)go(gi)}
 function fmtWhen(t){const d=new Date(t),td=dayKey(Date.now()),k=dayKey(t),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');return k===td?'heute '+hm:k===dayKey(dayBack(1))?'gestern '+hm:d.toLocaleDateString('de-DE',{day:'numeric',month:'numeric'})+' '+hm}
 function renderHeute(){if(!Store.ready||!$('t-heute'))return;updBadge();if($('t-heute').hidden)return;
@@ -1848,14 +1880,15 @@ function renderHeute(){if(!Store.ready||!$('t-heute'))return;updBadge();if($('t-
  /* Inbox */
  const box=$('hInbox');box.innerHTML='';const L=inbox();
  if(st.debt>=3){box.append(mk('p','hwarn',`${st.debt} Partien heute ohne Review. Erst reviewen, dann weiterspielen.`))}
- if(!L.length){const e=mk('div','hempty');e.append(mk('b',null,'Alles reviewt ✓'),mk('span','mu',inClaude?'Neue Partien über „+ Neue Partie“ einfügen.':ls.get('ccUser','')?'Neue Chess.com-Partien kommen automatisch hierher.':'Unter Profil deinen Chess.com-Namen eintragen, dann kommen deine Partien automatisch.'));box.append(e)}
+ if(!L.length&&!inClaude&&!ls.get('ccUser','')){const f=mk('form','hsetup');f.append(mk('b',null,'Chess.com verbinden'),mk('span','mu','Dann landen deine Partien nach jedem Spiel automatisch hier.'));const i=mk('input');i.placeholder='Chess.com-Benutzername';i.autocomplete='off';i.autocapitalize='none';i.setAttribute('aria-label','Chess.com-Benutzername');const b=mk('button','btn','Verbinden');f.append(i,b);f.onsubmit=e=>{e.preventDefault();const u=i.value.trim();if(!u)return;ls.set('ccUser',u);ls.set('me',u);if($('ccUser'))$('ccUser').value=u;SYNCING=true;renderHeute();Promise.resolve(syncChessCom(u,'30',false)).finally(()=>{SYNCING=false;renderHeute()})};box.append(f)}
+ else if(!L.length){const e=mk('div','hempty');e.append(mk('b',null,'Alles reviewt ✓'),mk('span','mu',inClaude?'Neue Partien über „+ Neue Partie“ einfügen.':ls.get('ccUser','')?'Neue Chess.com-Partien kommen automatisch hierher.':'Unter Profil deinen Chess.com-Namen eintragen, dann kommen deine Partien automatisch.'));box.append(e)}
  for(const r of L.slice(0,8)){const row=mk('div','hrowg'),res=resOf(r),sd=sideOf(r);
   const rb=mk('span','hres '+(res===1?'w':res===0?'l':'d'),res===1?'S':res===0?'N':'R');rb.title=res===1?'Sieg':res===0?'Niederlage':'Remis';
   const mid=mk('div','hmid'),oe=pgnHdr(r.pgn,sd==='w'?'BlackElo':'WhiteElo'),tc=r.tc||pgnHdr(r.pgn,'TimeControl');
   mid.append(mk('b',null,'Gegner'+(oe?' ('+oe+')':'')+' · '+(sd==='w'?'Weiß':'Schwarz')),mk('span','mu',[tcLabel(tc),fmtWhen(recTime(r))].filter(Boolean).join(' · ')));
   const ready=r.sum&&r.sum.v===SUMV,act=mk('div','hact');
   if(ready){const big=(r.sum.cls.mist||0)+(r.sum.cls.blun||0),n=Math.min(3,big||r.sum.cls.inacc||0);const b=mk('button',n?'btn':'gh',n?`Review · ${n} ${n===1?'Moment':'Momente'}`:'Keine Fehler · abhaken');b.onclick=()=>startReview(r);act.append(b)}
-  else act.append(mk('span','mu hwait','wird analysiert …'));
+  else{let pr='';try{const g=BA.cache[r.id]||(BA.cache[r.id]=buildGame(r.pgn));if(g){const k=g.P.filter(p=>EVS[p.ff]).length;pr=' '+Math.round(k/g.P.length*100)+' %'}}catch(e){}act.append(mk('span','mu hwait','wird analysiert …'+pr))}
   const sk2=mk('button','hskip','✓');sk2.title='Als erledigt markieren';sk2.setAttribute('aria-label','Als erledigt markieren');sk2.onclick=()=>updateSaved(r.id,{reviewed:Date.now(),rv:{skip:1}}).then(renderHeute);act.append(sk2);
   row.append(rb,mid,act);box.append(row)}
  if(L.length>8)box.append(mk('p','mu',`+ ${L.length-8} weitere`));
@@ -1867,9 +1900,9 @@ function renderHeute(){if(!Store.ready||!$('t-heute'))return;updBadge();if($('t-
  if(T){const th=mk('details','htheo');th.open=!dd;const su=mk('summary',null,'Theorie heute: '+T.n);th.append(su,mk('p',null,T.t),(()=>{const p=mk('p');p.append(mk('b',null,'So vermeidest du es: '),T.how);return p})());if(T.wiki){const a=mk('a',null,'Mehr dazu (Wikipedia)');a.href=T.wiki;a.target='_blank';a.rel='noopener';th.append(a)}dl.append(th)}
  /* Sync-Status */
  renderWeekly();
- const ls0=ls.get('lastSync',0);$('hSync').textContent=inClaude?'':ls0?'Chess.com: '+fmtWhen(ls0):''}
+ const ls0=ls.get('lastSync',0);$('hSync').textContent=inClaude?'':SYNCING?'holt Partien …':ls0?'Chess.com: '+fmtWhen(ls0):'';$('hSyncNow').hidden=inClaude||!ls.get('ccUser','');$('hSyncNow').disabled=SYNCING;renderPwaHint()}
 /* nur für automatische Tests */
-function __dbg(){return{Store,G,PZ,SRS,updateSaved,dedupeGames,egMove,EGL,REPQ,EVS,cvMove,askCoach}}
+function __dbg(){return{Store,G,PZ,SRS,updateSaved,dedupeGames,egMove,EGL,REPQ,EVS,cvMove,askCoach,exportProgress,importProgress}}
 function lichessSet(tag,n){const T=TAGS[tag];return Array.from({length:n},()=>({src:'lichess',theme:T?T.slug:tag,tag,diff:'easiest'}))}
 
 /* ================= Lernen: Eröffnungs-Repertoire aus eigenen Partien ================= */
@@ -2327,6 +2360,55 @@ async function askCoach(q){q=(q||'').trim();if(!q||CCBUSY)return;const cd=coachD
  let a;try{a=await llm(msgs,null,true)}catch(e){a='⚠ '+errText(e)}
  const L2=chatLog();L2.push({r:'a',t:(a||'').trim()||'Keine Antwort erhalten.'});ls.set('cchat',L2.slice(-30));CCBUSY=false;renderChat()}
 
+/* ================= Handy: als App installieren, Fortschritt übertragen ================= */
+let PWA_EVT=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();PWA_EVT=e;renderPhone();renderPwaHint()});
+window.addEventListener('appinstalled',()=>{PWA_EVT=null;ls.set('pwaHintOff',1);renderPhone();renderPwaHint()});
+if(!inClaude&&'serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
+function installSteps(){if(STANDALONE)return null;
+ if(IOS)return['In Safari öffnen, nicht in Chrome oder einer anderen App.','Unten auf das Teilen-Symbol tippen (Quadrat mit Pfeil nach oben).','„Zum Home-Bildschirm“ wählen, dann „Hinzufügen“.'];
+ if(TOUCH)return PWA_EVT?null:['Im Chrome-Menü (⋮) „App installieren“ oder „Zum Startbildschirm hinzufügen“ wählen.'];
+ return['Auf dem Handy leanderlfwalter.github.io/Chess-Tool öffnen, am einfachsten über den QR-Code.','iPhone: in Safari Teilen → „Zum Home-Bildschirm“. Android: in Chrome ⋮ → „App installieren“.','In der App einmal deinen Chess.com-Namen eintragen. Fortschritt von hier mit „Exportieren“ mitnehmen.']}
+function renderPhone(){const w=$('phoneWrap');if(!w)return;if(inClaude){w.hidden=true;return}
+ $('phSt').textContent=STANDALONE?'Läuft als App ✓ Beim Öffnen holt sie neue Partien von Chess.com.':TOUCH?'Als App startest du direkt bei „Heute“ und reviewst gleich nach der Partie.':'Installier das Tool auf deinem Handy, dann reviewst du direkt nach jeder Partie.';
+ const ol=$('phSteps');ol.innerHTML='';const st=installSteps();if(st)for(const t of st){const li=document.createElement('li');li.textContent=t;ol.append(li)}ol.hidden=!st;
+ $('phInstall').hidden=!PWA_EVT;$('phQr').hidden=TOUCH}
+function renderPwaHint(){const el=$('hPwa');if(!el)return;const show=!inClaude&&TOUCH&&!STANDALONE&&!ls.get('pwaHintOff',0);el.hidden=!show;if(!show)return;el.innerHTML='';
+ const t=document.createElement('div');t.className='hpt';const b=document.createElement('b');b.textContent='Als App installieren';const s=document.createElement('span');s.className='mu';s.textContent=IOS?'In Safari: Teilen → „Zum Home-Bildschirm“. Dann startest du direkt hier.':'Dann startest du direkt hier und reviewst gleich nach jeder Partie.';t.append(b,s);el.append(t);
+ if(PWA_EVT){const i=document.createElement('button');i.className='btn';i.textContent='Installieren';i.onclick=doInstall;el.append(i)}
+ const x=document.createElement('button');x.className='hskip';x.textContent='×';x.title='Ausblenden';x.setAttribute('aria-label','Hinweis ausblenden');x.onclick=()=>{ls.set('pwaHintOff',1);renderPwaHint()};el.append(x)}
+async function doInstall(){if(!PWA_EVT)return;const e=PWA_EVT;PWA_EVT=null;try{e.prompt();await e.userChoice}catch(_){}renderPhone();renderPwaHint()}
+$('phInstall').onclick=doInstall;
+$('hSyncNow').onclick=()=>{const u=ls.get('ccUser','');if(!u||SYNCING)return;ls.set('lastTry',Date.now());SYNCING=true;renderHeute();Promise.resolve(syncChessCom(u,'30',true)).finally(()=>{SYNCING=false;renderHeute()})};
+const XK=['srs','eg','days','bestStreak','dailyDay','focusDay','learnDay','xp','mot','coach','cvd','cchat','ccUser','me','routine','pTc','pPer'];
+function gkey(g){const p=g.pgn||'';return(pgnHdr(p,'UTCDate')||'')+'|'+(pgnHdr(p,'UTCTime')||'')}
+async function exportProgress(){const o={app:'schach-training',v:1,at:Date.now(),ls:{},g:{}};for(const k of XK){const v=localStorage.getItem(k);if(v!=null)o.ls[k]=v}
+ for(const g of Store.games)if(g.reviewed||g.rv||g.lessons)o.g[g.id]={k:gkey(g),reviewed:g.reviewed||null,rv:g.rv||null,lessons:g.lessons||null};
+ const name='schach-fortschritt-'+dayKey(Date.now())+'.json',blob=new Blob([JSON.stringify(o)],{type:'application/json'});
+ try{const f=new File([blob],name,{type:'application/json'});if(TOUCH&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Schach-Fortschritt'});$('xpSt').textContent='Geteilt. Auf dem anderen Gerät unter Profil → Auf dem Handy → Importieren öffnen.';return}}catch(e){if(e&&e.name==='AbortError')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000);
+ $('xpSt').textContent=`Gespeichert als ${name}. Schick die Datei an dein Handy (z. B. per AirDrop) und importiere sie dort.`}
+function readText(f){return f.text?f.text():new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsText(f)})}
+async function importProgress(file){let o;try{o=JSON.parse(await readText(file))}catch(e){$('xpSt').textContent='Die Datei konnte nicht gelesen werden.';return}
+ if(!o||o.app!=='schach-training'||!o.ls){$('xpSt').textContent='Das ist keine Fortschritts-Datei aus diesem Tool.';return}
+ const I=k=>{try{return o.ls[k]!=null?JSON.parse(o.ls[k]):undefined}catch(e){return undefined}};let n=0;
+ const a=I('srs');if(a){const m=ls.get('srs',{});for(const id in a)if(!m[id]||(a[id].last||0)>(m[id].last||0)){m[id]=a[id];n++}ls.set('srs',m);SRS.map=m}
+ const d=I('days');if(Array.isArray(d)){const s=new Set(ls.get('days',[]));d.forEach(x=>s.add(x));ls.set('days',[...s].sort().slice(-400))}
+ const bs=I('bestStreak');if(bs!=null)ls.set('bestStreak',Math.max(bs,ls.get('bestStreak',0)));{const s=streakInfo();if(s.n>s.best)ls.set('bestStreak',s.n)}
+ for(const k of['dailyDay','focusDay','learnDay']){const v=I(k);if(v&&v>ls.get(k,''))ls.set(k,v)}
+ const x=I('xp');if(x){const m=ls.get('xp',{t:0,d:{}}),dd=Object.assign({},m.d||{});for(const k in x.d||{})dd[k]=Math.max(dd[k]||0,x.d[k]);const sd=Object.values(dd).reduce((s,v)=>s+v,0);ls.set('xp',{t:Math.max(m.t||0,x.t||0,sd),d:dd})}
+ const mo=I('mot');if(mo){const m=ls.get('mot',{});for(const k in mo){const p=m[k]||{ok:0,n:0},q=mo[k];m[k]={ok:Math.max(p.ok,q.ok),n:Math.max(p.n,q.n)}}ls.set('mot',m)}
+ const eg=I('eg');if(eg){const m=ls.get('eg',{});for(const k in eg){const p=m[k],q=eg[k];m[k]=!p?q:{done:Math.min(p.done,q.done),last:Math.max(p.last||0,q.last||0),stars:Math.max(p.stars,q.stars),best:Math.min(p.best||999,q.best||999)}}ls.set('eg',m)}
+ const cv=I('cvd');if(cv){const m=ls.get('cvd',{});for(const k in cv)m[k]=Math.max(m[k]||0,cv[k]);ls.set('cvd',m)}
+ const co=I('coach');if(co){const m=ls.get('coach',{f:{},m:{}});m.f=m.f||{};m.m=m.m||{};for(const k in co.f||{})if(!m.f[k]||co.f[k].t<m.f[k].t)m.f[k]=co.f[k];for(const k in co.m||{})if(!m.m[k])m.m[k]=co.m[k];ls.set('coach',m)}
+ const ch=I('cchat');if(Array.isArray(ch)&&ch.length>ls.get('cchat',[]).length)ls.set('cchat',ch);
+ for(const k of['ccUser','me','routine','pTc','pPer']){const v=I(k);if(v!=null&&ls.get(k,null)==null)ls.set(k,v)}
+ let r=0,miss=0;const byK=new Map(Store.games.map(g=>[gkey(g),g]));
+ for(const id in o.g||{}){const q=o.g[id],g=Store.games.find(y=>y.id===id)||(q.k&&q.k!=='|'?byK.get(q.k):null);if(!g){miss++;continue}const patch={};if(q.reviewed&&!g.reviewed){patch.reviewed=q.reviewed;patch.rv=q.rv}if(q.lessons&&!g.lessons)patch.lessons=q.lessons;if(Object.keys(patch).length){await updateSaved(g.id,patch);r++}}
+ CO.key='';$('xpSt').textContent=`Übernommen: ${n} Wiederholungen, ${r} Reviews, dazu Serie, XP, Lektionen und Coach-Fortschritt.`+(miss?` ${miss} Reviews gehören zu Partien, die hier noch fehlen: erst Partien von Chess.com holen, dann noch einmal importieren.`:'');
+ renderHeute();renderTraining();renderLernen();renderCoach();updBadge()}
+$('xpExport').onclick=()=>exportProgress();$('xpImport').onclick=()=>$('xpFile').click();$('xpFile').onchange=()=>{const f=$('xpFile').files[0];if(f)importProgress(f);$('xpFile').value=''};
+
 /* ---------- Training-Tab ---------- */
 $('srsBtn').onclick=()=>startPuzzles(dueItems().slice(0,10),'srs');
 $('allBtn').onclick=()=>startPuzzles(allItems(),'all');
@@ -2378,7 +2460,7 @@ function summaryOf(g,rec){
 /* ---------- Hintergrund-Analyse aller Partien ---------- */
 const BA={cache:{},done:0,total:0,saving:{}};
 const recTs=r=>r.end||(r.sum&&r.sum.ts)||r.savedAt||0;
-function batchTargets(){const lim=ls.get('anLimit','100');return Store.games.filter(r=>r.pgn).sort((a,b)=>recTs(b)-recTs(a)).slice(0,lim==='all'?1e9:+lim)}
+function batchTargets(){const lim=ls.get('anLimit',TOUCH?'25':'100');return Store.games.filter(r=>r.pgn).sort((a,b)=>recTs(b)-recTs(a)).slice(0,lim==='all'?1e9:+lim)}
 let rTr=null;
 function batchNextFen(){
  if(!Store.ready||!EVready)return null;const gs=batchTargets();BA.total=gs.length;BA.done=gs.filter(r=>r.sum&&r.sum.v===SUMV).length;let made=0;
@@ -2462,7 +2544,7 @@ function kpi(label,val,sub){return`<div><small>${label}</small><strong>${val}</s
 function trArrow(d,goodUp,unit){if(d==null||Math.abs(d)<(unit||0.5))return'';const up=d>0,good=up===goodUp;return`<b style="color:${good?'var(--good)':'var(--bad)'}">${up?'▲':'▼'} ${Math.abs(d).toFixed(1)}</b>`}
 function renderTraining(){
  const el=$('t-training');if(!el||el.hidden)return;batchNextFen();
- $('pTc').value=ls.get('pTc','all');$('pPer').value=ls.get('pPer','100');$('anLimit').value=ls.get('anLimit','100');$('ccUser').value=ls.get('ccUser',ME()||'');
+ $('pTc').value=ls.get('pTc','all');$('pPer').value=ls.get('pPer','100');$('anLimit').value=ls.get('anLimit',TOUCH?'25':'100');renderPhone();$('ccUser').value=ls.get('ccUser',ME()||'');
  const L=profData();profL=L;const A=agg(L);
  $('anSt').textContent=BA.total?`Analysiert: ${BA.done} von ${BA.total} Partien`+(BA.done<BA.total?' · läuft im Hintergrund, solange die Seite offen ist':''):'';
  $('tpMeta').textContent=A.n?`${A.n} Partie${A.n===1?'':'n'} von dir im gewählten Zeitraum.`:'Noch keine ausgewerteten Partien. Hol dir deine Partien von Chess.com oder füge welche ein – das Profil füllt sich, sobald die Analyse durch ist.';
@@ -2555,7 +2637,8 @@ $('doLoad').onclick=()=>{
 setGame((()=>{const lp=ls.get('lastPgn',null);return lp&&buildGame(lp)||DEF})());
 {const h=location.hash.slice(1);if(h==='profil'||h==='partien'||h==='heute'||h==='lernen'||h==='coach')view(h,true);else if(!h)view('heute',true)}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-Store.init().then(()=>SRS.init()).then(()=>seedGames()).then(()=>dedupeGames()).catch(()=>0).then(()=>{renderGames();renderTraining();renderHeute();renderLernen();renderCoach();pump();maybeSync()});
+Store.init().then(()=>SRS.init()).then(()=>seedGames()).then(()=>dedupeGames()).catch(()=>0).then(()=>{renderGames();renderTraining();renderHeute();renderLernen();renderCoach();pump();maybeSync(true)});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){maybeSync(true);if(!$('t-heute').hidden)renderHeute()}});
 setInterval(()=>{if(!$('t-heute').hidden&&!document.hidden)maybeSync()},5*60e3);
 const roP=new ResizeObserver(()=>{if(!$('t-training').hidden)drawProfCharts()});roP.observe($('chRating'));
 }

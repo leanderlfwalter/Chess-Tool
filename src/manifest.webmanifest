@@ -1,0 +1,23 @@
+{
+ "name": "Schach-Training",
+ "short_name": "Schach",
+ "description": "Deine Partien reviewen, gezielt trainieren und mit dem Coach besser werden.",
+ "id": "./",
+ "start_url": "./#heute",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "lang": "de",
+ "background_color": "#EEE9DD",
+ "theme_color": "#EEE9DD",
+ "icons": [
+  {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+  {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+  {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+ ],
+ "shortcuts": [
+  {"name": "Review", "url": "./#heute", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]},
+  {"name": "Coach", "url": "./#coach", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]},
+  {"name": "Lernen", "url": "./#lernen", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]}
+ ]
+}

@@ -497,3 +497,21 @@ aside{background:var(--card)}
  .cwr{grid-template-columns:minmax(0,1.4fr) minmax(40px,1fr) 40px}
 }
 @media(max-width:600px){.top-nav nav button{flex:0 0 auto}.top-nav .in{min-width:0}}
+/* ===== Handy / App ===== */
+.hpwa{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:12px 14px!important}
+.hpt{display:grid;flex:1;min-width:0}.hpt b{font-size:15px}.hpt span{font-size:13px}
+.hpwa .btn{min-height:36px;font-size:14px;padding:0 12px}
+.hsy{display:inline-flex;align-items:center;gap:6px}
+.hsn{width:30px;height:30px;border-radius:9px;border:1px solid var(--line2);background:transparent;color:var(--mute);font-size:16px;line-height:1;display:grid;place-items:center}
+.hsn:hover{background:var(--soft);color:var(--ink)}.hsn:disabled{opacity:.5}
+.hsetup{display:grid;gap:8px;padding:14px 0 4px}.hsetup b{font-size:16px}.hsetup span{font-size:14px}
+.hsetup input{height:44px;border-radius:12px;border:1px solid var(--line2);background:var(--card);padding:0 12px;font:inherit;font-size:16px;color:var(--ink)}
+.hsetup .btn{justify-self:start}
+.phc{display:flex;gap:18px;align-items:flex-start}
+.phl{flex:1;min-width:0}
+.phs{margin:8px 0 0;padding-left:20px;font-size:14px;display:grid;gap:4px}
+.phq{display:grid;gap:6px;justify-items:center;flex:none}
+.phq .qr{width:132px;height:132px;border-radius:10px;border:1px solid var(--line)}
+.phq span{font-size:12px}
+body{padding-bottom:env(safe-area-inset-bottom)}
+@media(max-width:600px){.phc{display:block}.hsetup input{font-size:16px}}

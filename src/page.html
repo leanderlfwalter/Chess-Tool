@@ -2,8 +2,9 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Schach-Analyse</title>
+<!--PWA-->
 <meta name="claude:search" content="Schach-Analyse und Lernwerkzeug: Eine Partie als PGN einfügen und Zug für Zug auf einem Brett mit gezeichneten Staunton-Figuren nachspielen. Stockfish bewertet jede Stellung, ein Spielbericht zeigt die Genauigkeit im Vergleich zum Schnitt, Knöpfe springen zu groben Fehlern, und ein Übungsmodus lässt einen bei den eigenen Fehlern den besseren Zug selbst finden. Claude erklärt Züge in einfacher Sprache. Ähnlich der Partieanalyse von Chess.com oder Lichess.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Newsreader:opsz,wght@6..72,400..600&display=swap" rel="stylesheet">
@@ -388,8 +389,9 @@ table.ot{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:6px}
 </style>
 <div id="t-heute" class="view" hidden>
 <div class="hgrid">
+<div class="card hpwa" id="hPwa" hidden></div>
 <div class="card hnudge" id="hNudge" hidden></div>
-<div class="card hinbox"><div class="hh"><h2>Review</h2><span class="mu" id="hSync"></span></div><div id="hInbox"></div></div>
+<div class="card hinbox"><div class="hh"><h2>Review</h2><span class="hsy"><span class="mu" id="hSync"></span><button class="hsn" id="hSyncNow" title="Jetzt von Chess.com holen" aria-label="Jetzt von Chess.com holen" hidden>↻</button></span></div><div id="hInbox"></div></div>
 <div class="hside">
 <div class="card hstat"><div class="hrow"><div class="hstreak"><b id="hStreak">0</b><span>Tage Serie</span></div><div class="hweek" id="hWeek"></div></div>
 <div class="hrow2"><div><b id="hPlayed">0</b><span>heute gespielt</span></div><div><b id="hRev">0</b><span>reviewt</span></div><div id="hDebtBox"><b id="hDebt">0</b><span>ohne Review</span></div></div></div>
@@ -441,6 +443,10 @@ table.ot{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:6px}
 <h3>Gesamtprofil und Trainingsplan</h3>
 <div class="row"><button class="btn" id="profBtn">Gesamtprofil von Claude erstellen</button><span class="mu" id="profInfo" style="font-size:14px"></span></div>
 <div id="profAI" class="les"></div>
+<div id="phoneWrap"><h3>Auf dem Handy</h3><div class="phc"><div class="phl"><p class="mu" id="phSt" style="margin:4px 0 0;font-size:14px"></p><ol class="phs" id="phSteps"></ol><div class="row" id="phBtns"><button class="btn" id="phInstall" hidden>App installieren</button></div>
+<h4 style="margin:14px 0 4px">Fortschritt übertragen</h4><p class="mu" style="font-size:13px;margin:0">Jedes Gerät speichert für sich. Partien holt sich jedes Gerät selbst von Chess.com. Serie, XP, Wiederholungen, Reviews und Lektionen nimmst du so mit: hier exportieren, auf dem anderen Gerät importieren. Doppeltes wird zusammengeführt, nichts geht verloren.</p>
+<div class="row"><button class="gh" id="xpExport">Fortschritt exportieren</button><button class="gh" id="xpImport">Importieren</button><input type="file" id="xpFile" accept=".json,application/json" hidden></div><p class="mu" id="xpSt" style="font-size:13px;margin:6px 0 0"></p></div>
+<div class="phq" id="phQr">/*QRSVG*/<span class="mu">Mit der Handy-Kamera scannen</span></div></div></div>
 <h3>Partien holen</h3>
 <div class="flt"><input type="text" id="ccUser" placeholder="Chess.com-Benutzername" aria-label="Chess.com-Benutzername" autocomplete="off"><select id="syncLim" aria-label="Wie viele Partien"><option value="50">letzte 50</option><option value="100" selected>letzte 100</option><option value="300">letzte 300</option><option value="all">alle</option></select><button class="btn" id="syncBtn">Von Chess.com holen</button></div>
 <p class="mu" id="syncSt" style="font-size:14px;margin:8px 0 0"></p>
@@ -932,6 +938,7 @@ try{eng=new Worker('stockfish-19-lite-single.js');eng.onmessage=e=>onLine(String
 
 /* ---------- Claude ---------- */
 let sample=null;const inClaude=!!(window.claude&&window.claude.use);
+const TOUCH=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches),STANDALONE=!!((window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone),IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 async function llm(msgs,onText,big){
  if(sample){const r=await sample(msgs,{cache:false,modelTier:'complex',onText});return r.text}
  if(inClaude)throw{code:'unavailable'};
@@ -1336,7 +1343,7 @@ function dailyDone(){const n=PZ.items.length,ok=PZ.items.filter(x=>x.fen).length
  const s=streakInfo();$('pzMsg').textContent=`${PZ.score} von ${ok} beim ersten Versuch. +30 XP. 🔥 Serie: ${s.n} ${s.n===1?'Tag':'Tage'}.`;$('pzEnd').hidden=false;$('pzEnd').textContent='Zu Heute'}
 function toast(t){let el=$('toast');if(!el){el=document.createElement('div');el.id='toast';el.className='toast';el.setAttribute('role','status');document.body.append(el)}el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),2600)}
 function updBadge(){const n=inbox().length,b=$('navBadge');b.hidden=!n;b.textContent=n}
-let SYNCING=false;function maybeSync(){const u=ls.get('ccUser','');if(inClaude||!u||!Store.ready||SYNCING)return;const now=Date.now();if(now-ls.get('lastSync',0)<5*60e3||now-ls.get('lastTry',0)<5*60e3)return;ls.set('lastTry',now);SYNCING=true;Promise.resolve(syncChessCom(u,'30',true)).finally(()=>{SYNCING=false})}
+let SYNCING=false;function maybeSync(force){const u=ls.get('ccUser','');if(inClaude||!u||!Store.ready||SYNCING)return;const now=Date.now(),gap=force?60e3:5*60e3;if(now-ls.get('lastSync',0)<gap||now-ls.get('lastTry',0)<gap)return;ls.set('lastTry',now);SYNCING=true;SYNCING=true;renderHeute();Promise.resolve(syncChessCom(u,'30',true)).finally(()=>{SYNCING=false;renderHeute()})}
 function openRec(r,gi){const ng=buildGame(r.pgn);if(!ng)return;if(r.me)ls.set('me',r.me);ng.sum=r.sum||null;setGame(ng);view('analyse');tab('zug');if(gi)go(gi)}
 function fmtWhen(t){const d=new Date(t),td=dayKey(Date.now()),k=dayKey(t),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');return k===td?'heute '+hm:k===dayKey(dayBack(1))?'gestern '+hm:d.toLocaleDateString('de-DE',{day:'numeric',month:'numeric'})+' '+hm}
 function renderHeute(){if(!Store.ready||!$('t-heute'))return;updBadge();if($('t-heute').hidden)return;
@@ -1349,14 +1356,15 @@ function renderHeute(){if(!Store.ready||!$('t-heute'))return;updBadge();if($('t-
  /* Inbox */
  const box=$('hInbox');box.innerHTML='';const L=inbox();
  if(st.debt>=3){box.append(mk('p','hwarn',`${st.debt} Partien heute ohne Review. Erst reviewen, dann weiterspielen.`))}
- if(!L.length){const e=mk('div','hempty');e.append(mk('b',null,'Alles reviewt ✓'),mk('span','mu',inClaude?'Neue Partien über „+ Neue Partie“ einfügen.':ls.get('ccUser','')?'Neue Chess.com-Partien kommen automatisch hierher.':'Unter Profil deinen Chess.com-Namen eintragen, dann kommen deine Partien automatisch.'));box.append(e)}
+ if(!L.length&&!inClaude&&!ls.get('ccUser','')){const f=mk('form','hsetup');f.append(mk('b',null,'Chess.com verbinden'),mk('span','mu','Dann landen deine Partien nach jedem Spiel automatisch hier.'));const i=mk('input');i.placeholder='Chess.com-Benutzername';i.autocomplete='off';i.autocapitalize='none';i.setAttribute('aria-label','Chess.com-Benutzername');const b=mk('button','btn','Verbinden');f.append(i,b);f.onsubmit=e=>{e.preventDefault();const u=i.value.trim();if(!u)return;ls.set('ccUser',u);ls.set('me',u);if($('ccUser'))$('ccUser').value=u;SYNCING=true;renderHeute();Promise.resolve(syncChessCom(u,'30',false)).finally(()=>{SYNCING=false;renderHeute()})};box.append(f)}
+ else if(!L.length){const e=mk('div','hempty');e.append(mk('b',null,'Alles reviewt ✓'),mk('span','mu',inClaude?'Neue Partien über „+ Neue Partie“ einfügen.':ls.get('ccUser','')?'Neue Chess.com-Partien kommen automatisch hierher.':'Unter Profil deinen Chess.com-Namen eintragen, dann kommen deine Partien automatisch.'));box.append(e)}
  for(const r of L.slice(0,8)){const row=mk('div','hrowg'),res=resOf(r),sd=sideOf(r);
   const rb=mk('span','hres '+(res===1?'w':res===0?'l':'d'),res===1?'S':res===0?'N':'R');rb.title=res===1?'Sieg':res===0?'Niederlage':'Remis';
   const mid=mk('div','hmid'),oe=pgnHdr(r.pgn,sd==='w'?'BlackElo':'WhiteElo'),tc=r.tc||pgnHdr(r.pgn,'TimeControl');
   mid.append(mk('b',null,'Gegner'+(oe?' ('+oe+')':'')+' · '+(sd==='w'?'Weiß':'Schwarz')),mk('span','mu',[tcLabel(tc),fmtWhen(recTime(r))].filter(Boolean).join(' · ')));
   const ready=r.sum&&r.sum.v===SUMV,act=mk('div','hact');
   if(ready){const big=(r.sum.cls.mist||0)+(r.sum.cls.blun||0),n=Math.min(3,big||r.sum.cls.inacc||0);const b=mk('button',n?'btn':'gh',n?`Review · ${n} ${n===1?'Moment':'Momente'}`:'Keine Fehler · abhaken');b.onclick=()=>startReview(r);act.append(b)}
-  else act.append(mk('span','mu hwait','wird analysiert …'));
+  else{let pr='';try{const g=BA.cache[r.id]||(BA.cache[r.id]=buildGame(r.pgn));if(g){const k=g.P.filter(p=>EVS[p.ff]).length;pr=' '+Math.round(k/g.P.length*100)+' %'}}catch(e){}act.append(mk('span','mu hwait','wird analysiert …'+pr))}
   const sk2=mk('button','hskip','✓');sk2.title='Als erledigt markieren';sk2.setAttribute('aria-label','Als erledigt markieren');sk2.onclick=()=>updateSaved(r.id,{reviewed:Date.now(),rv:{skip:1}}).then(renderHeute);act.append(sk2);
   row.append(rb,mid,act);box.append(row)}
  if(L.length>8)box.append(mk('p','mu',`+ ${L.length-8} weitere`));
@@ -1368,9 +1376,9 @@ function renderHeute(){if(!Store.ready||!$('t-heute'))return;updBadge();if($('t-
  if(T){const th=mk('details','htheo');th.open=!dd;const su=mk('summary',null,'Theorie heute: '+T.n);th.append(su,mk('p',null,T.t),(()=>{const p=mk('p');p.append(mk('b',null,'So vermeidest du es: '),T.how);return p})());if(T.wiki){const a=mk('a',null,'Mehr dazu (Wikipedia)');a.href=T.wiki;a.target='_blank';a.rel='noopener';th.append(a)}dl.append(th)}
  /* Sync-Status */
  renderWeekly();
- const ls0=ls.get('lastSync',0);$('hSync').textContent=inClaude?'':ls0?'Chess.com: '+fmtWhen(ls0):''}
+ const ls0=ls.get('lastSync',0);$('hSync').textContent=inClaude?'':SYNCING?'holt Partien …':ls0?'Chess.com: '+fmtWhen(ls0):'';$('hSyncNow').hidden=inClaude||!ls.get('ccUser','');$('hSyncNow').disabled=SYNCING;renderPwaHint()}
 /* nur für automatische Tests */
-function __dbg(){return{Store,G,PZ,SRS,updateSaved,dedupeGames,egMove,EGL,REPQ,EVS,cvMove,askCoach}}
+function __dbg(){return{Store,G,PZ,SRS,updateSaved,dedupeGames,egMove,EGL,REPQ,EVS,cvMove,askCoach,exportProgress,importProgress}}
 function lichessSet(tag,n){const T=TAGS[tag];return Array.from({length:n},()=>({src:'lichess',theme:T?T.slug:tag,tag,diff:'easiest'}))}
 
 /* ================= Lernen: Eröffnungs-Repertoire aus eigenen Partien ================= */
@@ -1828,6 +1836,55 @@ async function askCoach(q){q=(q||'').trim();if(!q||CCBUSY)return;const cd=coachD
  let a;try{a=await llm(msgs,null,true)}catch(e){a='⚠ '+errText(e)}
  const L2=chatLog();L2.push({r:'a',t:(a||'').trim()||'Keine Antwort erhalten.'});ls.set('cchat',L2.slice(-30));CCBUSY=false;renderChat()}
 
+/* ================= Handy: als App installieren, Fortschritt übertragen ================= */
+let PWA_EVT=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();PWA_EVT=e;renderPhone();renderPwaHint()});
+window.addEventListener('appinstalled',()=>{PWA_EVT=null;ls.set('pwaHintOff',1);renderPhone();renderPwaHint()});
+if(!inClaude&&'serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
+function installSteps(){if(STANDALONE)return null;
+ if(IOS)return['In Safari öffnen, nicht in Chrome oder einer anderen App.','Unten auf das Teilen-Symbol tippen (Quadrat mit Pfeil nach oben).','„Zum Home-Bildschirm“ wählen, dann „Hinzufügen“.'];
+ if(TOUCH)return PWA_EVT?null:['Im Chrome-Menü (⋮) „App installieren“ oder „Zum Startbildschirm hinzufügen“ wählen.'];
+ return['Auf dem Handy leanderlfwalter.github.io/Chess-Tool öffnen, am einfachsten über den QR-Code.','iPhone: in Safari Teilen → „Zum Home-Bildschirm“. Android: in Chrome ⋮ → „App installieren“.','In der App einmal deinen Chess.com-Namen eintragen. Fortschritt von hier mit „Exportieren“ mitnehmen.']}
+function renderPhone(){const w=$('phoneWrap');if(!w)return;if(inClaude){w.hidden=true;return}
+ $('phSt').textContent=STANDALONE?'Läuft als App ✓ Beim Öffnen holt sie neue Partien von Chess.com.':TOUCH?'Als App startest du direkt bei „Heute“ und reviewst gleich nach der Partie.':'Installier das Tool auf deinem Handy, dann reviewst du direkt nach jeder Partie.';
+ const ol=$('phSteps');ol.innerHTML='';const st=installSteps();if(st)for(const t of st){const li=document.createElement('li');li.textContent=t;ol.append(li)}ol.hidden=!st;
+ $('phInstall').hidden=!PWA_EVT;$('phQr').hidden=TOUCH}
+function renderPwaHint(){const el=$('hPwa');if(!el)return;const show=!inClaude&&TOUCH&&!STANDALONE&&!ls.get('pwaHintOff',0);el.hidden=!show;if(!show)return;el.innerHTML='';
+ const t=document.createElement('div');t.className='hpt';const b=document.createElement('b');b.textContent='Als App installieren';const s=document.createElement('span');s.className='mu';s.textContent=IOS?'In Safari: Teilen → „Zum Home-Bildschirm“. Dann startest du direkt hier.':'Dann startest du direkt hier und reviewst gleich nach jeder Partie.';t.append(b,s);el.append(t);
+ if(PWA_EVT){const i=document.createElement('button');i.className='btn';i.textContent='Installieren';i.onclick=doInstall;el.append(i)}
+ const x=document.createElement('button');x.className='hskip';x.textContent='×';x.title='Ausblenden';x.setAttribute('aria-label','Hinweis ausblenden');x.onclick=()=>{ls.set('pwaHintOff',1);renderPwaHint()};el.append(x)}
+async function doInstall(){if(!PWA_EVT)return;const e=PWA_EVT;PWA_EVT=null;try{e.prompt();await e.userChoice}catch(_){}renderPhone();renderPwaHint()}
+$('phInstall').onclick=doInstall;
+$('hSyncNow').onclick=()=>{const u=ls.get('ccUser','');if(!u||SYNCING)return;ls.set('lastTry',Date.now());SYNCING=true;renderHeute();Promise.resolve(syncChessCom(u,'30',true)).finally(()=>{SYNCING=false;renderHeute()})};
+const XK=['srs','eg','days','bestStreak','dailyDay','focusDay','learnDay','xp','mot','coach','cvd','cchat','ccUser','me','routine','pTc','pPer'];
+function gkey(g){const p=g.pgn||'';return(pgnHdr(p,'UTCDate')||'')+'|'+(pgnHdr(p,'UTCTime')||'')}
+async function exportProgress(){const o={app:'schach-training',v:1,at:Date.now(),ls:{},g:{}};for(const k of XK){const v=localStorage.getItem(k);if(v!=null)o.ls[k]=v}
+ for(const g of Store.games)if(g.reviewed||g.rv||g.lessons)o.g[g.id]={k:gkey(g),reviewed:g.reviewed||null,rv:g.rv||null,lessons:g.lessons||null};
+ const name='schach-fortschritt-'+dayKey(Date.now())+'.json',blob=new Blob([JSON.stringify(o)],{type:'application/json'});
+ try{const f=new File([blob],name,{type:'application/json'});if(TOUCH&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Schach-Fortschritt'});$('xpSt').textContent='Geteilt. Auf dem anderen Gerät unter Profil → Auf dem Handy → Importieren öffnen.';return}}catch(e){if(e&&e.name==='AbortError')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000);
+ $('xpSt').textContent=`Gespeichert als ${name}. Schick die Datei an dein Handy (z. B. per AirDrop) und importiere sie dort.`}
+function readText(f){return f.text?f.text():new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsText(f)})}
+async function importProgress(file){let o;try{o=JSON.parse(await readText(file))}catch(e){$('xpSt').textContent='Die Datei konnte nicht gelesen werden.';return}
+ if(!o||o.app!=='schach-training'||!o.ls){$('xpSt').textContent='Das ist keine Fortschritts-Datei aus diesem Tool.';return}
+ const I=k=>{try{return o.ls[k]!=null?JSON.parse(o.ls[k]):undefined}catch(e){return undefined}};let n=0;
+ const a=I('srs');if(a){const m=ls.get('srs',{});for(const id in a)if(!m[id]||(a[id].last||0)>(m[id].last||0)){m[id]=a[id];n++}ls.set('srs',m);SRS.map=m}
+ const d=I('days');if(Array.isArray(d)){const s=new Set(ls.get('days',[]));d.forEach(x=>s.add(x));ls.set('days',[...s].sort().slice(-400))}
+ const bs=I('bestStreak');if(bs!=null)ls.set('bestStreak',Math.max(bs,ls.get('bestStreak',0)));{const s=streakInfo();if(s.n>s.best)ls.set('bestStreak',s.n)}
+ for(const k of['dailyDay','focusDay','learnDay']){const v=I(k);if(v&&v>ls.get(k,''))ls.set(k,v)}
+ const x=I('xp');if(x){const m=ls.get('xp',{t:0,d:{}}),dd=Object.assign({},m.d||{});for(const k in x.d||{})dd[k]=Math.max(dd[k]||0,x.d[k]);const sd=Object.values(dd).reduce((s,v)=>s+v,0);ls.set('xp',{t:Math.max(m.t||0,x.t||0,sd),d:dd})}
+ const mo=I('mot');if(mo){const m=ls.get('mot',{});for(const k in mo){const p=m[k]||{ok:0,n:0},q=mo[k];m[k]={ok:Math.max(p.ok,q.ok),n:Math.max(p.n,q.n)}}ls.set('mot',m)}
+ const eg=I('eg');if(eg){const m=ls.get('eg',{});for(const k in eg){const p=m[k],q=eg[k];m[k]=!p?q:{done:Math.min(p.done,q.done),last:Math.max(p.last||0,q.last||0),stars:Math.max(p.stars,q.stars),best:Math.min(p.best||999,q.best||999)}}ls.set('eg',m)}
+ const cv=I('cvd');if(cv){const m=ls.get('cvd',{});for(const k in cv)m[k]=Math.max(m[k]||0,cv[k]);ls.set('cvd',m)}
+ const co=I('coach');if(co){const m=ls.get('coach',{f:{},m:{}});m.f=m.f||{};m.m=m.m||{};for(const k in co.f||{})if(!m.f[k]||co.f[k].t<m.f[k].t)m.f[k]=co.f[k];for(const k in co.m||{})if(!m.m[k])m.m[k]=co.m[k];ls.set('coach',m)}
+ const ch=I('cchat');if(Array.isArray(ch)&&ch.length>ls.get('cchat',[]).length)ls.set('cchat',ch);
+ for(const k of['ccUser','me','routine','pTc','pPer']){const v=I(k);if(v!=null&&ls.get(k,null)==null)ls.set(k,v)}
+ let r=0,miss=0;const byK=new Map(Store.games.map(g=>[gkey(g),g]));
+ for(const id in o.g||{}){const q=o.g[id],g=Store.games.find(y=>y.id===id)||(q.k&&q.k!=='|'?byK.get(q.k):null);if(!g){miss++;continue}const patch={};if(q.reviewed&&!g.reviewed){patch.reviewed=q.reviewed;patch.rv=q.rv}if(q.lessons&&!g.lessons)patch.lessons=q.lessons;if(Object.keys(patch).length){await updateSaved(g.id,patch);r++}}
+ CO.key='';$('xpSt').textContent=`Übernommen: ${n} Wiederholungen, ${r} Reviews, dazu Serie, XP, Lektionen und Coach-Fortschritt.`+(miss?` ${miss} Reviews gehören zu Partien, die hier noch fehlen: erst Partien von Chess.com holen, dann noch einmal importieren.`:'');
+ renderHeute();renderTraining();renderLernen();renderCoach();updBadge()}
+$('xpExport').onclick=()=>exportProgress();$('xpImport').onclick=()=>$('xpFile').click();$('xpFile').onchange=()=>{const f=$('xpFile').files[0];if(f)importProgress(f);$('xpFile').value=''};
+
 /* ---------- Training-Tab ---------- */
 $('srsBtn').onclick=()=>startPuzzles(dueItems().slice(0,10),'srs');
 $('allBtn').onclick=()=>startPuzzles(allItems(),'all');
@@ -1879,7 +1936,7 @@ function summaryOf(g,rec){
 /* ---------- Hintergrund-Analyse aller Partien ---------- */
 const BA={cache:{},done:0,total:0,saving:{}};
 const recTs=r=>r.end||(r.sum&&r.sum.ts)||r.savedAt||0;
-function batchTargets(){const lim=ls.get('anLimit','100');return Store.games.filter(r=>r.pgn).sort((a,b)=>recTs(b)-recTs(a)).slice(0,lim==='all'?1e9:+lim)}
+function batchTargets(){const lim=ls.get('anLimit',TOUCH?'25':'100');return Store.games.filter(r=>r.pgn).sort((a,b)=>recTs(b)-recTs(a)).slice(0,lim==='all'?1e9:+lim)}
 let rTr=null;
 function batchNextFen(){
  if(!Store.ready||!EVready)return null;const gs=batchTargets();BA.total=gs.length;BA.done=gs.filter(r=>r.sum&&r.sum.v===SUMV).length;let made=0;
@@ -1963,7 +2020,7 @@ function kpi(label,val,sub){return`<div><small>${label}</small><strong>${val}</s
 function trArrow(d,goodUp,unit){if(d==null||Math.abs(d)<(unit||0.5))return'';const up=d>0,good=up===goodUp;return`<b style="color:${good?'var(--good)':'var(--bad)'}">${up?'▲':'▼'} ${Math.abs(d).toFixed(1)}</b>`}
 function renderTraining(){
  const el=$('t-training');if(!el||el.hidden)return;batchNextFen();
- $('pTc').value=ls.get('pTc','all');$('pPer').value=ls.get('pPer','100');$('anLimit').value=ls.get('anLimit','100');$('ccUser').value=ls.get('ccUser',ME()||'');
+ $('pTc').value=ls.get('pTc','all');$('pPer').value=ls.get('pPer','100');$('anLimit').value=ls.get('anLimit',TOUCH?'25':'100');renderPhone();$('ccUser').value=ls.get('ccUser',ME()||'');
  const L=profData();profL=L;const A=agg(L);
  $('anSt').textContent=BA.total?`Analysiert: ${BA.done} von ${BA.total} Partien`+(BA.done<BA.total?' · läuft im Hintergrund, solange die Seite offen ist':''):'';
  $('tpMeta').textContent=A.n?`${A.n} Partie${A.n===1?'':'n'} von dir im gewählten Zeitraum.`:'Noch keine ausgewerteten Partien. Hol dir deine Partien von Chess.com oder füge welche ein – das Profil füllt sich, sobald die Analyse durch ist.';
@@ -2056,7 +2113,8 @@ $('doLoad').onclick=()=>{
 setGame((()=>{const lp=ls.get('lastPgn',null);return lp&&buildGame(lp)||DEF})());
 {const h=location.hash.slice(1);if(h==='profil'||h==='partien'||h==='heute'||h==='lernen'||h==='coach')view(h,true);else if(!h)view('heute',true)}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-Store.init().then(()=>SRS.init()).then(()=>seedGames()).then(()=>dedupeGames()).catch(()=>0).then(()=>{renderGames();renderTraining();renderHeute();renderLernen();renderCoach();pump();maybeSync()});
+Store.init().then(()=>SRS.init()).then(()=>seedGames()).then(()=>dedupeGames()).catch(()=>0).then(()=>{renderGames();renderTraining();renderHeute();renderLernen();renderCoach();pump();maybeSync(true)});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){maybeSync(true);if(!$('t-heute').hidden)renderHeute()}});
 setInterval(()=>{if(!$('t-heute').hidden&&!document.hidden)maybeSync()},5*60e3);
 const roP=new ResizeObserver(()=>{if(!$('t-training').hidden)drawProfCharts()});roP.observe($('chRating'));
 }
