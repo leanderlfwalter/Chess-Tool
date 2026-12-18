@@ -2430,20 +2430,43 @@ async function gh(path,opt){opt=opt||{};let r;try{r=await fetch('https://api.git
 async function gsFind(){const id=ls.get('ghGist','');if(id)return id;
  for(let p=1;p<=10;p++){const L=await gh('/gists?per_page=100&page='+p);const g=L.find(x=>x.files&&x.files[GSF]);if(g){ls.set('ghGist',g.id);return g.id}if(L.length<100)break}
  const n=await gh('/gists',{method:'POST',body:JSON.stringify({description:'Schach-Training: Fortschritt (wird automatisch synchronisiert)',public:false,files:{[GSF]:{content:JSON.stringify(buildProgress())}}})});ls.set('ghGist',n.id);return n.id}
+
+/* ---- Partien + Analysen im Sync: letzte 100 Partien mit Auswertung, Engine-Werte für offene Reviews ---- */
+const GSG='schach-training-partien.json';
+function evPack(e){if(!e)return 0;return[e.d||0,e.best||'',e.cp!=null?e.cp:null,e.m!=null?e.m:null,(e.lines||[]).map(l=>[l.pv.slice(0,8).join(' '),l.cp!=null?l.cp:null,l.m!=null?l.m:null])]}
+function evUnpack(a){const e={d:a[0],best:a[1]||null,lines:(a[4]||[]).map(x=>{const o={pv:x[0]?x[0].split(' '):[]};if(x[2]!=null)o.m=x[2];else o.cp=x[1];return o})};if(a[3]!=null)e.m=a[3];else e.cp=a[2]!=null?a[2]:0;return e}
+function gamesPack(){const now=Date.now(),out={};const L=myGames().sort((a,b)=>recTime(b)-recTime(a)).slice(0,100);
+ for(const r of L){const o={pgn:r.pgn,end:r.end||null,tc:r.tc||null,timeClass:r.timeClass||null,url:r.url||null,src:r.src||null,me:r.me||null,white:r.white||null,black:r.black||null,date:r.date||null,result:r.result||null,savedAt:r.savedAt||null,sum:r.sum&&r.sum.v===SUMV?r.sum:null};
+  if(!r.reviewed&&now-recTime(r)<3*DAYMS){try{const g=BA.cache[r.id]||buildGame(r.pgn);if(g&&g.P.every(p=>EVS[p.ff]||p.over))o.ev=g.P.map(p=>p.over?0:evPack(EVS[p.ff]))}catch(e){}}
+  out[r.id]=o}return out}
+function gamesSig(G){return Object.keys(G).sort().map(id=>id+(G[id].sum?'s':'')+(G[id].ev?'e':'')).join(',')}
+async function gamesMerge(R){let add=0,ev=0,sm=0;const have=new Map(Store.games.map(g=>[g.id,g])),haveK=new Set(Store.games.map(g=>gkey(g)));
+ for(const id in R){const x=R[id];let g=have.get(id);
+  if(!g){const k=gkey({pgn:x.pgn});if(k!=='|'&&haveK.has(k))continue;const rec={id,pgn:x.pgn,end:x.end,tc:x.tc,timeClass:x.timeClass,url:x.url,src:x.src,me:x.me||ls.get('ccUser',''),white:x.white,black:x.black,date:x.date,result:x.result,savedAt:x.savedAt||Date.now(),sum:x.sum||null,lessons:null};try{await Store.save(rec);add++;g=rec;haveK.add(k)}catch(e){continue}}
+  else if(x.sum&&(!g.sum||g.sum.v!==SUMV)){await updateSaved(id,{sum:x.sum});sm++}
+  if(x.ev){try{const gm=buildGame(x.pgn);if(gm)gm.P.forEach((p,i)=>{const a=x.ev[i];if(a&&!EVS[p.ff]){const e=evUnpack(a);EVS[p.ff]=e;if(IDB.ok)IDB.set('ev',p.ff,e);ev++}})}catch(e){}}}
+ if(add)try{await dedupeGames()}catch(e){}
+ return{add,ev,sm}}
 async function gsSync(){if(!gsTok()||inClaude)return;if(GS.busy){GS.again=true;return}GS.busy=true;GS.err='';GS.status=0;renderGs();
  try{let id=await gsFind(),g;try{g=await gh('/gists/'+id)}catch(e){if(e.status===404){ls.set('ghGist','');id=await gsFind();g=await gh('/gists/'+id)}else throw e}
   const f=g.files&&g.files[GSF];let txt=f?f.content:null;if(f&&f.truncated&&f.raw_url)txt=await fetch(f.raw_url,{cache:'no-store'}).then(r=>r.text());
   let rem=null;try{rem=txt?JSON.parse(txt):null}catch(e){}let ch=null;if(rem&&rem.app==='schach-training'&&rem.at!==ls.get('ghAt',0))ch=await mergeProgress(rem);
   const mine=buildProgress();await gh('/gists/'+id,{method:'PATCH',body:JSON.stringify({files:{[GSF]:{content:JSON.stringify(mine)}}})});ls.set('ghAt',mine.at);GS.last=Date.now();ls.set('ghLast',GS.last);
-  if(ch&&(ch.n||ch.r)){renderHeute();renderTraining();renderLernen();renderCoach();updBadge()}}
+  let gm=null;const gf=g.files&&g.files[GSG];if(gf){let t2=gf.content;if(gf.truncated&&gf.raw_url)t2=await fetch(gf.raw_url,{cache:'no-store'}).then(r=>r.text());let RG=null;try{RG=JSON.parse(t2)}catch(e){}if(RG&&RG.games){gm=await gamesMerge(RG.games);GS.rsig=gamesSig(RG.games);GS.rgames=RG.games}}
+  if(gm&&(gm.add||gm.ev||gm.sm)){applyPend().catch(()=>0);pump()}
+  const LG=gamesPack(),merged=Object.assign({},GS.rgames||{},LG);for(const id in GS.rgames||{})if(LG[id]&&!LG[id].ev&&GS.rgames[id].ev&&!Store.games.find(x=>x.id===id&&x.reviewed))merged[id].ev=GS.rgames[id].ev;
+  const keep=Object.keys(merged).sort((a,b)=>((merged[b].end||0)-(merged[a].end||0))).slice(0,120),MG={};for(const id of keep)MG[id]=merged[id];
+  const sig=gamesSig(MG);if(sig!==GS.rsig&&(Date.now()-(GS.gup||0)>45e3||!gf)){await gh('/gists/'+id,{method:'PATCH',body:JSON.stringify({files:{[GSG]:{content:JSON.stringify({app:'schach-training',at:Date.now(),games:MG})}}})});GS.gup=Date.now();GS.rsig=sig;GS.rgames=MG}
+  else if(sig!==GS.rsig){clearTimeout(GS.gt);GS.gt=setTimeout(()=>gsSync(),46e3)}
+  if((ch&&(ch.n||ch.r))||(gm&&(gm.add||gm.ev||gm.sm))){renderGames();renderHeute();renderTraining();renderLernen();renderCoach();updBadge()}}
  catch(e){GS.status=e.status||0;GS.err=e.status===401?'Der GitHub-Schlüssel wird nicht akzeptiert. Bitte neu verbinden.':e.status===403||e.status===404?'Der Schlüssel darf keine Gists anlegen. Beim Erstellen das Häkchen „gist“ setzen.':e.code==='net'?'Keine Verbindung zu GitHub. Wird beim nächsten Öffnen nachgeholt.':'Sync fehlgeschlagen: '+e.message}
  finally{GS.busy=false;renderGs();if(GS.again){GS.again=false;gsSoon()}}}
 function renderGs(){const b=$('gsBox');if(!b)return;b.innerHTML='';const mk=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
  if(inClaude){b.append(mk('p','mu','Der Sync läuft in der GitHub-Pages-Version.'));return}
  if(gsTok()){const last=ls.get('ghLast',0);b.append(mk('p','gsok',GS.busy?'Synchronisiert gerade …':GS.err?'':'Synchronisiert ✓ '+(last?'· zuletzt '+fmtWhen(last):'')));if(GS.err)b.append(mk('p','gser',GS.err));
   const r=mk('div','row');const s=mk('button','gh','Jetzt synchronisieren');s.onclick=()=>gsSync();s.disabled=GS.busy;const x=mk('button','gh','Trennen');x.onclick=()=>{ls.set('ghTok','');ls.set('ghGist','');GS.err='';renderGs()};r.append(s,x);b.append(r);
-  b.append(mk('p','mu gsn','Auf dem anderen Gerät denselben Schlüssel eintragen. Danach gleichen sich beide beim Öffnen und nach jedem Training automatisch ab.'));return}
- b.append(mk('p','mu gsn','Einmal einrichten, dann haben Laptop und Handy immer denselben Stand: Serie, XP, Reviews, Wiederholungen, Lektionen und Coach. Gespeichert wird in einem privaten Gist in deinem GitHub-Konto.'));
+  b.append(mk('p','mu gsn','Auf dem anderen Gerät denselben Schlüssel eintragen. Danach gleichen sich beide beim Öffnen und nach jedem Training ab: Fortschritt, deine letzten 100 Partien mit Auswertung und die Engine-Analysen der Partien, die noch auf ein Review warten.'));return}
+ b.append(mk('p','mu gsn','Einmal einrichten, dann haben Laptop und Handy denselben Stand: Partien mit Analyse, Reviews, Serie, XP, Wiederholungen, Lektionen und Coach. Gespeichert wird in einem privaten Gist in deinem GitHub-Konto.'));
  const ol=mk('ol','phs');const l1=mk('li');const a=mk('a',null,'Schlüssel bei GitHub erstellen');a.href='https://github.com/settings/tokens/new?scopes=gist&description=Schach-Training%20Sync';a.target='_blank';a.rel='noopener';l1.append(a,' (nur das Häkchen „gist“ ist gesetzt, Ablaufdatum „No expiration“ oder 1 Jahr), dann unten auf „Generate token“.');
  ol.append(l1,mk('li',null,'Den Schlüssel kopieren (beginnt mit ghp_) und hier einfügen.'),mk('li',null,'Auf dem Handy dasselbe: Profil → hier denselben Schlüssel einfügen.'));b.append(ol);
  const f=mk('form','flt');const i=mk('input');i.type='password';i.placeholder='ghp_…';i.autocomplete='off';i.setAttribute('aria-label','GitHub-Schlüssel');const go=mk('button','btn','Verbinden');f.append(i,go);
@@ -2511,7 +2534,7 @@ function batchNextFen(){
   const g=BA.cache[r.id]||(BA.cache[r.id]=buildGame(r.pgn));if(!g){BA.saving[r.id]='fail';continue}
   for(let i=0;i<=g.N;i++)if(!EV(i,g.P))return g.P[i].ff;
   if(BA.saving[r.id])continue;const s=summaryOf(g,r);if(!s){BA.saving[r.id]='fail';continue}
-  r.sum=s;BA.saving[r.id]=true;made++;Store.save(Object.assign({},r,{sum:s})).catch(()=>{}).then(()=>{delete BA.cache[r.id];clearTimeout(rTr);rTr=setTimeout(()=>{renderTraining();renderHeute();renderCoach()},500)})}
+  r.sum=s;BA.saving[r.id]=true;made++;Store.save(Object.assign({},r,{sum:s})).catch(()=>{}).then(()=>{delete BA.cache[r.id];if(Date.now()-recTime(r)<3*DAYMS)gsSoon();clearTimeout(rTr);rTr=setTimeout(()=>{renderTraining();renderHeute();renderCoach()},500)})}
  return null}
 
 /* ---------- Chess.com-Import ---------- */
@@ -2530,7 +2553,7 @@ async function syncChessCom(user,limit,quiet){
    await sleep(250)}
   ls.set('lastSync',Date.now());st.textContent=`${added} neue Partien importiert (${seen} geprüft). Die Analyse läuft im Hintergrund, solange die Seite offen ist.`;
   if(quiet&&!added)st.textContent='Alles aktuell. Zuletzt synchronisiert gerade eben.';
-  renderGames();renderTraining();renderHeute();pump();if(added)applyPend().then(()=>gsSoon()).catch(()=>0)}
+  renderGames();renderTraining();renderHeute();pump();if(added)applyPend().then(()=>gsSoon()).catch(()=>0);if(added)gsSoon()}
  catch(e){st.textContent='Import fehlgeschlagen: '+(e.message||'Netzwerkfehler')}
  $('syncBtn').disabled=false}
 
