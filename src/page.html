@@ -676,7 +676,7 @@ function drawGraph(){
 /* ---------- Zug-Panel ---------- */
 function render(){
  const p=PL()[cur],e=EV(cur);sel=null;targets=[];
- drawBoard();drawBar();drawGraph();renderVar();renderPZ();
+ drawBoard();drawBar();drawGraph();renderVar();renderPZ();{const z=PZ?'none':'';$('graph').style.display=z;$('errPrev').style.display=z;$('errNext').style.display=z}
  const hide=spoiler();$('mv').hidden=hide;$('askBox').hidden=hide||!!PZ;$('exSec').hidden=!!PZ||cur===0;
  const c=classify(cur);
  $('mh').hidden=!cur;$('mno').textContent=cur?(VAR&&cur>VAR.base?'Variante · ':'')+mvName(p):'';
