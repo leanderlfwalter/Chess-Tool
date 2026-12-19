@@ -550,6 +550,8 @@ function LN(){return PL().length-1}
 function note(i){return!PZ&&G.notes&&(!VAR||i<=VAR.base)?G.notes[i]:null}
 
 /* ---------- Bewertung ---------- */
+let LIVE=null,liveT=0,abortJob=false;
+function EVD(i){const e=EV(i);if(e)return e;const p=PL()[i];return p&&LIVE&&LIVE.f===p.ff?LIVE.e:null}
 function EV(i,P=PL()){const p=P[i];if(!p)return null;if(p.over)return{win:p.w?'w':'b',d:0};return EVS[p.ff]}
 function val(e){if(!e)return null;if(e.win)return e.win==='w'?1000:-1000;if(e.m!=null)return e.m>0?1000:-1000;return Math.max(-1000,Math.min(1000,e.cp))}
 function wfrac(e){const v=val(e);if(v==null)return .5;return 1/(1+Math.exp(-0.00368*v))}
@@ -677,7 +679,7 @@ function drawBoard(){
  playerBar(flip?$('plBot'):$('plTop'),'b');playerBar(flip?$('plTop'):$('plBot'),'w');
 }
 function drawBar(){
- const e=EV(cur);$('evb').classList.toggle('fl',flip);$('evb').style.visibility=PZ&&PZ.kind==='eg'&&PZ.state!=='won'?'hidden':'';
+ const e=EVD(cur);$('evb').classList.toggle('fl',flip);$('evb').style.visibility=PZ&&PZ.kind==='eg'&&PZ.state!=='won'?'hidden':'';
  $('evw').style.height=(wfrac(e)*100)+'%';
  const s=short(e),top=$('evt'),bot=$('evbt');top.textContent='';bot.textContent='';
  const wb=flip?top:bot,bb=flip?bot:top;
@@ -706,7 +708,7 @@ function render(){
  const bg=$('mbadge');bg.textContent=c?SYM[c]:'';bg.style.background=c?CL[c][1]:'';
  $('mtag').textContent=cur?[c?CL[c][0]:'',name(p.w?'w':'b')].filter(Boolean).join(' · '):'';
  $('mev').textContent=cur?evS(EV(cur-1))+' → '+evS(e):'';$('mev').hidden=!cur||!EV(cur-1);
- renderWas(c);renderTop(p,e);renderTB();if(PZ){$('was').hidden=true;$('mh').hidden=true}
+ renderWas(c);renderTop(p,EVD(cur));renderTB();if(PZ){$('was').hidden=true;$('mh').hidden=true}
  const n=note(cur);$('cmt').hidden=!n;if(n)$('cmt').textContent=n.x;
  showExpl();
  renderMoves();
@@ -740,7 +742,7 @@ function renderTop(p,e){
  const tp=$('top');tp.innerHTML='';
  if(p.over){tp.innerHTML='<small>Schachmatt</small>';return}
  if(!e||!e.lines){tp.innerHTML='<small>Stockfish rechnet …</small>';return}
- const h=document.createElement('small');h.textContent='Beste Züge für '+CN[p.ff.split(' ')[1]];tp.append(h);
+ const h=document.createElement('small');h.textContent='Beste Züge für '+CN[p.ff.split(' ')[1]]+(e.live?' · rechnet weiter …':'');tp.append(h);
  e.lines.forEach((l,k)=>{const d=document.createElement('details');if(k===0)d.className='b1';
   const key='cand|'+p.ff+'|'+l.pv[0],W=whyMove(p.ff,l);
   const s=document.createElement('summary');const rk=document.createElement('span');rk.className='rk';rk.textContent=k+1;
@@ -816,7 +818,9 @@ function renderReport(){
 function trainList(){const me=mySide(),out=[];for(let i=1;i<=G.N;i++){if(!isBig(i))continue;if(me&&(G.P[i].w?'w':'b')!==me)continue;out.push(i)}return out}
 
 /* ---------- Navigation ---------- */
-function go(i){stopAP();cur=Math.max(0,Math.min(LN(),i));if(VAR&&cur<VAR.base)VAR=null;render();pump();schedAuto()}
+function go(i){stopAP();cur=Math.max(0,Math.min(LN(),i));if(VAR&&cur<VAR.base)VAR=null;preempt();render();pump();schedAuto()}
+/* läuft gerade eine Rechnung für eine andere Stellung, abbrechen: die angezeigte Stellung hat Vorrang */
+function preempt(){if(!job||!ready||abortJob)return;const P=PL(),f=P[cur]&&P[cur].ff;if(!f||EVS[f]||job===f)return;abortJob=true;try{eng.postMessage('stop')}catch(e){abortJob=false}}
 function jumpErr(dir){const base=VAR?VAR.base+(dir<0?1:0):cur;if(dir>0){for(let i=base+1;i<=G.N;i++)if(isBig(i)){VAR=null;return go(i)}}else{for(let i=Math.min(base-1,G.N);i>=1;i--)if(isBig(i)){VAR=null;return go(i)}}}
 function tab(t){if(t==='training'||t==='partien'){view(t==='training'?'profil':'partien');return}if($('v-analyse').hidden)view('analyse');document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));for(const k of['zug','bericht','zuege'])$('t-'+k).hidden=k!==t;renderReport();if(t==='zuege')render()}
 function view(v,noHash){$('t-heute').hidden=v!=='heute';$('t-coach').hidden=v!=='coach';$('t-lernen').hidden=v!=='lernen';$('v-analyse').hidden=v!=='analyse';$('t-training').hidden=v!=='profil';$('t-partien').hidden=v!=='partien';document.querySelectorAll('.top-nav nav button').forEach(x=>{if(x.dataset.v===v)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});{const a=document.querySelector('.top-nav nav button[aria-current]'),nv=document.querySelector('.top-nav nav');if(a&&nv&&nv.scrollWidth>nv.clientWidth)nv.scrollLeft=Math.max(0,a.offsetLeft-nv.clientWidth/2+a.offsetWidth/2)}
@@ -919,16 +923,18 @@ function prog(){if(!G)return;let n=0;for(let i=0;i<=G.N;i++)if(EV(i,G.P))n++;$('
 const tried={},DEPTH_B=12;let mpv=3,jobB=false,nB=0;
 function nextJob(){const P=PL(),n=LN();for(const i of[cur,cur-1,cur+1])if(i>=0&&i<=n){const e=EV(i),f=P[i].ff;if(!e)return{f,d:DEPTH};if(!e.win&&(e.d<DEPTH||(e.lines&&e.lines.length===1&&e.best))&&!tried[f]&&e.lines&&e.lines.length){tried[f]=1;return{f,d:DEPTH}}}
  for(let i=0;i<=n;i++)if(!EV(i))return{f:P[i].ff,d:DEPTH};for(let i=0;i<=G.N;i++)if(!EV(i,G.P))return{f:G.P[i].ff,d:DEPTH};for(const f of REPQ){if(EVS[f]){REPQ.delete(f);continue}return{f,d:DEPTH}}const b=batchNextFen();return b?{f:b,d:DEPTH_B,m:1}:null}
-function pump(){if(!ready||job||!G)return;const j=nextJob();if(!j)return;job=j.f;jobB=j.m===1;tmp={};const m=j.m||3;if(m!==mpv){mpv=m;eng.postMessage('setoption name MultiPV value '+m)}eng.postMessage('position fen '+j.f);eng.postMessage('go depth '+j.d)}
+function pump(){preempt();if(!ready||job||!G)return;const j=nextJob();if(!j)return;job=j.f;jobB=j.m===1;tmp={};const m=j.m||3;if(m!==mpv){mpv=m;eng.postMessage('setoption name MultiPV value '+m)}eng.postMessage('position fen '+j.f);eng.postMessage('go depth '+j.d)}
 let rT=null;
+function evFrom(f,bm){const sw=f.split(' ')[1]==='w'?1:-1,d0=tmp[1]?tmp[1].d:0;const lines=[1,2,3].map(k=>tmp[k]).filter(t=>t&&(bm!==undefined||t.d>=d0-1)).map(t=>{const o={pv:t.pv};if(t.t==='mate')o.m=t.v*sw;else o.cp=t.v*sw;return o});
+ const e={d:d0,best:bm!==undefined?(bm&&bm!=='(none)'?bm:null):(lines[0]?lines[0].pv[0]:null),lines};if(lines[0]){if(lines[0].m!=null)e.m=lines[0].m;else e.cp=lines[0].cp}else e.cp=0;return e}
 function onLine(l){
  if(l==='uciok'){eng.postMessage('setoption name Hash value 32');eng.postMessage('setoption name MultiPV value 3');eng.postMessage('isready');return}
  if(l==='readyok'){ready=true;pump();return}
  if(!job)return;
- if(l.startsWith('info')&&l.includes(' pv ')&&!/bound/.test(l)){const d=l.match(/ depth (\d+)/),k=l.match(/ multipv (\d+)/),s=l.match(/ score (cp|mate) (-?\d+)/),pv=l.match(/ pv (.+)$/);if(s&&pv)tmp[k?+k[1]:1]={d:+d[1],t:s[1],v:+s[2],pv:pv[1].trim().split(' ')};return}
- if(l.startsWith('bestmove')){const f=job,bm=l.split(' ')[1],sw=f.split(' ')[1]==='w'?1:-1;
-  const lines=[1,2,3].map(k=>tmp[k]).filter(Boolean).map(t=>{const o={pv:t.pv};if(t.t==='mate')o.m=t.v*sw;else o.cp=t.v*sw;return o});
-  const e={d:tmp[1]?tmp[1].d:0,best:bm&&bm!=='(none)'?bm:null,lines};if(lines[0]){if(lines[0].m!=null)e.m=lines[0].m;else e.cp=lines[0].cp}else e.cp=0;
+ if(l.startsWith('info')&&l.includes(' pv ')&&!/bound/.test(l)){const d=l.match(/ depth (\d+)/),k=l.match(/ multipv (\d+)/),s=l.match(/ score (cp|mate) (-?\d+)/),pv=l.match(/ pv (.+)$/);if(s&&pv){tmp[k?+k[1]:1]={d:+d[1],t:s[1],v:+s[2],pv:pv[1].trim().split(' ')};const cf=PL()[cur];if(!abortJob&&cf&&cf.ff===job&&!EVS[job]&&tmp[1]&&tmp[1].d>=6&&(!k||+k[1]===1)&&Date.now()-liveT>140&&!drag&&!sel){liveT=Date.now();LIVE={f:job,e:Object.assign(evFrom(job),{live:true})};drawBar();if(!spoiler())renderTop(cf,LIVE.e)}}return}
+ if(l.startsWith('bestmove')){const f=job,bm=l.split(' ')[1];if(LIVE&&LIVE.f===f)LIVE=null;
+  if(abortJob){abortJob=false;job=null;pump();return}
+  const e=evFrom(f,bm);
   EVS[f]=e;if(IDB.ok)IDB.set('ev',f,e);else ls.set('sfev3',EVS);if(REPQ.has(f)){REPQ.delete(f);repDirty()}job=null;(waiters[f]||[]).forEach(r=>r());delete waiters[f];
   if(jobB&&!PL().some(q=>q.ff===f)){if(++nB%25===0)prog();pump();return}
   const near=PL().some((q,i)=>q.ff===f&&Math.abs(i-cur)<=1);
