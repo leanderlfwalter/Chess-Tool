@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Schach-Analyse</title>
 <!--PWA-->
 <meta name="claude:search" content="Schach-Analyse und Lernwerkzeug: Eine Partie als PGN einfügen und Zug für Zug auf einem Brett mit gezeichneten Staunton-Figuren nachspielen. Stockfish bewertet jede Stellung, ein Spielbericht zeigt die Genauigkeit im Vergleich zum Schnitt, Knöpfe springen zu groben Fehlern, und ein Übungsmodus lässt einen bei den eigenen Fehlern den besseren Zug selbst finden. Claude erklärt Züge in einfacher Sprache. Ähnlich der Partieanalyse von Chess.com oder Lichess.">
@@ -940,6 +940,9 @@ try{eng=new Worker('stockfish-19-lite-single.js');eng.onmessage=e=>onLine(String
 
 /* ---------- Claude ---------- */
 let sample=null;const inClaude=!!(window.claude&&window.claude.use);
+/* Kein Zoomen per Pinch oder Doppeltipp (iOS ignoriert user-scalable=no in Safari) */
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
 const TOUCH=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches),STANDALONE=!!((window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone),IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 async function llm(msgs,onText,big){
  if(sample){const r=await sample(msgs,{cache:false,modelTier:'complex',onText});return r.text}

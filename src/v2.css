@@ -519,3 +519,5 @@ body{padding-bottom:env(safe-area-inset-bottom)}
 .gser{margin:4px 0 0;font-size:13.5px;color:var(--bad)}
 .gsn{font-size:13px;margin:6px 0 0}
 #gsBox .flt input{flex:1;min-width:0}
+html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+input,textarea,select{font-size:max(16px,1em)}

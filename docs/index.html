@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Schach-Analyse</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#EEE9DD">
@@ -1016,6 +1016,8 @@ body{padding-bottom:env(safe-area-inset-bottom)}
 .gser{margin:4px 0 0;font-size:13.5px;color:var(--bad)}
 .gsn{font-size:13px;margin:6px 0 0}
 #gsBox .flt input{flex:1;min-width:0}
+html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+input,textarea,select{font-size:max(16px,1em)}
 
 </style>
 <script src="chess-0.10.3.js"></script>
@@ -1468,6 +1470,9 @@ try{eng=new Worker('stockfish-19-lite-single.js');eng.onmessage=e=>onLine(String
 
 /* ---------- Claude ---------- */
 let sample=null;const inClaude=!!(window.claude&&window.claude.use);
+/* Kein Zoomen per Pinch oder Doppeltipp (iOS ignoriert user-scalable=no in Safari) */
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
 const TOUCH=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches),STANDALONE=!!((window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone),IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 async function llm(msgs,onText,big){
  if(sample){const r=await sample(msgs,{cache:false,modelTier:'complex',onText});return r.text}
