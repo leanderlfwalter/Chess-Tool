@@ -129,7 +129,7 @@ use.b{--f:url(#gb);--s:#0a0a0a;--d:#d8d2c2}
 .view>.card{max-width:1000px;margin:0 auto}
 @media(max-width:600px){.top-nav .brand{display:none}.top-nav nav button{padding:0 10px}}
 </style>
-<header class="top-nav"><div class="in"><span class="brand">Schach-Training</span><nav aria-label="Hauptbereiche"><button data-v="heute">Heute<span class="nb" id="navBadge" hidden></span></button><button data-v="coach">Coach</button><button data-v="analyse" aria-current="page">Analyse</button><button data-v="lernen">Lernen</button><button data-v="profil">Profil</button><button data-v="partien">Partien</button></nav><span class="sp1"></span><button class="btn" id="openPaste">+ Neue Partie</button></div></header>
+<header class="top-nav"><div class="in"><span class="brand">Schach-Training</span><span class="mtitle" id="mTitle">Analyse</span><nav aria-label="Hauptbereiche"><button data-v="heute">Heute<span class="nb" id="navBadge" hidden></span></button><button data-v="coach">Coach</button><button data-v="analyse" aria-current="page">Analyse</button><button data-v="lernen">Lernen</button><button data-v="profil">Profil</button><button data-v="partien">Partien</button></nav><span class="sp1"></span><button class="mpart" id="mPartBtn" data-v="partien">Partien</button><button class="btn" id="openPaste">+ Neue Partie</button></div></header>
 <main id="v-analyse">
 <section aria-label="Brett">
 <div class="bwrap">
@@ -398,6 +398,7 @@ table.ot{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:6px}
 <div class="hgrid">
 <div class="card hpwa" id="hPwa" hidden></div>
 <div class="card hnudge" id="hNudge" hidden></div>
+<div class="card wr-card" id="hSunRev" hidden></div>
 <div class="card hinbox"><div class="hh"><h2>Review</h2><span class="hsy"><span class="mu" id="hSync"></span><button class="hsn" id="hSyncNow" title="Jetzt von Chess.com holen" aria-label="Jetzt von Chess.com holen" hidden>↻</button></span></div><div id="hInbox"></div></div>
 <div class="hside">
 <div class="card hstat"><div class="hrow"><div class="hstreak"><b id="hStreak">0</b><span>Tage Serie</span></div><div class="hweek" id="hWeek"></div></div>
@@ -424,6 +425,7 @@ table.ot{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:6px}
 </div>
 <div id="t-lernen" class="view" hidden>
 <div class="lgrid">
+<section class="card sc-card" id="lScotch"></section>
 <section class="card lsec"><div class="hh"><h2>Eröffnungen</h2><span class="mu" id="lRepMeta"></span></div><p class="mu lsub">Deine Linien aus deinen eigenen Partien. Wo die Engine einen besseren Zug kennt, ist er korrigiert.</p><div id="lRep"></div></section>
 <section class="card lsec"><div class="hh"><h2>Endspiele</h2><span class="mu" id="lEgMeta"></span></div><p class="mu lsub">Gegen perfekte Verteidigung. Jede Lektion schaltet die nächste frei.</p><div id="lEg"></div></section>
 </div>
@@ -493,6 +495,13 @@ table.ot{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:6px}
 <div class="row"><button class="btn" id="doLoad">Analysieren</button><button class="gh" id="loadDemo">Beispielpartie</button><button class="gh" id="closePaste">Abbrechen</button></div>
 </div>
 </div>
+<nav class="mbnav" id="mNav" aria-label="Mobile Navigation">
+<button data-v="heute"><span class="mbi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><span class="mnb" id="mNavBadge" hidden></span></span><span>Heute</span></button>
+<button data-v="coach"><span class="mbi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg></span><span>Coach</span></button>
+<button data-v="analyse" aria-current="page"><span class="mbi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg></span><span>Analyse</span></button>
+<button data-v="lernen"><span class="mbi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6s3-2 10-2 10 2 10 2v13s-3-2-10-2-10 2-10 2V6z"/><path d="M12 4v13"/></svg></span><span>Lernen</span></button>
+<button data-v="profil"><span class="mbi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16"/><path d="M8 15l3.5-4 3 2.5L19 8"/></svg></span><span>Profil</span></button>
+</nav>
 
 <style id="v2">
 /* ===== v2: modernes Design (überschreibt die älteren Regeln) ===== */
@@ -1051,6 +1060,92 @@ html.modal-open,html.modal-open body{overflow:hidden}
  .view>.card{padding:16px}
 }
 
+/* ===== Täglicher Klartext (Coach) ===== */
+.ckl-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:2px}
+.ckl-act{display:inline-flex;align-items:center;gap:6px}
+.ckl-tag{font-size:10.5px;font-weight:700;letter-spacing:.06em;padding:2px 7px;border-radius:999px;background:rgba(201,226,207,.2);color:#C9E2CF}
+.ckl-btn{width:28px;height:28px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:#E4DED2;font-size:15px;display:grid;place-items:center;padding:0}
+.ckl-btn:hover{background:rgba(255,255,255,.16);color:#fff}
+
+/* ===== Native Mobile Navigation (Bottom Tab Bar + Minimal Top Bar) ===== */
+.mbnav,.mtitle,.mpart{display:none}
+@media(max-width:760px){
+ .top-nav{padding:calc(6px + env(safe-area-inset-top)) 10px 0}
+ .top-nav .in{padding:6px 8px 6px 10px;gap:8px;min-height:48px}
+ .top-nav .brand{display:flex!important;font-size:0!important;margin:0!important;gap:0!important}
+ .top-nav nav{display:none!important}
+ .top-nav .sp1{display:block!important;flex:1}
+ .mtitle{display:block;font-family:var(--serif);font-weight:500;font-size:20px;letter-spacing:-.01em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .mpart{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line2);background:var(--card2);color:var(--ink);font-size:13px;font-weight:600;white-space:nowrap}
+ .mpart[aria-current=page]{background:var(--accT);border-color:rgba(78,154,114,.4);color:var(--accD)}
+ .top-nav .btn{font-size:0;width:36px;min-height:36px;padding:0;flex:none;display:grid;place-items:center}
+ .top-nav .btn::before{content:"+";font-size:20px;font-weight:500;line-height:1}
+ .mbnav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:28;background:rgba(251,248,241,.92);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);border-top:1px solid var(--line);box-shadow:0 -4px 20px -10px rgba(74,60,36,.16);padding:5px 6px calc(5px + env(safe-area-inset-bottom));transform:translateZ(0)}
+ .mbnav button{border:0;background:transparent;display:grid;justify-items:center;align-content:center;gap:2px;padding:4px 2px;min-height:48px;border-radius:12px;color:var(--mute);font-size:11px;font-weight:500;line-height:1.1}
+ .mbnav .mbi{position:relative;display:grid;place-items:center;width:44px;height:28px;border-radius:999px;transition:background-color .18s var(--ease),color .18s var(--ease)}
+ .mbnav svg{width:20px;height:20px;display:block}
+ .mbnav button[aria-current=page]{color:var(--accD);font-weight:650}
+ .mbnav button[aria-current=page] .mbi{background:var(--accT);color:var(--accD)}
+ .mnb{position:absolute;top:-2px;right:4px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--c-mist);color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center;line-height:1;box-shadow:0 0 0 2px var(--card)}
+ main{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+ .view{padding:14px 10px calc(92px + env(safe-area-inset-bottom))}
+ .vpill{bottom:calc(76px + env(safe-area-inset-bottom))}
+ .toast{bottom:calc(82px + env(safe-area-inset-bottom))}
+}
+
+/* ===== Schottische Partie (Scotch Game) Trainer ===== */
+.sc-card{grid-column:1/-1;display:grid;gap:12px;border-color:rgba(78,154,114,.28)!important;background:linear-gradient(180deg,rgba(226,238,227,.32),transparent 110px),var(--card)!important}
+.sc-hd{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.sc-hd h2{font-size:23px}
+.sc-hd .mu{font-size:13.5px;display:block;margin-top:2px}
+.sc-warn{padding:10px 12px;border-radius:12px;background:#FBF1E8;border:1px solid rgba(217,122,61,.24);color:#6E3810;font-size:13.5px;line-height:1.48}
+.sc-warn code{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;background:rgba(110,56,16,.09);padding:1px 5px;border-radius:6px;font-weight:600}
+.sc-tabs{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sc-tabs button{border:1px solid var(--line2);background:var(--card2);color:var(--mute);border-radius:999px;min-height:34px;padding:0 13px;font-size:13.5px;font-weight:500}
+.sc-tabs button.on{background:var(--ink);border-color:var(--ink);color:#FBF8F1}
+.sc-stat{margin-left:auto;font-size:13px;font-weight:600;color:var(--accD);background:var(--accT);padding:4px 10px;border-radius:999px}
+.sc-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sc-item{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card2);display:grid;gap:8px;align-content:space-between}
+.sc-moves{font-size:13.5px;line-height:1.55;color:var(--mute);font-variant-numeric:tabular-nums;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+.sc-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.sc-meta{font-size:12.5px;color:var(--mute);font-variant-numeric:tabular-nums}
+.sc-foot .btn,.sc-foot .gh{min-height:34px;font-size:13.5px;padding:0 13px}
+@media(max-width:760px){.sc-list{grid-template-columns:1fr}.sc-stat{margin-left:0}}
+
+/* ===== Sonntagabend: Wochenrückblick & Archiv ===== */
+.wr-card{grid-column:1/-1;display:grid;gap:12px;border-color:rgba(78,154,114,.32)!important;background:linear-gradient(180deg,rgba(226,238,227,.38),transparent 120px),var(--card)!important}
+.wr-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.wr-k{display:block;font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--accD);margin-bottom:2px}
+.wr-hd h2{font-size:23px;line-height:1.15}
+.wr-verdict{font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;white-space:nowrap}
+.wr-verdict.up{background:var(--accT);color:var(--accD)}
+.wr-verdict.down{background:#F8E9E4;color:var(--bad)}
+.wr-verdict.flat,.wr-verdict.few{background:var(--soft);color:var(--mute)}
+.wr-hl{margin:0;font-size:15px;line-height:1.45;font-weight:500;color:var(--ink)}
+.wr-ai{margin:0;padding:10px 12px;border-radius:12px;background:#2A2722;color:#F3EFE6;font-size:14px;line-height:1.5}
+.wr-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.wr-grid>div{display:grid;gap:2px;align-content:start;padding:10px 11px;border-radius:12px;background:var(--card2);border:1px solid var(--line)}
+.wr-grid small{font-size:12px;color:var(--mute)}
+.wr-grid b{font-size:18px;font-weight:650;font-variant-numeric:tabular-nums;line-height:1.2}
+.wr-grid span{font-size:12px;color:var(--mute)}
+.wr-grid .gd{color:var(--good);font-weight:600}.wr-grid .bd{color:var(--bad);font-weight:600}
+.wr-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.wr-col{padding:11px 13px;border-radius:12px;display:grid;gap:4px}
+.wr-col small{font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.wr-col p{margin:0;font-size:14px;line-height:1.45}
+.wr-col.okc{background:#EEF4EC;border:1px solid rgba(78,154,114,.24)}.wr-col.okc small{color:var(--accD)}
+.wr-col.fcc{background:#FBF1E8;border:1px solid rgba(217,122,61,.25)}.wr-col.fcc small{color:#9A4B16}
+.wr-nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.wr-nav .btn{margin-left:auto;min-height:36px;font-size:14px}
+.wr-nav .gh{min-height:36px;font-size:13.5px;padding:0 12px}
+.wr-open{min-height:32px;font-size:13px;padding:0 11px}
+@media(max-width:760px){
+ .wr-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .wr-grid>div:last-child{grid-column:1/-1}
+ .wr-cols{grid-template-columns:1fr}
+ .wr-nav .btn{margin-left:0}
+}
+
 </style>
 <script src="chess-0.10.3.js"></script>
 <script>
@@ -1065,7 +1160,7 @@ const COL={e:'#2F6A92',e2:'#93B5CC',g:'#2E7D4F',h2:'#7A5FB5',h3:'#C0843A'};let H
 const DEPTH=15;
 const $=id=>document.getElementById(id);
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(SYNCK.has(k))gsSoon()}};
-const SYNCK=new Set(['srs','eg','days','bestStreak','dailyDay','focusDay','learnDay','xp','mot','coach','cvd','cchat']);
+const SYNCK=new Set(['srs','eg','days','bestStreak','dailyDay','focusDay','learnDay','xp','mot','coach','cvd','cchat','scotch','wrev']);
 let G=null,cur=0,flip=false,VAR=null,VARS=[],AP=null,sel=null,targets=[];
 const IDB={db:null,ok:true,
  open(){if(this.db)return Promise.resolve(this.db);return new Promise((res,rej)=>{try{const r=indexedDB.open('chesstool',1);r.onupgradeneeded=()=>{const d=r.result;for(const st of['ev','games'])if(!d.objectStoreNames.contains(st))d.createObjectStore(st)};r.onsuccess=()=>{this.db=r.result;res(this.db)};r.onerror=()=>{this.ok=false;rej(r.error)}}catch(e){this.ok=false;rej(e)}})},
@@ -1386,9 +1481,12 @@ function go(i){stopAP();cur=Math.max(0,Math.min(LN(),i));if(VAR&&cur<VAR.base)VA
 function preempt(){if(!job||!ready||abortJob)return;const P=PL(),f=P[cur]&&P[cur].ff;if(!f||EVS[f]||job===f)return;abortJob=true;try{eng.postMessage('stop')}catch(e){abortJob=false}}
 function jumpErr(dir){const base=VAR?VAR.base+(dir<0?1:0):cur;if(dir>0){for(let i=base+1;i<=G.N;i++)if(isBig(i)){VAR=null;return go(i)}}else{for(let i=Math.min(base-1,G.N);i>=1;i--)if(isBig(i)){VAR=null;return go(i)}}}
 function tab(t){if(t==='training'||t==='partien'){view(t==='training'?'profil':'partien');return}if($('v-analyse').hidden)view('analyse');document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));for(const k of['zug','bericht','zuege'])$('t-'+k).hidden=k!==t;renderReport();if(t==='zuege')render()}
-function view(v,noHash){$('t-heute').hidden=v!=='heute';$('t-coach').hidden=v!=='coach';$('t-lernen').hidden=v!=='lernen';$('v-analyse').hidden=v!=='analyse';$('t-training').hidden=v!=='profil';$('t-partien').hidden=v!=='partien';document.querySelectorAll('.top-nav nav button').forEach(x=>{if(x.dataset.v===v)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});{const a=document.querySelector('.top-nav nav button[aria-current]'),nv=document.querySelector('.top-nav nav');if(a&&nv&&nv.scrollWidth>nv.clientWidth){const tx=Math.max(0,a.offsetLeft-nv.clientWidth/2+a.offsetWidth/2);try{nv.scrollTo({left:tx,behavior:'smooth'})}catch(e){nv.scrollLeft=tx}}}
+const VLABELS={heute:'Heute',coach:'Coach',analyse:'Analyse',lernen:'Lernen',profil:'Profil',partien:'Partien'};
+function view(v,noHash){$('t-heute').hidden=v!=='heute';$('t-coach').hidden=v!=='coach';$('t-lernen').hidden=v!=='lernen';$('v-analyse').hidden=v!=='analyse';$('t-training').hidden=v!=='profil';$('t-partien').hidden=v!=='partien';document.querySelectorAll('.top-nav nav button,#mNav button,#mPartBtn').forEach(x=>{if(x.dataset.v===v)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});if($('mTitle'))$('mTitle').textContent=VLABELS[v]||'Schach';{const a=document.querySelector('.top-nav nav button[aria-current]'),nv=document.querySelector('.top-nav nav');if(a&&nv&&nv.scrollWidth>nv.clientWidth){const tx=Math.max(0,a.offsetLeft-nv.clientWidth/2+a.offsetWidth/2);try{nv.scrollTo({left:tx,behavior:'smooth'})}catch(e){nv.scrollLeft=tx}}}
  if(!noHash){try{history.replaceState(null,'',v==='analyse'?location.pathname:'#'+v)}catch(e){}}if(v==='profil')renderTraining();if(v==='partien')renderGames();if(v==='heute'){renderHeute();maybeSync()}if(v==='lernen')renderLernen();if(v==='coach')renderCoach();if(v==='analyse'){render();drawGraph()}window.scrollTo(0,0)}
 document.querySelector('.top-nav nav').addEventListener('click',e=>{const x=e.target.closest('button');if(x)view(x.dataset.v)});
+if($('mNav'))$('mNav').addEventListener('click',e=>{const x=e.target.closest('button');if(x)view(x.dataset.v)});
+if($('mPartBtn'))$('mPartBtn').addEventListener('click',()=>view('partien'));
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);view(h==='profil'||h==='partien'||h==='heute'||h==='lernen'||h==='coach'?h:'analyse',true)});
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)tab(b.dataset.t)});
 $('moves').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v!=null){const v=VARS[+b.dataset.v];if(!v)return;if(v!==VAR)v.ret=VAR?VAR.ret:cur;VAR=v;go(+b.dataset.k)}else{VAR=null;go(+b.dataset.i)}});
@@ -1811,10 +1909,10 @@ function routineOn(){return ls.get('routine',true)}
 function leavePZ(){if(!PZ)return null;const b=PZ.back,from=PZ.from;PZ=null;VAR=b.VAR;flip=b.flip;cur=Math.min(b.cur,LN());return from}
 function startPuzzles(items,kind,opt){if(!items.length)return;PZ=Object.assign({items,k:0,score:0,kind,back:PZ?PZ.back:{cur,VAR,flip}},opt||{});VAR=null;tab('zug');setupPuzzle();window.scrollTo(0,0)}
 async function setupPuzzle(){
- const it=PZ.items[PZ.k];Object.assign(PZ,{state:'load',tries:0,hint:false,last:null,msg:null,step:0,scanSel:new Set(),scanShow:null});
+ const it=PZ.items[PZ.k];Object.assign(PZ,{state:'load',tries:0,hint:false,last:null,msg:null,step:0,stepNote:null,wrongWhy:null,scanSel:new Set(),scanShow:null});
  const pz=PZ;if(it.src==='lichess'&&!it.fen){render();try{await loadLichess(it)}catch(e){if(PZ!==pz)return;PZ.state='err';PZ.msg='Diese Lichess-Aufgabe konnte gerade nicht geladen werden. Weiter mit der nächsten.';render();return}if(PZ!==pz)return}
  const c=new Chess(it.fen),pre=it.pre;PZ.line=[{ff:it.fen,fen:it.fen.split(' ')[0],san:'',fr:it.fr||null,to:it.to||null,w:it.fen.split(' ')[1]==='b',n:0}];
- flip=it.fen.split(' ')[1]==='b';cur=0;PZ.state=(routineOn()||PZ.forceRoutine)&&PZ.kind!=='review'&&it.src!=='line'?'scan1':'ask';render();pump()}
+ flip=it.fen.split(' ')[1]==='b';cur=0;PZ.state=(routineOn()||PZ.forceRoutine)&&PZ.kind!=='review'&&it.src!=='line'&&it.src!=='scotch'?'scan1':'ask';render();pump()}
 async function loadLichess(it){
  const r=await fetch('https://lichess.org/api/puzzle/next?angle='+encodeURIComponent(it.theme)+'&difficulty='+(it.diff||'easier'),{headers:{Accept:'application/json'}});if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();
  const toks=j.game.pgn.replace(/\d+\.+/g,' ').trim().split(/\s+/);const c=new Chess();let last=null;
@@ -1826,12 +1924,15 @@ function puzzleAttempt(from,to){
  const it=PZ.items[PZ.k],p=PZ.line[cur],c=new Chess(p.ff),pre=p.ff.split(' '),mv=c.move({from,to,promotion:'q'});if(!mv){render();return}
  const u=mv.from+mv.to+(mv.promotion||'');let ok;
  if(isSeq(it)){ok=u===it.sol[PZ.step]||(it.src==='lichess'&&c.in_checkmate())}else ok=(it.good||[]).includes(u)||goodMoves(cur).includes(u);
- if(!ok){PZ.tries++;PZ.state='wrong';PZ.last=mv.san;if(PZ.tries>=2)PZ.hint=true;render();return}
+ if(it.src==='scotch')scotchRecord(it.id,ok,false,false);
+ if(!ok){PZ.tries++;PZ.state='wrong';PZ.last=mv.san;PZ.wrongWhy=it.src==='scotch'&&it.avoid&&(it.avoid[u]||it.avoid[mv.san])||null;if(PZ.tries>=2)PZ.hint=true;render();return}
+ const curStep=PZ.step;PZ.wrongWhy=null;PZ.stepNote=it.src==='scotch'&&it.why&&it.why[curStep]?mv.san+': '+it.why[curStep]:null;
  PZ.line=PZ.line.slice(0,cur+1).concat([pzPly(c,mv,pre)]);cur++;PZ.last=mv.san;
- if(isSeq(it)){PZ.step++;if(PZ.step<it.sol.length&&!c.in_checkmate()){const r=it.sol[PZ.step];const pre2=c.fen().split(' ');const m2=c.move({from:r.slice(0,2),to:r.slice(2,4),promotion:r[4]||'q'});PZ.step++;render();setTimeout(()=>{if(!PZ)return;PZ.line.push(pzPly(c,m2,pre2));cur++;PZ.state=PZ.step>=it.sol.length?'right':'ask';if(PZ.state==='right')finishPz(true);render();pump()},450);return}}
+ if(isSeq(it)){PZ.step++;if(PZ.step<it.sol.length&&!c.in_checkmate()){const r=it.sol[PZ.step];const pre2=c.fen().split(' ');const m2=c.move({from:r.slice(0,2),to:r.slice(2,4),promotion:r[4]||'q'});PZ.step++;render();setTimeout(()=>{if(!PZ)return;PZ.line.push(pzPly(c,m2,pre2));cur++;PZ.state=PZ.step>=it.sol.length?'right':'ask';if(PZ.state==='right')finishPz(true);render();pump()},420);return}}
  PZ.state='right';finishPz(true);render();pump()}
-function finishPz(ok){const it=PZ.items[PZ.k];const first=ok&&!PZ.tries;if(first)PZ.score++;if(it.src!=='lichess')SRS.rate(it.id,first);
- if(it.src==='line'){addXP(first?15:5);setDay('learnDay');if(PZ.focus)setDay('focusDay')}else{motHit(it.tag,first);addXP(first?(it.src==='lichess'?8:10):ok?3:0)}}
+function finishPz(ok){const it=PZ.items[PZ.k];const first=ok&&!PZ.tries;if(first)PZ.score++;if(it.src!=='lichess'&&it.src!=='scotch')SRS.rate(it.id,first);
+ if(it.src==='scotch'){scotchRecord(it.id,null,true,first);addXP(first?12:5);markDay();setDay('learnDay');if(PZ.focus)setDay('focusDay')}
+ else if(it.src==='line'){addXP(first?15:5);setDay('learnDay');if(PZ.focus)setDay('focusDay')}else{motHit(it.tag,first);addXP(first?(it.src==='lichess'?8:10):ok?3:0)}}
 function pzSpoiler(){return PZ&&/^(scan1|scan2|ask|wrong|load|play|wait|oops)$/.test(PZ.state)}
 function scanTarget(){const p=PZ.line[cur],stm=p.ff.split(' ')[1];return PZ.state==='scan1'?enPrise(p.ff,stm):enPrise(p.ff,stm==='w'?'b':'w')}
 function scanDone(){const want=new Set(scanTarget()),got=PZ.scanSel;const missed=[...want].filter(s=>!got.has(s)),wrong=[...got].filter(s=>!want.has(s));
@@ -1848,17 +1949,18 @@ function renderPZ(){
  if(PZ.done&&PZ.kind==='daily'){dailyDone();return}
  if(PZ.done&&PZ.kind==='focus'){focusDone();return}
  if(PZ.done){$('pzTitle').textContent='Training fertig';m.textContent=`${PZ.score} von ${n} Aufgaben beim ersten Versuch gelöst.`+(PZ.score<n?' Falsch gelöste eigene Fehler kommen bald wieder dran.':' Stark!');$('pzEnd').textContent='Schließen';$('pzSrc').textContent='';return}
- $('pzEnd').textContent='Beenden';$('pzTitle').textContent=PZ.kind==='rep'?'Eröffnung üben':PZ.kind==='review'?'Review · Moment '+(PZ.k+1)+' von '+n:PZ.kind==='daily'?'Tagestraining · '+(PZ.k+1)+' von '+n:'Aufgabe '+(PZ.k+1)+' von '+n;
- $('pzSrc').textContent=it.src==='line'?`Dein Repertoire · ${it.side==='w'?'Weiß':'Schwarz'}${it.name?' · '+it.name:''}`:it.src==='lichess'?`Lichess-Aufgabe · ${TAGS[it.tag]?TAGS[it.tag].n:it.theme}${it.rating?' · Wertung '+it.rating:''}`:`Aus deiner Partie ${it.game||''} · ${it.mv||''}`;
+ $('pzEnd').textContent='Beenden';$('pzTitle').textContent=PZ.kind==='scotch'?'Schottische Partie · Drill':PZ.kind==='rep'?'Eröffnung üben':PZ.kind==='review'?'Review · Moment '+(PZ.k+1)+' von '+n:PZ.kind==='daily'?'Tagestraining · '+(PZ.k+1)+' von '+n:'Aufgabe '+(PZ.k+1)+' von '+n;
+ $('pzSrc').textContent=it.src==='scotch'?`Schottische Partie · ${it.side==='w'?'Weiß':'Schwarz'} · ${it.name}`:it.src==='line'?`Dein Repertoire · ${it.side==='w'?'Weiß':'Schwarz'}${it.name?' · '+it.name:''}`:it.src==='lichess'?`Lichess-Aufgabe · ${TAGS[it.tag]?TAGS[it.tag].n:it.theme}${it.rating?' · Wertung '+it.rating:''}`:`Aus deiner Partie ${it.game||''} · ${it.mv||''}`;
  const side=PZ.line&&PZ.line[0].ff.split(' ')[1]==='w'?'Weiß':'Schwarz';
  if(PZ.state==='load'){m.textContent='Aufgabe wird geladen …';return}
  if(PZ.state==='err'){m.textContent=PZ.msg;show('pzNext',1);return}
  const add=(t,cls)=>{const p=document.createElement('p');p.style.margin='6px 0 0';if(cls)p.className=cls;p.textContent=t;m.append(p);return p};
  if(PZ.scanMsg&&(PZ.state==='scan2'||PZ.state==='ask')){add((PZ.scanOk?'✓ ':'✗ ')+PZ.scanMsg,PZ.scanOk?'ok':'no')}
  if(PZ.state==='scan1'||PZ.state==='scan2'){add(PZ.state==='scan1'?`Denk-Routine 1/2: Welche deiner Figuren (${side}) sind bedroht, also angegriffen und nicht ausreichend gedeckt? Tippe sie an, dann „Fertig“.`:`Denk-Routine 2/2: Welche Figuren des Gegners kannst du gewinnen? Tippe sie an, dann „Fertig“.`);show('pzDone',1);show('pzNone',1);return}
- if(PZ.state==='ask'||PZ.state==='wrong'){$('pzSol').textContent=it.src==='line'?'Zug zeigen':'Lösung zeigen';if(it.src==='line'){add(`Spiel deinen nächsten Zug als ${it.side==='w'?'Weiß':'Schwarz'}.`);if(it.fix&&PZ.step===it.fix.step)add(`Achtung: Hier hast du bisher meist ${it.fix.played} gespielt (${it.fix.n}×). Es gibt einen besseren Zug.`,'warnp')}else add(it.src==='lichess'?`Finde den besten Zug für ${side}${PZ.step?' (weiter)':''}.`:`In der Partie kam hier ${it.played}, ein ${CL[it.cls]?CL[it.cls][0]:'Fehler'}. Finde einen besseren Zug für ${side}.`);
-  if(PZ.state==='wrong'){const p=add('');const b=document.createElement('span');b.className='no';b.textContent='Nicht ganz. ';p.append(b,`${PZ.last} ist `+(it.src==='line'?'nicht dein Repertoire-Zug.':'nicht die Lösung.')+(PZ.hint?' Tipp: Die blau markierte Figur ist die richtige.':' Versuch es noch einmal.'))}
+ if(PZ.state==='ask'||PZ.state==='wrong'){$('pzSol').textContent=(it.src==='line'||it.src==='scotch')?'Zug zeigen':'Lösung zeigen';if(it.src==='scotch'){if(PZ.stepNote)add('✓ '+PZ.stepNote,'ok');else add(`Spiel den nächsten Zug als ${it.side==='w'?'Weiß':'Schwarz'} (${it.sub}).`)}else if(it.src==='line'){add(`Spiel deinen nächsten Zug als ${it.side==='w'?'Weiß':'Schwarz'}.`);if(it.fix&&PZ.step===it.fix.step)add(`Achtung: Hier hast du bisher meist ${it.fix.played} gespielt (${it.fix.n}×). Es gibt einen besseren Zug.`,'warnp')}else add(it.src==='lichess'?`Finde den besten Zug für ${side}${PZ.step?' (weiter)':''}.`:`In der Partie kam hier ${it.played}, ein ${CL[it.cls]?CL[it.cls][0]:'Fehler'}. Finde einen besseren Zug für ${side}.`);
+  if(PZ.state==='wrong'){const p=add('');const b=document.createElement('span');b.className='no';b.textContent='Nicht ganz. ';p.append(b,PZ.wrongWhy||(`${PZ.last} ist `+(it.src==='scotch'?'nicht der Plan dieser Variante.':it.src==='line'?'nicht dein Repertoire-Zug.':'nicht die Lösung.')+(PZ.hint?' Tipp: Die blau markierte Figur ist die richtige.':' Versuch es noch einmal.')));if(it.src==='scotch'&&it.why&&it.why[PZ.step]&&PZ.hint)add('Idee: '+it.why[PZ.step],'mu')}
   show('pzHint',!PZ.hint);show('pzSol',1);return}
+ if(PZ.state==='right'&&it.src==='scotch'){const st=scotchStats()[it.id]||{reps:1,clean:0,ok:0,tot:0};const acc=st.tot?Math.round(st.ok/st.tot*100):100;const p=add('');const s=document.createElement('span');s.className='ok';s.textContent=PZ.tries?'Linie durchgespielt. ':'Linie sitzt ✓ ';p.append(s,numbered(it.fen,toSan(it.fen,it.sol,it.sol.length)));if(PZ.stepNote)add('Letzter Zug: '+PZ.stepNote,'mu');add(`Durchgänge: ${st.reps} · fehlerfrei: ${st.clean} · Genauigkeit: ${acc} %`,'mu');show('egRe',1);$('egRe').textContent='Nochmal üben';if(PZ.k<n-1){show('pzNext',1);$('pzNext').textContent='Nächste Variante'}show('pzMore',1);$('pzMore').textContent='Zufalls-Drill';$('pzEnd').textContent='Zurück zu Lernen';return}
  if(PZ.state==='right'&&it.src==='line'){const p=add('');const s=document.createElement('span');s.className='ok';s.textContent=PZ.tries?'Linie durchgespielt. ':'Linie sitzt ✓ ';p.append(s,numbered(it.fen,toSan(it.fen,it.sol,it.sol.length)));if(PZ.kind==='rep'&&!PZ.marked){PZ.marked=1;markDay()}const lv=repLevel(it.id);if(PZ.tries)add('Mit Fehlern: Die Linie kommt heute noch einmal.','mu');else if(!lv.due)add('Nächste Wiederholung '+lv.txt.replace(/^Wieder /,'')+'.','mu')}
  else if(PZ.state==='right'){const p=add('');const s=document.createElement('span');s.className='ok';s.textContent='Richtig! ';p.append(s,it.src==='lichess'?'Aufgabe gelöst.':`${PZ.last} ist einer der besten Züge. In der Partie kam ${it.played}.`)}
  if(PZ.state==='solved'){add(it.src==='lichess'?'Lösung: '+numbered(it.fen,toSan(it.fen,it.sol,it.sol.length))+'.':`Lösung: ${toSan(it.fen,[it.best],1)[0]||'?'} (blauer Pfeil). In der Partie kam ${it.played}.`)}
@@ -1870,11 +1972,11 @@ function renderPZ(){
  show('pzNext',1);$('pzNext').textContent=PZ.k>=n-1?'Ergebnis':'Nächste Aufgabe'}
 $('pzDone').onclick=()=>{if(PZ)scanDone()};$('pzNone').onclick=()=>{if(PZ){PZ.scanSel=new Set();scanDone()}};
 $('pzHint').onclick=()=>{if(!PZ)return;if(PZ.kind==='eg'){const b=egBetter(PZ.tb);if(!b)return;PZ.hintU=b.uci;PZ.hints++}if(PZ.kind==='conv'){const e=EV(cur,PZ.line);if(!e||!e.best)return;PZ.hintU=e.best;PZ.hints++}PZ.hint=true;render()};
-$('pzSol').onclick=()=>{if(!PZ)return;const it=PZ.items[PZ.k];if(it.src==='line'&&PZ.step<it.sol.length){const u=it.sol[PZ.step];PZ.tries++;PZ.hint=false;PZ.state='ask';puzzleAttempt(u.slice(0,2),u.slice(2,4));return}PZ.state='solved';PZ.tries++;if(it.src!=='lichess')SRS.rate(it.id,false);render()};
+$('pzSol').onclick=()=>{if(!PZ)return;const it=PZ.items[PZ.k];if((it.src==='line'||it.src==='scotch')&&PZ.step<it.sol.length){const u=it.sol[PZ.step];PZ.tries++;PZ.hint=false;PZ.state='ask';puzzleAttempt(u.slice(0,2),u.slice(2,4));return}PZ.state='solved';PZ.tries++;if(it.src!=='lichess'&&it.src!=='scotch')SRS.rate(it.id,false);render()};
 $('pzNext').onclick=()=>{if(!PZ)return;if(PZ.k>=PZ.items.length-1){PZ.done=true;render();return}PZ.k++;setupPuzzle()};
 $('pzEnd').onclick=()=>{if(!PZ)return;const from=leavePZ();render();renderTraining();if(from)view(from)};
-$('egUndo').onclick=()=>{if(PZ&&PZ.kind==='conv')cvUndo();else egUndo()};$('egRe').onclick=()=>{if(PZ&&PZ.kind==='eg')egReset();else if(PZ&&PZ.kind==='conv')cvReset()};$('egNext').onclick=()=>{if(PZ&&PZ.kind==='eg'&&EGL[PZ.les+1]){const fr=PZ.from;startEG(PZ.les+1);PZ.from=fr}else if(PZ&&PZ.kind==='conv'&&PZ.k<PZ.items.length-1){PZ.k++;cvReset()}};
-$('pzMore').onclick=()=>{if(!PZ)return;const rid=PZ.rid,L=inbox().filter(x=>x.id!==rid&&x.sum&&x.sum.v===SUMV);leavePZ();for(const r of L)if(startReview(r))return;render();view('heute')};
+$('egUndo').onclick=()=>{if(PZ&&PZ.kind==='conv')cvUndo();else egUndo()};$('egRe').onclick=()=>{if(PZ&&PZ.kind==='eg')egReset();else if(PZ&&PZ.kind==='conv')cvReset();else if(PZ&&PZ.kind==='scotch')setupPuzzle()};$('egNext').onclick=()=>{if(PZ&&PZ.kind==='eg'&&EGL[PZ.les+1]){const fr=PZ.from;startEG(PZ.les+1);PZ.from=fr}else if(PZ&&PZ.kind==='conv'&&PZ.k<PZ.items.length-1){PZ.k++;cvReset()}};
+$('pzMore').onclick=()=>{if(!PZ)return;if(PZ.kind==='scotch'){startScotchShuffle(PZ.scSide||'all');return}const rid=PZ.rid,L=inbox().filter(x=>x.id!==rid&&x.sum&&x.sum.v===SUMV);leavePZ();for(const r of L)if(startReview(r))return;render();view('heute')};
 $('ccForm').onsubmit=e=>{e.preventDefault();askCoach($('ccIn').value)};$('ccClear').onclick=()=>{ls.set('cchat',[]);renderChat()};
 $('pzOpen').onclick=()=>{if(!PZ||!PZ.rid)return;const r=Store.games.find(x=>x.id===PZ.rid),gi=PZ.items[0]&&PZ.items[0].gi;leavePZ();if(r)openRec(r,gi);else{render();view('heute')}};
 /* ================= Heute: Review-Inbox, Balance, Tagestraining ================= */
@@ -1915,7 +2017,7 @@ function dailyDone(){const n=PZ.items.length,ok=PZ.items.filter(x=>x.fen).length
  $('pzTitle').textContent='Tagestraining fertig ✓';if(!PZ.marked){PZ.marked=1;ls.set('dailyDay',dayKey(Date.now()));markDay();addXP(30);renderHeute()}
  const s=streakInfo();$('pzMsg').textContent=`${PZ.score} von ${ok} beim ersten Versuch. +30 XP. 🔥 Serie: ${s.n} ${s.n===1?'Tag':'Tage'}.`;$('pzEnd').hidden=false;$('pzEnd').textContent='Zu Heute'}
 function toast(t){let el=$('toast');if(!el){el=document.createElement('div');el.id='toast';el.className='toast';el.setAttribute('role','status');document.body.append(el)}el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),2600)}
-function updBadge(){const n=inbox().length,b=$('navBadge');b.hidden=!n;b.textContent=n}
+function updBadge(){const n=inbox().length;for(const id of['navBadge','mNavBadge']){const b=$(id);if(b){b.hidden=!n;b.textContent=n}}}
 let SYNCING=false;function maybeSync(force){const u=ls.get('ccUser','');if(inClaude||!u||!Store.ready||SYNCING)return;const now=Date.now(),gap=force?60e3:5*60e3;if(now-ls.get('lastSync',0)<gap||now-ls.get('lastTry',0)<gap)return;ls.set('lastTry',now);SYNCING=true;SYNCING=true;renderHeute();Promise.resolve(syncChessCom(u,'30',true)).finally(()=>{SYNCING=false;renderHeute()})}
 function openRec(r,gi){const ng=buildGame(r.pgn);if(!ng)return;if(r.me)ls.set('me',r.me);ng.sum=r.sum||null;setGame(ng);view('analyse');tab('zug');if(gi)go(gi)}
 function fmtWhen(t){const d=new Date(t),td=dayKey(Date.now()),k=dayKey(t),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');return k===td?'heute '+hm:k===dayKey(dayBack(1))?'gestern '+hm:d.toLocaleDateString('de-DE',{day:'numeric',month:'numeric'})+' '+hm}
@@ -1948,14 +2050,14 @@ function renderHeute(){if(!Store.ready||!$('t-heute'))return;updBadge();if($('t-
  const sb=mk('button',dd?'gh':'btn',dd?'Noch einmal trainieren':'Training starten · ca. 10 Min');sb.onclick=startDaily;sb.disabled=!d.own.length&&!d.lich.length&&!d.rep;dl.append(sb);
  if(T){const th=mk('details','htheo');th.open=!dd;const su=mk('summary',null,'Theorie heute: '+T.n);th.append(su,mk('p',null,T.t),(()=>{const p=mk('p');p.append(mk('b',null,'So vermeidest du es: '),T.how);return p})());if(T.wiki){const a=mk('a',null,'Mehr dazu (Wikipedia)');a.href=T.wiki;a.target='_blank';a.rel='noopener';th.append(a)}dl.append(th)}
  /* Sync-Status */
- renderWeekly();
+ renderWeekly();renderSunRev();
  const ls0=ls.get('lastSync',0);$('hSync').textContent=inClaude?'':SYNCING?'holt Partien …':ls0?'Chess.com: '+fmtWhen(ls0):'';$('hSyncNow').hidden=inClaude||!ls.get('ccUser','');$('hSyncNow').disabled=SYNCING;renderPwaHint()}
 /* nur für automatische Tests */
-function __dbg(){return{Store,G,PZ,SRS,updateSaved,dedupeGames,egMove,EGL,REPQ,EVS,cvMove,askCoach,exportProgress,importProgress,gsSync,GS}}
+function __dbg(){return{Store,G,PZ,SRS,updateSaved,dedupeGames,egMove,EGL,REPQ,EVS,cvMove,askCoach,exportProgress,importProgress,gsSync,GS,dailyKlartext,SCOTCH_LINES,startScotch,scotchStats,weekSummary,isoWeekInfo,isSundayEvening,renderSunRev}}
 function lichessSet(tag,n){const T=TAGS[tag];return Array.from({length:n},()=>({src:'lichess',theme:T?T.slug:tag,tag,diff:'easiest'}))}
 
 /* ================= Lernen: Eröffnungs-Repertoire aus eigenen Partien ================= */
-const isSeq=it=>!!it&&(it.src==='lichess'||it.src==='line');
+const isSeq=it=>!!it&&(it.src==='lichess'||it.src==='line'||it.src==='scotch');
 const SFEN='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const FENC=new Map(),REPQ=new Set();let REPT=null,REPC=null,repTm=null;
 function repDirty(){REPC=null;clearTimeout(repTm);repTm=setTimeout(()=>{renderLernen();renderHeute();renderCoach()},500)}
@@ -2025,7 +2127,84 @@ function repItem(L){const k=L.side==='w'?0:1;return{src:'line',id:L.id,fen:k?L.p
 function repLevel(id){const s=SRS.map[id];if(!s)return{lv:0,due:true,n:0,txt:'Neu'};const lv=s.iv>=30?5:s.iv>=14?4:s.iv>=7?3:s.iv>=3?2:s.iv>=1?1:0,due=!s.due||s.due<=Date.now(),ms=(s.due||0)-Date.now(),d=Math.max(1,Math.round(ms/DAYMS));return{lv,due,n:s.n,txt:due?'Fällig':ms<DAYMS*0.75?'Heute noch einmal':'Wieder in '+d+(d===1?' Tag':' Tagen')}}
 function repDue(){try{const L=repLines();const x=L&&L.find(l=>repLevel(l.id).due);return x?repItem(x):null}catch(e){return null}}
 function moveNo(p){const f=p.ff.split(' ');return f[1]==='b'?+f[5]:+f[5]-1}
+/* ================= Lernen: Schottische Partie (Scotch Game) ================= */
+const SCOTCH_AVOID_B={
+ f8d6:'3… Bd6? blockiert deinen d-Bauern und sperrt den Läufer auf c8 ein. Schlage stattdessen sofort 3… exd4!',
+ f7f6:'3… f6? schwächt die Diagonale e8–h5 und deine Königsstellung stark. Schlage stattdessen sofort 3… exd4!',
+ c6d4:'4… Nxd4? bringt die weiße Dame ohne Tempoverlust ins Zentrum (5. Qxd4). Entwickle stattdessen aktiv mit 4… Bc5 oder 4… Nf6!'
+};
+const SCOTCH_LINES=[
+ {id:'sc_b_classical',side:'b',name:'Klassische Verteidigung (4… Bc5)',sub:'Aktives Figurenspiel gegen d4',pre:['e4','e5','Nf3','Nc6','d4'],moves:['exd4','Nxd4','Bc5','Be3','Qf6','c3','Nge7'],
+  why:{0:'Pflichtzug! Öffnet das Zentrum statt passiv 3… Bd6? oder 3… f6?.',2:'Entwickelt den Läufer mit Tempo direkt gegen den Springer auf d4.',4:'Erhöht den Druck auf d4 und verhindert bequemes Spiel für Weiß.',6:'Entwickelt flexibel, deckt c6/d5 und bereitet O-O sowie d5 vor.'},avoid:SCOTCH_AVOID_B},
+ {id:'sc_b_schmidt',side:'b',name:'Schmidt-Variante (4… Nf6)',sub:'Sofortiger Gegendruck auf e4',pre:['e4','e5','Nf3','Nc6','d4'],moves:['exd4','Nxd4','Nf6','Nxc6','bxc6','e5','Qe7','Qe2','Nd5'],
+  why:{0:'Zentrum sofort auflösen – nie 3… Bd6? oder 3… f6?.',2:'Greift sofort e4 an und zwingt Weiß zu einer Entscheidung.',4:'Immer zur Mitte schlagen: stärkt das Zentrum und öffnet die b-Linie.',6:'Fesselt den e5-Bauern gegen den weißen König und gewinnt das Feld d5.',8:'Zentralisiert den Springer aktiv und bereitet d6/Ba6 vor.'},avoid:SCOTCH_AVOID_B},
+ {id:'sc_b_nb3',side:'b',name:'Klassisch gegen 5. Nb3',sub:'Läufer auf der starken Diagonale halten',pre:['e4','e5','Nf3','Nc6','d4'],moves:['exd4','Nxd4','Bc5','Nb3','Bb6','Nc3','Nf6','Qe2','O-O'],
+  why:{0:'Immer 3… exd4 schlagen.',2:'Aktive Entwicklung mit Angriff auf d4.',4:'Zieht den Läufer sicher auf die Diagonale a7–g1 zurück.',6:'Entwickelt mit Druck auf e4.',8:'Bringt den König in Sicherheit; danach folgen Re8 und d6/d5.'},avoid:SCOTCH_AVOID_B},
+ {id:'sc_w_mieses',side:'w',name:'Mieses-Variante (5. Nxc6)',sub:'Raumvorteil & Doppelbauer nutzen',pre:['e4','e5','Nf3','Nc6'],moves:['d4','exd4','Nxd4','Nf6','Nxc6','bxc6','e5','Qe7','Qe2','Nd5','c4','Ba6','b3'],
+  why:{0:'Öffnet im 3. Zug sofort das Zentrum für Raum und Entwicklung.',2:'Zentralisiert den Springer mit starker Kontrolle.',4:'Verursacht den schwarzen Doppelbauern auf der c-Linie.',6:'Gewinnt Raum im Zentrum und vertreibt den Springer.',8:'Deckt e5 sicher und löst die Fesselung.',10:'Vertreibt den aktiven Springer von d5.',12:'Sichert c4 und öffnet die Diagonale für Bb2.'}},
+ {id:'sc_w_classical',side:'w',name:'Klassisch mit 5. Be3 & 6. c3',sub:'Zentrum festigen & druckvoll entwickeln',pre:['e4','e5','Nf3','Nc6'],moves:['d4','exd4','Nxd4','Bc5','Be3','Qf6','c3','Nge7','Bc4'],
+  why:{0:'Sofortiger Zentrumsvorstoß.',2:'Springer ins Zentrum.',4:'Deckt d4 und droht taktisch Nxc6 gegen den Läufer auf c5.',6:'Zementiert d4 solide gegen Qf6 und Bc5.',8:'Entwickelt aktiv gegen f7 und bereitet O-O vor.'}},
+ {id:'sc_w_nxd4',side:'w',name:'Gegen 4… Nxd4? (5. Qxd4)',sub:'Unangreifbare Zentraldame + O-O-O',pre:['e4','e5','Nf3','Nc6'],moves:['d4','exd4','Nxd4','Nxd4','Qxd4','d6','Nc3','Nf6','Bf4','Be7','O-O-O'],
+  why:{0:'Zentrum öffnen.',2:'Zentraler Springer.',4:'Die Dame steht unangreifbar im Zentrum – Schwarz hat keinen Nc6 mehr.',6:'Schnelle Entwicklung und Kontrolle über d5.',8:'Zielt auf d6 und macht Platz für die lange Rochade.',10:'Bringt den Turm sofort auf die offene d-Linie gegen d6!'}},
+ {id:'sc_w_bd6',side:'w',name:'Falle gegen 3… Bd6?',sub:'Passives Spiel sofort bestrafen',pre:['e4','e5','Nf3','Nc6'],moves:['d4','Bd6','Bc4','Nf6','dxe5','Nxe5','Nxe5','Bxe5','f4'],
+  why:{0:'Öffnet das Zentrum.',2:'Nutzt die Blockade von d7 sofort für maximale Entwicklung aus.',4:'Öffnet das Zentrum, bevor Schwarz konsolidieren kann.',6:'Tauscht aktiv ab und zieht den Läufer ins Feuer.',8:'Gewinnt Raum mit Tempo gegen den Läufer – Weiß dominiert!'}}
+];
+let SC_FLT='all';
+function scotchStats(){return ls.get('scotch',{})}
+function scotchRecord(id,okMove,finished,clean){
+ const S=scotchStats(),o=S[id]||{reps:0,clean:0,ok:0,tot:0,last:0};
+ if(okMove!=null){o.tot++;if(okMove)o.ok++}
+ if(finished){o.reps++;if(clean)o.clean++;o.last=Date.now()}
+ S[id]=o;ls.set('scotch',S)}
+function scotchItem(L){
+ const c=new Chess();let last=null;
+ for(const s of L.pre)last=c.move(s);
+ const fen=c.fen(),sol=[];
+ for(const s of L.moves){const m=c.move(s);if(!m)break;sol.push(m.from+m.to+(m.promotion||''))}
+ return{src:'scotch',id:L.id,fen,sol,fr:last?last.from:null,to:last?last.to:null,side:L.side,name:L.name,sub:L.sub,why:L.why||{},avoid:L.avoid||{}}}
+function startScotch(lines,opt){
+ const items=lines.map(scotchItem);if(!items.length)return;
+ startPuzzles(items,'scotch',Object.assign({from:'lernen'},opt||{}))}
+function startScotchShuffle(side){
+ const pool=SCOTCH_LINES.filter(l=>side==='all'||l.side===side).slice();
+ for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+ startScotch(pool,{scSide:side||'all'})}
+function renderScotch(){
+ const box=$('lScotch');if(!box)return;box.innerHTML='';
+ const mk=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
+ const S=scotchStats();
+ let reps=0,ok=0,tot=0;for(const l of SCOTCH_LINES){const o=S[l.id];if(o){reps+=o.reps||0;ok+=o.ok||0;tot+=o.tot||0}}
+ const hh=mk('div','sc-hd'),tt=mk('div');
+ tt.append(mk('h2',null,'Eröffnungs-Fokus: Schottische Partie'),mk('span','mu','1. e4 e5 2. Nf3 Nc6 3. d4 · Verstehen & beliebig oft am Brett drillen'));
+ const shuf=mk('button','btn','Zufalls-Drill starten');shuf.onclick=()=>startScotchShuffle(SC_FLT);
+ hh.append(tt,shuf);box.append(hh);
+ const warn=mk('div','sc-warn');
+ warn.innerHTML='<b>Typische Fehler vermeiden (als Schwarz):</b> Nie <code>3… Bd6?</code> (blockiert d7 & c8) und nie <code>3… f6?</code> (schwächt den König). Fast immer sofort <code>3… exd4 4. Nxd4</code> und dann aktiv <code>4… Bc5</code> (Klassisch) oder <code>4… Nf6</code> (Schmidt) – und vermeide <code>4… Nxd4? 5. Qxd4</code>.';
+ box.append(warn);
+ const bar=mk('div','sc-tabs');
+ const flts=[['all',`Alle (${SCOTCH_LINES.length})`],['b',`Als Schwarz (${SCOTCH_LINES.filter(x=>x.side==='b').length})`],['w',`Als Weiß (${SCOTCH_LINES.filter(x=>x.side==='w').length})`]];
+ for(const[k,lbl]of flts){const b=mk('button',SC_FLT===k?'on':'',lbl);b.onclick=()=>{SC_FLT=k;renderScotch()};bar.append(b)}
+ if(reps)bar.append(mk('span','sc-stat',`${reps}× geübt · ${tot?Math.round(ok/tot*100):100} % Genauigkeit`));
+ box.append(bar);
+ const list=mk('div','sc-list');
+ for(const L of SCOTCH_LINES.filter(x=>SC_FLT==='all'||x.side===SC_FLT)){
+  const o=S[L.id]||{reps:0,clean:0,ok:0,tot:0},acc=o.tot?Math.round(o.ok/o.tot*100):null;
+  const it=mk('div','sc-item');
+  const top=mk('div','lhd'),sd=mk('span','lsd '+L.side),lt=mk('div','ltt');
+  sd.title=L.side==='w'?'Du spielst Weiß':'Du spielst Schwarz';
+  lt.append(mk('b',null,L.name),mk('span','lvar',L.sub));top.append(sd,lt);
+  const full=L.pre.concat(L.moves);
+  const mvStr=full.map((m,i)=>i%2===0?(Math.floor(i/2)+1)+'. '+m:m).join(' ');
+  const ft=mk('div','sc-foot');
+  ft.append(mk('span','sc-meta',o.reps?`${o.reps}× geübt · ${o.clean}× fehlerfrei`+(acc!=null?` · ${acc} %`:''):'Noch nicht gedrillt'));
+  const btn=mk('button',o.reps?'gh':'btn',o.reps?'Nochmal drillen':'Drillen');
+  btn.onclick=()=>startScotch([L],{scSide:L.side});
+  ft.append(btn);
+  it.append(top,mk('div','sc-moves',mvStr),ft);
+  list.append(it)}
+ box.append(list)}
 function renderLernen(){const el=$('t-lernen');if(!el||el.hidden||!Store.ready)return;
+ renderScotch();
  const mk=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
  const box=$('lRep');box.innerHTML='';let L=[];try{L=repLines()}catch(e){L=[]}
  if(L===null){$('lRepMeta').textContent='';box.append(mk('p','mu','Dein Repertoire wird aus deinen Partien berechnet …'));renderEgList();return}
@@ -2151,7 +2330,9 @@ function weekly(){const now=Date.now(),W0=now-7*DAYMS,P0=now-35*DAYMS,all=myGame
   n:wk.length,score:sc(wk),rev:pl.filter(x=>realRev(x.r)).length,pl:pl.length,e:ePG(wk),e0:ePG(prev),a:acc(wk),a0:acc(prev),up,dn,td}}
 function renderWeekly(){const el=$('hWeekly');if(!el)return;el.innerHTML='';let w;try{w=weekly()}catch(e){el.hidden=true;return}el.hidden=false;
  const mk=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
- const hh=mk('div','hh');hh.append(mk('h2',null,'Diese Woche'),mk('span','mu','letzte 7 Tage · verglichen mit den 4 Wochen davor'));el.append(hh);
+ const hh=mk('div','hh');hh.append(mk('h2',null,'Diese Woche'),mk('span','mu','letzte 7 Tage · verglichen mit den 4 Wochen davor'));
+ const wrb=mk('button','gh wr-open','Wochenrückblick & Archiv');wrb.onclick=()=>{WR_OPEN=!WR_OPEN;WR_OFF=0;renderSunRev();if(WR_OPEN&&$('hSunRev'))try{$('hSunRev').scrollIntoView({behavior:'smooth',block:'nearest'})}catch(e){}};
+ hh.append(wrb);el.append(hh);
  const g=mk('div','wk4'),tile=(lab,v,sub,cls)=>{const d=mk('div');d.append(mk('small',null,lab),mk('b',null,v));if(sub)d.append(mk('span',cls||null,sub));g.append(d)};
  tile('Wertung'+(w.main&&TCN[w.main]?' '+TCN[w.main]:''),w.rating!=null?String(w.rating):'–',w.rd==null?'':(w.rd>0?'▲ ':w.rd<0?'▼ ':'± ')+Math.abs(w.rd)+' in 7 Tagen',w.rd>0?'gd':w.rd<0?'bd':'');
  tile('Partien',String(w.n),w.n?[w.score!=null?Math.round(w.score*100)+' % Punkte':null,w.pl?w.rev+' von '+w.pl+' reviewt':null].filter(Boolean).join(' · '):'diese Woche noch keine');
@@ -2164,6 +2345,112 @@ function renderWeekly(){const el=$('hWeekly');if(!el)return;el.innerHTML='';let 
  el.append(ch);
  if(w.dn&&!inClaude){const f=mk('div','wkf');f.append(mk('span',null,'Fokus für die nächsten Tage: '+TAGS[w.dn.k].n));const b=mk('button','gh','5 Aufgaben dazu');b.onclick=()=>startPuzzles(lichessSet(w.dn.k,5),'theme',{from:'heute'});f.append(b);el.append(f)}
  if(w.R.length>=3){el.append(mk('small','mu wkl','Wertung'+(w.main&&TCN[w.main]?' '+TCN[w.main]:'')+', letzte 30 Tage'));const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('class','wkch');s.setAttribute('role','img');s.setAttribute('aria-label','Wertungsverlauf der letzten 30 Tage');el.append(s);lineChart(s,w.R,{c:'#3E875F'})}}
+
+/* ================= Sonntagabend: Wochenrückblick & Archiv ================= */
+let WR_OPEN=false,WR_OFF=0,WR_AI_BUSY=false;
+function isoWeekInfo(ts){
+ const d=new Date(ts||Date.now());d.setHours(0,0,0,0);
+ const dow=(d.getDay()+6)%7; // Mo=0..So=6
+ const mon=new Date(d.getTime()-dow*DAYMS);
+ const sun=new Date(mon.getTime()+6*DAYMS);sun.setHours(23,59,59,999);
+ const thu=new Date(mon.getTime()+3*DAYMS);
+ const y=thu.getFullYear(),j4=new Date(y,0,4);j4.setHours(0,0,0,0);
+ const j4dow=(j4.getDay()+6)%7,w1=new Date(j4.getTime()-j4dow*DAYMS);
+ const wk=Math.round((mon-w1)/(7*DAYMS))+1;
+ const key=y+'-W'+String(wk).padStart(2,'0');
+ const f=x=>x.toLocaleDateString('de-DE',{day:'numeric',month:'short'});
+ return{key,year:y,week:wk,start:mon.getTime(),end:sun.getTime(),label:`KW ${wk} · ${f(mon)} – ${f(sun)}`}}
+function isSundayEvening(now){const d=new Date(now||Date.now());return d.getDay()===0&&d.getHours()>=18}
+function weekSummary(weekStartTs){
+ const wi=isoWeekInfo(weekStartTs||Date.now()),S0=wi.start,E0=wi.end,P0=S0-7*DAYMS;
+ const all=myGames().map(r=>({r,t:recTime(r)}));
+ const wk=all.filter(x=>x.t>=S0&&x.t<=E0),prev=all.filter(x=>x.t>=P0&&x.t<S0);
+ const tcl=x=>x.r.timeClass||(x.r.sum&&x.r.sum.tcl)||tcClass(x.r.tc||pgnHdr(x.r.pgn,'TimeControl'));
+ const cnt={};for(const x of(wk.length?wk:all.slice(-50)))cnt[tcl(x)]=(cnt[tcl(x)]||0)+1;
+ const main=(Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0]||[])[0]||null;
+ const rat=x=>+pgnHdr(x.r.pgn,sideOf(x.r)==='w'?'WhiteElo':'BlackElo')||null;
+ const RM=all.filter(x=>tcl(x)===main&&rat(x)).sort((a,b)=>a.t-b.t);
+ const inW=RM.filter(x=>x.t>=S0&&x.t<=E0),last=inW[inW.length-1]||null,bef=RM.filter(x=>x.t<S0).pop()||inW[0]||null;
+ const rd=last&&bef&&last!==bef?rat(last)-rat(bef):null;
+ let w=0,d=0,l=0;for(const x of wk){const r=resOf(x.r);if(r===1)w++;else if(r===0.5)d++;else if(r===0)l++}
+ const sc=a=>{const v=a.map(x=>resOf(x.r)).filter(y=>y!=null);return v.length?v.reduce((s,y)=>s+y,0)/v.length:null};
+ const score=sc(wk),prevScore=sc(prev);
+ const sums=a=>a.map(x=>x.r.sum).filter(s=>s&&s.v===SUMV&&s.side);
+ const accF=a=>{const v=sums(a).map(s=>s.acc[s.side]).filter(v=>v!=null);return v.length>=2?avg(v):null};
+ const epgF=a=>{const s=sums(a);return s.length>=2?avg(s.map(x=>(x.cls.mist||0)+(x.cls.blun||0))):null};
+ const acc=accF(wk),prevAcc=accF(prev),epg=epgF(wk),prevEpg=epgF(prev);
+ const pl=wk.filter(x=>fullMoves(x.r)>=6),rev=pl.filter(x=>realRev(x.r)).length;
+ const days=new Set(ls.get('days',[]));let td=0;for(let k=0;k<7;k++)if(days.has(dayKey(S0+k*DAYMS+43200e3)))td++;
+ /* Top-Fehlermotiv der Woche */
+ const mc={};for(const s of sums(wk)){const t=s.tags[s.side]||{};for(const k in t)if(TAGS[k]&&k!=='positional')mc[k]=(mc[k]||0)+t[k]}
+ const topTag=(Object.entries(mc).sort((a,b)=>b[1]-a[1])[0]||[])[0]||null;
+ /* Ehrliches Urteil: verbessert oder nicht? */
+ let pts=0,sigs=0;
+ if(rd!=null){sigs++;if(rd>=15)pts+=1.5;else if(rd<=-15)pts-=1.5}
+ if(acc!=null&&prevAcc!=null){sigs++;if(acc-prevAcc>=1.5)pts+=1;else if(acc-prevAcc<=-1.5)pts-=1}
+ if(epg!=null&&prevEpg!=null){sigs++;if(epg-prevEpg<=-0.3)pts+=1;else if(epg-prevEpg>=0.3)pts-=1}
+ if(score!=null&&prevScore!=null&&wk.length>=4&&prev.length>=4){sigs++;if(score-prevScore>=0.06)pts+=0.5;else if(score-prevScore<=-0.06)pts-=0.5}
+ let verdict='flat',verdictLabel='→ Stabil gehalten',headline='Solide Woche ohne großen Ausschlag – Konstanz ist die Basis für den nächsten Sprung.';
+ if(wk.length<3){verdict='few';verdictLabel='· Wenig gespielt';headline=wk.length?`Nur ${wk.length} ${wk.length===1?'Partie':'Partien'} in dieser Woche – zu wenig für einen klaren Trend.`:'Keine Partien in dieser Woche gespielt.'}
+ else if(pts>=1){verdict='up';verdictLabel='↑ Verbessert';headline='Klarer Fortschritt gegenüber der Vorwoche – dein Training zahlt sich am Brett aus.'}
+ else if(pts<=-1){verdict='down';verdictLabel='↓ Rückschritt';headline='Ehrliche Bilanz: Diese Woche lief schwächer als die Vorwoche. Jetzt gezielt gegensteuern statt einfach weiterzuspielen.'}
+ else if(!sigs){headline=`${wk.length} Partien (${w} S · ${d} R · ${l} N) – noch ohne Vorwochen-Vergleich.`}
+ const win=rd!=null&&rd>=15?`Wertung um +${rd} Punkte gesteigert (${TCN[main]||main}).`:acc!=null&&prevAcc!=null&&acc-prevAcc>=1.5?`Genauigkeit um +${(acc-prevAcc).toFixed(1)} % verbessert (${Math.round(acc)} %).`:epg!=null&&prevEpg!=null&&epg-prevEpg<=-0.3?`Weniger grobe Fehler: ${epg.toFixed(1)} statt ${prevEpg.toFixed(1)} pro Partie.`:td>=4?`Stark drangeblieben: an ${td} von 7 Tagen trainiert.`:rev>=pl.length&&pl.length?`Alle ${pl.length} Partien sauber reviewt.`:`${w} ${w===1?'Sieg':'Siege'} in ${wk.length} Partien geholt.`;
+ const focus=pl.length>=3&&rev/pl.length<0.5?`Review-Disziplin erhöhen: nur ${rev} von ${pl.length} Partien ausgewertet. Jede Niederlage direkt reviewen.`:topTag&&TAGS[topTag]?`Haupt-Fehlerquelle „${TAGS[topTag].n}“ gezielt im Fokus-Training angehen.`:epg!=null&&epg>=3?`Grobe Fehler senken (aktuell ${epg.toFixed(1)}/Partie): vor jedem Zug 3 Sekunden Blunder-Check.`:td<3?'Trainings-Rhythmus aufbauen: mindestens 4× pro Woche 10 Min Tagestraining oder Eröffnungs-Drill.':'Weiter so: erst Review + Schottische Partie drillen, dann neue Partien starten.';
+ return{key:wi.key,label:wi.label,start:S0,end:E0,main,rating:last?rat(last):null,rd,n:wk.length,w,d,l,score,prevScore,acc,prevAcc,epg,prevEpg,rev,pl:pl.length,td,verdict,verdictLabel,headline,win,focus}}
+function saveWeekRev(s,extra){
+ const A=ls.get('wrev',{}),prev=A[s.key]||{};
+ A[s.key]=Object.assign({},prev,s,extra||{},{ts:Date.now()});
+ const ks=Object.keys(A).sort();while(ks.length>24)delete A[ks.shift()];
+ ls.set('wrev',A);return A[s.key]}
+function autoWeekTarget(now){
+ const t=now||Date.now(),d=new Date(t),A=ls.get('wrev',{});
+ if(isSundayEvening(t)){const w=isoWeekInfo(t);return(A[w.key]&&A[w.key].seen)?null:w.start}
+ if(d.getDay()===1&&d.getHours()<12){const w=isoWeekInfo(t-2*DAYMS);return(A[w.key]&&A[w.key].seen)?null:w.start}
+ return null}
+async function fetchWeekRevAI(s){
+ if(WR_AI_BUSY||(!inClaude&&!ls.get('apiKey','')))return;
+ WR_AI_BUSY=true;renderSunRev();
+ try{
+  const prompt=`${COACH_SYS}\n\nAUFGABE: Schreibe ein kurzes, radikal ehrliches Sonntagabend-Fazit (max. 70 Wörter) für ${s.label}. Beantworte klar: Hat sich der Spieler diese Woche verbessert oder nicht, und was ist der eine wichtigste Fokus für nächste Woche?\nDaten: ${s.n} Partien (${s.w} S, ${s.d} R, ${s.l} N), Wertung ${s.rating||'–'} (${s.rd!=null?(s.rd>=0?'+':'')+s.rd:'kein Delta'}), Genauigkeit ${s.acc!=null?Math.round(s.acc)+'%':'–'} (Vorwoche ${s.prevAcc!=null?Math.round(s.prevAcc)+'%':'–'}), grobe Fehler/Partie ${s.epg!=null?s.epg.toFixed(1):'–'} (Vorwoche ${s.prevEpg!=null?s.prevEpg.toFixed(1):'–'}), Reviews ${s.rev}/${s.pl}, Trainingstage ${s.td}/7. Urteil: ${s.verdictLabel}.`;
+  const txt=await llm([{role:'user',content:prompt}],null,false);
+  if(txt&&txt.trim()){saveWeekRev(s,{ai:txt.trim()});renderSunRev()}
+ }catch(e){toast(errText(e))}finally{WR_AI_BUSY=false;renderSunRev()}}
+function renderSunRev(now){
+ const box=$('hSunRev');if(!box)return;
+ const autoStart=autoWeekTarget(now);
+ const show=WR_OPEN||autoStart!=null;
+ box.hidden=!show;if(!show)return;
+ const baseStart=WR_OPEN?(isoWeekInfo(now||Date.now()).start-WR_OFF*7*DAYMS):autoStart;
+ const s=weekSummary(baseStart);
+ const arch=saveWeekRev(s);
+ box.innerHTML='';
+ const mk=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
+ const hd=mk('div','wr-hd'),tl=mk('div');
+ tl.append(mk('span','wr-k',autoStart!=null&&!WR_OPEN?'Sonntagabend-Rückblick':'Wochenrückblick'),mk('h2',null,s.label));
+ const vdg=mk('span','wr-verdict '+s.verdict,s.verdictLabel);
+ hd.append(tl,vdg);box.append(hd);
+ box.append(mk('p','wr-hl',s.headline));
+ if(arch.ai)box.append(mk('p','wr-ai',arch.ai));
+ const g=mk('div','wr-grid'),tile=(lb,v,sub,cls)=>{const d=mk('div');d.append(mk('small',null,lb),mk('b',null,v));if(sub)d.append(mk('span',cls||null,sub));g.append(d)};
+ tile('Bilanz',`${s.w}S · ${s.d}R · ${s.l}N`,s.n?`${s.n} Partien`+(s.score!=null?` · ${Math.round(s.score*100)} %`:''):'keine Partien');
+ tile('Wertung',s.rating!=null?String(s.rating):'–',s.rd!=null?(s.rd>0?`▲ +${s.rd}`:s.rd<0?`▼ ${s.rd}`:'± 0')+' diese Woche':'kein Vergleich',s.rd>0?'gd':s.rd<0?'bd':'');
+ tile('Genauigkeit',s.acc!=null?Math.round(s.acc)+' %':'–',s.prevAcc!=null?`Vorwoche ${Math.round(s.prevAcc)} %`:'zu wenig Daten',s.acc!=null&&s.prevAcc!=null?(s.acc>=s.prevAcc+1.5?'gd':s.acc<=s.prevAcc-1.5?'bd':''):'');
+ tile('Fehler / Partie',s.epg!=null?s.epg.toFixed(1):'–',s.prevEpg!=null?`Vorwoche ${s.prevEpg.toFixed(1)}`:'zu wenig Daten',s.epg!=null&&s.prevEpg!=null?(s.epg<=s.prevEpg-0.3?'gd':s.epg>=s.prevEpg+0.3?'bd':''):'');
+ tile('Reviews & Training',`${s.rev}/${s.pl} · ${s.td}/7 T.`,'Reviews · Trainingstage');
+ box.append(g);
+ const cols=mk('div','wr-cols');
+ const c1=mk('div','wr-col okc');c1.append(mk('small',null,'Was lief gut'),mk('p',null,s.win));
+ const c2=mk('div','wr-col fcc');c2.append(mk('small',null,'Fokus nächste Woche'),mk('p',null,s.focus));
+ cols.append(c1,c2);box.append(cols);
+ const ft=mk('div','wr-nav');
+ const prevB=mk('button','gh','◀ Vorwoche');prevB.disabled=WR_OFF>=7;prevB.onclick=()=>{WR_OPEN=true;WR_OFF=Math.min(7,WR_OFF+1);renderSunRev()};
+ const nextB=mk('button','gh','Nächste ▶');nextB.disabled=WR_OFF<=0;nextB.onclick=()=>{WR_OPEN=true;WR_OFF=Math.max(0,WR_OFF-1);renderSunRev()};
+ ft.append(prevB,nextB);
+ if((inClaude||ls.get('apiKey',''))&&!arch.ai){const aiB=mk('button','gh',WR_AI_BUSY?'KI denkt …':'✨ KI-Fazit');aiB.disabled=WR_AI_BUSY;aiB.onclick=()=>fetchWeekRevAI(s);ft.append(aiB)}
+ const closeB=mk('button','btn',autoStart!=null&&!WR_OPEN?'Gesehen ✓':'Schließen');
+ closeB.onclick=()=>{saveWeekRev(s,{seen:true});WR_OPEN=false;WR_OFF=0;renderSunRev()};
+ ft.append(closeB);box.append(ft)}
 
 /* ================= Coach: XP, Level, Motiv-Sammlung ================= */
 function lvlOf(t){t=t||0;let n=0;while(t>=50*(n+1)*(n+2))n++;const lo=50*n*(n+1),hi=50*(n+1)*(n+2);return{lv:n+1,t,lo,hi,p:(t-lo)/(hi-lo)}}
@@ -2348,14 +2635,66 @@ const COACH_SYS=`Du bist der persönliche Schachtrainer im Schach-Trainingstool 
 Stil: Deutsch, direkt, radikal ehrlich (radical candor): Sag klar, wenn etwas, das er tut, ihn nicht weiterbringt, aber mit echtem Interesse an seinem Fortschritt. Kurz: höchstens 150 Wörter, außer er bittet um mehr. Keine Floskeln, kein Lob ohne Grund.
 Regeln: Nutze nur Zahlen aus den Daten. Erfinde keine Züge, Stellungen oder Partien. Wenn etwas nicht in den Daten steht, sag das und schlag vor, die Partie unter Analyse zu öffnen. Empfiehl konkrete Trainings aus dem Tool: Review (Heute), Tagestraining, Fokus-Training zu einem Motiv, Blunder-Check, Vorteil verwerten, Repertoire-Linien und Endspiel-Kurs (Lernen). Gib am Ende, wenn es passt, eine klare nächste Handlung.`;
 
+/* ================= Coach: Täglicher Klartext ================= */
+let KL_OFF=0,KL_AI_BUSY=false;
+function dayHash(dk){let h=2166136261;for(let i=0;i<dk.length;i++){h^=dk.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function dailyKlartextPool(cd,H){
+ const pool=(H||[]).map(h=>({k:'h:'+h.k,t:h.t,x:h.x,r:h.r}));
+ if(cd&&!cd.few){
+  const f=cd.top&&cd.top[0];
+  if(f)pool.push({k:'top:'+f.id,t:`Größter Hebel: ${f.title}`,x:`${f.diag[0]||''} Das kostet dich aktuell −${ptsTen(f.ppg)} Punkte pro 10 Partien.`,r:`Heutige Regel: ${f.rule}`});
+  const phs=['Eröffnung','Mittelspiel','Endspiel'].filter(k=>cd.P[k]&&cd.P[k].n>=15).map(k=>({k,v:cd.P[k].loss/cd.P[k].n,dw:cd.P[k].dw/cd.lost}));
+  if(phs.length>=2){phs.sort((a,b)=>b.v-a.v);const w0=phs[0],b0=phs[phs.length-1];
+   if(w0.v>=b0.v+15)pool.push({k:'phase',t:`${w0.k} bremst dich am stärksten`,x:`Im ${w0.k} verlierst du Ø ${Math.round(w0.v)} Hundertstel Bauern pro Zug (${pct1(w0.dw)} aller verschenkten Chancen), in der ${b0.k} nur ${Math.round(b0.v)}.`,r:`Konzentriere dich heute bewusst auf ruhige, saubere Züge im ${w0.k}.`})}
+  if(cd.A&&cd.A.conv&&cd.A.conv.had>=4&&cd.A.conv.won/cd.A.conv.had<0.75){const c=cd.A.conv;
+   pool.push({k:'conv',t:'Gewonnene Stellungen sicher zumachen',x:`Du verwertest aktuell ${c.won} von ${c.had} Partien ab +3 (${pct1(c.won/c.had)}).`,r:'Wenn du klar auf Gewinn stehst: keine Tricks mehr, erst Gegenspiel stoppen und Figuren tauschen.'})}
+  if(cd.A&&cd.A.pun&&cd.A.pun.opp>=6&&cd.A.pun.hit/cd.A.pun.opp<0.55){const p=cd.A.pun;
+   pool.push({k:'pun',t:'Gegnerfehler häufiger bestrafen',x:`Von ${p.opp} groben Gegnerfehlern hast du ${p.hit} direkt ausgenutzt (${pct1(p.hit/p.opp)}).`,r:'Nach jedem Gegnerzug kurz prüfen: Was ist jetzt ungedeckt oder gefesselt?'})}
+  if(cd.dec&&cd.dec[0]){const d=cd.dec[0],tn=TAGS[d.tag]?TAGS[d.tag].n:'Stellungsfehler';
+   pool.push({k:'dec',t:`Letzter Knackpunkt: ${tn}`,x:`Am ${new Date(d.when).toLocaleDateString('de-DE')} kostete ${d.mv} (${d.ph}) ${Math.round(d.dw*100)} % Gewinnchance.`,r:(TAGS[d.tag]&&TAGS[d.tag].how)||'Schau dir solche Schlüsselmomente direkt im Review an.'})}
+  const sk=streakInfo(),st=todayStats();
+  if(sk.n>=3)pool.push({k:'streak',t:`${sk.n} Tage Serie – Qualität vor Masse`,x:`Du bleibst seit ${sk.n} Tagen dran${st.played?` (heute ${st.played} Partien, ${st.rev} reviewt)`:''}. Konstanz schlägt Marathons.`,r:'Lieber heute ein sauberes Review + 10 Min Training als fünf unkonzentrierte Blitzpartien.'});
+ }
+ return pool}
+function dailyKlartext(cd,H,dk){
+ dk=dk||dayKey(Date.now());
+ const pool=dailyKlartextPool(cd,H);
+ if(!pool.length)return null;
+ const cached=ls.get('klartext_daily',null);
+ if(KL_OFF===0&&cached&&cached.day===dk&&cached.t&&cached.x)return cached;
+ const idx=(dayHash(dk)+KL_OFF)%pool.length;
+ return Object.assign({day:dk,idx,total:pool.length},pool[idx])}
+async function fetchDailyKlartextAI(cd,H,dk){
+ if(KL_AI_BUSY||!cd||cd.few)return;
+ if(!inClaude&&!ls.get('apiKey',''))return;
+ const cached=ls.get('klartext_daily',null);if(cached&&cached.day===dk&&cached.ai)return;
+ KL_AI_BUSY=true;
+ try{
+  const ctx=coachContext(cd,H);
+  const prompt=`${COACH_SYS}\n\nAUFGABE: Schreibe EIN kurzes, tagesaktuelles Klartext-Briefing für heute (${dk}) mit genau 3 Zeilen im Format:\nTITEL: <max 6 Wörter>\nBEOBACHTUNG: <1–2 knappe Sätze mit echten Zahlen aus den Daten>\nREGEL: <1 konkrete Handlung für heute>\n\nDATEN:\n${ctx}`;
+  const raw=await llm([{role:'user',content:prompt}],null,false);
+  const mT=(raw||'').match(/TITEL:\s*(.+)/i),mX=(raw||'').match(/BEOBACHTUNG:\s*(.+)/i),mR=(raw||'').match(/REGEL:\s*(.+)/i);
+  if(mT&&mX){ls.set('klartext_daily',{day:dk,t:mT[1].trim(),x:mX[1].trim(),r:(mR?mR[1].trim():''),ai:true});renderCoach()}
+ }catch(e){}finally{KL_AI_BUSY=false}}
+
 /* ================= Coach: Darstellung ================= */
 function cmk(t,c,x){const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n}
 function renderCoach(){const el=$('t-coach');if(!el||el.hidden||!Store.ready)return;const cd=coachData(),H=honest(cd);
- /* Kopf: Level + Klartext */
+ /* Kopf: Level + Täglicher Klartext */
  const hd=$('cHead');hd.innerHTML='';const top=cmk('div','chh'),tt=cmk('div');tt.append(cmk('h2',null,'Coach'),cmk('span','mu',cd.few?'':`Grundlage: deine letzten ${cd.n} analysierten Partien`));
- const x=xpState(),lv=lvlOf(x.t),today=(x.d||{})[dayKey(Date.now())]||0,lvb=cmk('div','clv');lvb.append(cmk('span','clvn','Level '+lv.lv));const bar=cmk('span','clvb');const fill=cmk('i');fill.style.width=Math.round(lv.p*100)+'%';bar.append(fill);lvb.append(bar,cmk('span','mu',`${x.t-lv.lo} von ${lv.hi-lv.lo} XP bis Level ${lv.lv+1}`+(today?` · heute +${today}`:'')));top.append(tt,lvb);hd.append(top);
- if(H.length){const k=cmk('div','ckl'),h=H[0];k.append(cmk('span','ckt','Klartext'),cmk('b',null,h.t),cmk('p',null,h.x),cmk('p','ckr',h.r));hd.append(k)}
- else if(!cd.few)hd.append(cmk('p','mu','Keine auffälligen Gewohnheiten gefunden, die dich bremsen. Gut so.'));
+ const x=xpState(),lv=lvlOf(x.t),today=(x.d||{})[dayKey(Date.now())]||0,lvb=cmk('div','clv');lvb.append(cmk('span','clvn','Level '+lv.lv));const bar=cmk('span','clvb');const fill=cmk('i');fill.style.width=Math.round(lv.p*100)+'%';bar.append(fill);lvb.append(bar,cmk('span','mu',`${x.t-lv.lo} von ${lv.hi-lv.lo} XP bis Level ${lv.lv+1}`+(today?` · heute +${today}`:'')));const wrL=cmk('button','lk','Wochenrückblick & Archiv ↗');wrL.onclick=()=>{WR_OPEN=true;WR_OFF=0;view('heute')};lvb.append(wrL);top.append(tt,lvb);hd.append(top);
+ const dk=dayKey(Date.now()),kl=dailyKlartext(cd,H,dk);
+ if(kl){
+  const k=cmk('div','ckl'),kt=cmk('div','ckl-top');
+  const dtLab=new Date().toLocaleDateString('de-DE',{day:'numeric',month:'short'});
+  kt.append(cmk('span','ckt',`Klartext · Heute, ${dtLab}`));
+  const acts=cmk('span','ckl-act');
+  if(kl.ai)acts.append(cmk('span','ckl-tag','KI'));
+  const poolLen=dailyKlartextPool(cd,H).length;
+  if(poolLen>1){const cy=cmk('button','ckl-btn','↻');cy.title='Anderen Impuls für heute anzeigen';cy.setAttribute('aria-label','Anderen Impuls anzeigen');cy.onclick=()=>{KL_OFF=(KL_OFF+1)%poolLen;renderCoach()};acts.append(cy)}
+  kt.append(acts);k.append(kt,cmk('b',null,kl.t),cmk('p',null,kl.x));if(kl.r)k.append(cmk('p','ckr',kl.r));hd.append(k);
+  if(!kl.ai&&(inClaude||ls.get('apiKey','')))fetchDailyKlartextAI(cd,H,dk);
+ }else if(!cd.few)hd.append(cmk('p','mu','Keine auffälligen Gewohnheiten gefunden, die dich bremsen. Gut so.'));
  if(cd.few){hd.append(cmk('p','mu',`Für den Coach brauche ich mindestens 8 analysierte Partien, gerade sind es ${cd.n}. Die Analyse läuft im Hintergrund, solange die Seite offen ist.`))}
  renderPlan(cd);renderBau(cd);renderWhere(cd);renderMot(cd);renderHon(H);renderChat()}
 function renderPlan(cd){const box=$('cPlan');box.innerHTML='';const hh=cmk('div','hh');hh.append(cmk('h2',null,'Dein Plan für heute'));box.append(hh);const items=[];
