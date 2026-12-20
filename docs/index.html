@@ -405,6 +405,7 @@ table.ot{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:6px}
 <div class="hrow2"><div><b id="hPlayed">0</b><span>heute gespielt</span></div><div><b id="hRev">0</b><span>reviewt</span></div><div id="hDebtBox"><b id="hDebt">0</b><span>ohne Review</span></div></div></div>
 <div class="card hdaily" id="hDaily"></div>
 </div>
+<div class="card qt-card" id="hQuote"></div>
 <div class="card hweekly" id="hWeekly"></div>
 </div>
 </div>
@@ -428,9 +429,12 @@ table.ot{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:6px}
 <section class="card sc-card" id="lScotch"></section>
 <section class="card lsec"><div class="hh"><h2>Eröffnungen</h2><span class="mu" id="lRepMeta"></span></div><p class="mu lsub">Deine Linien aus deinen eigenen Partien. Wo die Engine einen besseren Zug kennt, ist er korrigiert.</p><div id="lRep"></div></section>
 <section class="card lsec"><div class="hh"><h2>Endspiele</h2><span class="mu" id="lEgMeta"></span></div><p class="mu lsub">Gegen perfekte Verteidigung. Jede Lektion schaltet die nächste frei.</p><div id="lEg"></div></section>
+<section class="card qt-sec" id="lQuotes"></section>
 </div>
 </div>
-<div id="t-training" class="view" hidden><div class="card tr">
+<div id="t-training" class="view" hidden>
+<div class="card db-wrap" id="pDash"></div>
+<div class="card tr">
 <h2>Dein Profil</h2>
 <p class="meta mu" id="tpMeta"></p>
 <div class="flt"><select id="pTc" aria-label="Zeitklasse"><option value="all">Alle Zeitklassen</option><option value="bullet">Bullet</option><option value="blitz">Blitz</option><option value="rapid">Schnellschach</option><option value="classical">Klassisch</option><option value="daily">Fernschach</option></select>
@@ -1146,6 +1150,69 @@ html.modal-open,html.modal-open body{overflow:hidden}
  .wr-nav .btn{margin-left:0}
 }
 
+/* ===== Merksätze & Zitate (Heute + Lernen) ===== */
+.qt-card,.qt-sec{grid-column:1/-1;display:grid;gap:10px}
+.qt-card{background:linear-gradient(135deg,rgba(226,238,227,.35),rgba(251,248,241,0) 60%),var(--card)!important;border-color:rgba(78,154,114,.25)!important}
+.qt-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.qt-k{font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--accD)}
+.qt-tags{display:inline-flex;align-items:center;gap:6px}
+.qt-cat{font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--soft);color:var(--mute)}
+.qt-day{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--accT);color:var(--accD)}
+.qt-q{margin:2px 0 0;font-family:var(--serif);font-size:22px;font-weight:500;line-height:1.28;letter-spacing:-.01em;color:var(--ink)}
+.qt-by{font-size:13px;font-weight:600;color:var(--mute)}
+.qt-why{margin:0;font-size:14.5px;line-height:1.5;color:var(--ink)}
+.qt-ft{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:2px}
+.qt-pin{border:1px solid var(--line2);background:var(--card2);color:var(--ink);border-radius:999px;min-height:34px;padding:0 13px;font-size:13.5px;font-weight:600}
+.qt-pin.on{background:#FBF1D9;border-color:rgba(192,138,30,.45);color:#8A5F0B}
+.qt-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.qt-tabs button{border:1px solid var(--line2);background:var(--card2);color:var(--mute);border-radius:999px;min-height:32px;padding:0 11px;font-size:13px;font-weight:500}
+.qt-tabs button.on{background:var(--ink);border-color:var(--ink);color:#FBF8F1}
+.qt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.qt-item{border:1px solid var(--line);border-radius:14px;padding:13px 14px;background:var(--card2);display:grid;gap:6px;align-content:start}
+.qt-item.pinned{border-color:rgba(192,138,30,.42);background:linear-gradient(180deg,rgba(251,241,217,.35),transparent 70px),var(--card2)}
+.qt-item.spot{border-color:var(--acc);box-shadow:0 0 0 3px rgba(78,154,114,.14)}
+.qt-qt{font-family:var(--serif);font-size:17.5px;font-weight:500;line-height:1.3;color:var(--ink)}
+.qt-star{width:32px;height:32px;border-radius:9px;border:1px solid var(--line2);background:var(--card);color:var(--mute);font-size:16px;display:grid;place-items:center;padding:0}
+.qt-star.on{background:#FBF1D9;border-color:rgba(192,138,30,.45);color:#B07A0E}
+@media(max-width:760px){.qt-grid{grid-template-columns:1fr}.qt-q{font-size:19.5px}}
+
+/* ===== Aktivitäts- & Zeit-Dashboard (Profil) ===== */
+.db-wrap{margin:0 auto 16px!important;display:grid;gap:14px}
+.db-hd{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.db-hd h2{font-size:22px}
+.db-hd .mu{font-size:13px;display:block;margin-top:2px}
+.db-seg{display:inline-flex;gap:2px;padding:3px;border-radius:12px;background:var(--soft)}
+.db-seg button{border:0;background:transparent;color:var(--mute);border-radius:9px;min-height:34px;padding:0 14px;font-size:13.5px;font-weight:600}
+.db-seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(60,50,30,.1),0 0 0 1px var(--line)}
+.db-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.db-kpis>div{display:grid;gap:2px;padding:11px 12px;border-radius:12px;background:var(--card2);border:1px solid var(--line)}
+.db-kpis small{font-size:12px;color:var(--mute)}
+.db-kpis strong{font-size:22px;font-weight:650;font-variant-numeric:tabular-nums;line-height:1.15;letter-spacing:-.01em}
+.db-kpis span{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.db-split{display:grid;gap:6px}
+.db-spl{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.db-spb{display:flex;height:10px;border-radius:999px;overflow:hidden;background:var(--soft)}
+.db-spb .ph{background:var(--accS)}.db-spb .lp{background:var(--eng)}
+.db-charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.db-ch{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card2);display:grid;gap:10px}
+.db-chh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.db-chh small{font-size:12.5px;font-weight:600;color:var(--mute)}
+.db-leg{display:inline-flex;gap:10px;font-size:11.5px;color:var(--mute)}
+.db-leg i{font-style:normal;display:inline-flex;align-items:center;gap:4px}
+.db-leg b{display:inline-block;width:9px;height:9px;border-radius:3px}
+.db-bars{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px;align-items:end;height:112px;padding-top:6px}
+.db-col{display:grid;grid-template-rows:1fr auto;gap:4px;height:100%;align-items:end;justify-items:center;min-width:0}
+.db-col span{font-size:10px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;font-variant-numeric:tabular-nums}
+.db-pair{display:flex;gap:2px;align-items:flex-end;justify-content:center;width:100%;height:100%}
+.db-pair i{flex:1;max-width:12px;border-radius:4px 4px 1px 1px;min-height:0;transition:height .25s var(--ease-out)}
+.db-stack{display:flex;flex-direction:column;justify-content:flex-end;width:62%;max-width:18px;height:100%;gap:1px}
+.db-stack i{width:100%;border-radius:3px;min-height:0;transition:height .25s var(--ease-out)}
+.dg{background:#8C8578}.dr{background:var(--accS)}.dp{background:var(--accS)}.dl{background:var(--eng)}
+@media(max-width:760px){
+ .db-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .db-charts{grid-template-columns:1fr}
+}
+
 </style>
 <script src="chess-0.10.3.js"></script>
 <script>
@@ -1160,7 +1227,7 @@ const COL={e:'#2F6A92',e2:'#93B5CC',g:'#2E7D4F',h2:'#7A5FB5',h3:'#C0843A'};let H
 const DEPTH=15;
 const $=id=>document.getElementById(id);
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(SYNCK.has(k))gsSoon()}};
-const SYNCK=new Set(['srs','eg','days','bestStreak','dailyDay','focusDay','learnDay','xp','mot','coach','cvd','cchat','scotch','wrev']);
+const SYNCK=new Set(['srs','eg','days','bestStreak','dailyDay','focusDay','learnDay','xp','mot','coach','cvd','cchat','scotch','wrev','qpins','actTime']);
 let G=null,cur=0,flip=false,VAR=null,VARS=[],AP=null,sel=null,targets=[];
 const IDB={db:null,ok:true,
  open(){if(this.db)return Promise.resolve(this.db);return new Promise((res,rej)=>{try{const r=indexedDB.open('chesstool',1);r.onupgradeneeded=()=>{const d=r.result;for(const st of['ev','games'])if(!d.objectStoreNames.contains(st))d.createObjectStore(st)};r.onsuccess=()=>{this.db=r.result;res(this.db)};r.onerror=()=>{this.ok=false;rej(r.error)}}catch(e){this.ok=false;rej(e)}})},
@@ -2050,10 +2117,10 @@ function renderHeute(){if(!Store.ready||!$('t-heute'))return;updBadge();if($('t-
  const sb=mk('button',dd?'gh':'btn',dd?'Noch einmal trainieren':'Training starten · ca. 10 Min');sb.onclick=startDaily;sb.disabled=!d.own.length&&!d.lich.length&&!d.rep;dl.append(sb);
  if(T){const th=mk('details','htheo');th.open=!dd;const su=mk('summary',null,'Theorie heute: '+T.n);th.append(su,mk('p',null,T.t),(()=>{const p=mk('p');p.append(mk('b',null,'So vermeidest du es: '),T.how);return p})());if(T.wiki){const a=mk('a',null,'Mehr dazu (Wikipedia)');a.href=T.wiki;a.target='_blank';a.rel='noopener';th.append(a)}dl.append(th)}
  /* Sync-Status */
- renderWeekly();renderSunRev();
+ renderQuoteHeute();renderWeekly();renderSunRev();
  const ls0=ls.get('lastSync',0);$('hSync').textContent=inClaude?'':SYNCING?'holt Partien …':ls0?'Chess.com: '+fmtWhen(ls0):'';$('hSyncNow').hidden=inClaude||!ls.get('ccUser','');$('hSyncNow').disabled=SYNCING;renderPwaHint()}
 /* nur für automatische Tests */
-function __dbg(){return{Store,G,PZ,SRS,updateSaved,dedupeGames,egMove,EGL,REPQ,EVS,cvMove,askCoach,exportProgress,importProgress,gsSync,GS,dailyKlartext,SCOTCH_LINES,startScotch,scotchStats,weekSummary,isoWeekInfo,isSundayEvening,renderSunRev}}
+function __dbg(){return{Store,G,PZ,SRS,updateSaved,dedupeGames,egMove,EGL,REPQ,EVS,cvMove,askCoach,exportProgress,importProgress,gsSync,GS,dailyKlartext,SCOTCH_LINES,startScotch,scotchStats,weekSummary,isoWeekInfo,isSundayEvening,renderSunRev,QUOTES,quoteOfDay,quotePins,toggleQuotePin,dashData,actFlush,deviceKind}}
 function lichessSet(tag,n){const T=TAGS[tag];return Array.from({length:n},()=>({src:'lichess',theme:T?T.slug:tag,tag,diff:'easiest'}))}
 
 /* ================= Lernen: Eröffnungs-Repertoire aus eigenen Partien ================= */
@@ -2221,7 +2288,94 @@ function renderLernen(){const el=$('t-lernen');if(!el||el.hidden||!Store.ready)r
   ft.append(dots,mk('span','lst'+(lv.due?' due':''),lv.txt));const b=mk('button',lv.due?'btn':'gh',lv.n?'Üben':'Lernen');b.onclick=()=>startPuzzles([repItem(x)],'rep',{from:'lernen'});ft.append(b);
   if(x.name){const a=mk('a',null,'Theorie ↗');a.href=openingUrl(x.name);a.target='_blank';a.rel='noopener';ft.append(a)}
   c.append(ft);box.append(c)}
- renderEgList()}
+ renderEgList();renderQuotesLernen()}
+
+/* ================= Merksätze & Zitate (38 Prinzipien zum Einprägen) ================= */
+const QUOTES=[
+ {id:'q01',cat:'Sicherheit',q:'Ungedeckte Figuren fallen ab (Loose Pieces Drop Off).',by:'John Bartholomew',why:'Jede ungedeckte Figur ist ein Taktik-Magnet für Gabeln und Doppelangriffe. Prüfe vor jedem Zug kurz, welche eigenen und gegnerischen Figuren ungedeckt stehen.'},
+ {id:'q02',cat:'Sicherheit',q:'Schachs, Schläge, Angriffe – in genau dieser Reihenfolge prüfen.',by:'Levy Rozman / Daniel Naroditsky',why:'Bevor du einen ruhigen Zug spielst, scanne für beide Seiten alle Schachs, Schlagzüge und direkten Angriffe. Allein das verhindert einen Großteil aller Patzer.'},
+ {id:'q03',cat:'Sicherheit',q:'Spiele niemals blind f6 oder f3.',by:'Ben Finegold',why:'Der f-Bauer schützt die gefährliche Diagonale zum König. Öffnest du sie ohne konkreten Grund, entstehen sofort tödliche Schachs und schwache Felder.'},
+ {id:'q04',cat:'Sicherheit',q:'Rochiere früh und verbinde deine Türme.',by:'José Raúl Capablanca',why:'Ein König in der Mitte ist das leichteste Ziel im Schach. Bringe ihn in den ersten 10 Zügen in Sicherheit, bevor du selbst einen Angriff startest.'},
+ {id:'q05',cat:'Sicherheit',q:'Königssicherheit kommt immer vor Material und Angriff.',by:'Garry Kasparov',why:'Ein Mehrbauer nützt dir nichts, wenn dein König im Mattnetz hängt. Sichere erst deine eigene Stellung, dann greife an.'},
+ {id:'q06',cat:'Sicherheit',q:'Um keine Figur zu verlieren, hat schon mancher die ganze Partie verloren.',by:'Savielly Tartakower',why:'Wenn eine Figur angegriffen ist, rette sie nicht panisch auf ein schlechtes Feld – prüfe erst, ob du einen Gegenangriff oder ein Zwischenschach hast.'},
+ {id:'q07',cat:'Eröffnung',q:'Beherrsche das Zentrum – mit Bauern und Figuren.',by:'Bobby Fischer',why:'Figuren im Zentrum (e4, d4, e5, d5) kontrollieren doppelt so viele Felder wie am Rand. Wer das Zentrum hält, lenkt die Partie.'},
+ {id:'q08',cat:'Eröffnung',q:'Entwickle alle Figuren, bevor du angreifst.',by:'Paul Morphy',why:'Angriffe mit nur ein oder zwei Figuren verpuffen fast immer und lassen dich unentwickelt zurück. Bringe erst Springer, Läufer und Türme ins Spiel.'},
+ {id:'q09',cat:'Eröffnung',q:'Ziehe in der Eröffnung keine Figur zweimal ohne zwingenden Grund.',by:'Siegbert Tarrasch',why:'Jeder unnötige zweite Zug mit derselben Figur schenkt dem Gegner ein ganzes Tempo Entwicklungsvorsprung.'},
+ {id:'q10',cat:'Eröffnung',q:'Bringe die Dame nicht zu früh heraus.',by:'Ben Finegold',why:'Eine früh entwickelte Dame wird von gegnerischen Leichtfiguren mit Tempo gejagt – während der Gegner sich gratis entwickelt.'},
+ {id:'q11',cat:'Eröffnung',q:'Springer vor Läufer entwickeln.',by:'Emanuel Lasker',why:'Springer wissen fast immer sofort, wo sie hingehören (f3/c3 bzw. f6/c6). Läufer wirken auch von der Grundreihe und warten oft kurz ab, wo sie am stärksten sind.'},
+ {id:'q12',cat:'Eröffnung',q:'Schlage keine vergifteten Bauern, wenn du in der Entwicklung zurückliegst.',by:'Daniel Naroditsky',why:'Ein einzelner Flügelbauer ist selten zwei oder drei Tempi wert. Erst Entwicklung abschließen und rochieren, dann Material sammeln.'},
+ {id:'q13',cat:'Eröffnung',q:'Die Eröffnung ist erst vorbei, wenn beide Türme verbunden sind.',by:'Jeremy Silman',why:'Solange noch eine Leichtfigur auf der Grundreihe schläft oder der König nicht rochiert hat, ist dein Aufbau nicht fertig.'},
+ {id:'q14',cat:'Taktik',q:'Wenn du einen guten Zug siehst, suche nach einem besseren.',by:'Emanuel Lasker',why:'Der erste spielbare Zug ist oft nur okay – fünf Sekunden länger hinsehen findet häufig ein Zwischenschach, eine Gabel oder einen klar stärkeren Zug.'},
+ {id:'q15',cat:'Taktik',q:'Die Drohung ist stärker als ihre Ausführung.',by:'Aron Nimzowitsch',why:'Solange eine Drohung im Raum steht, muss der Gegner sich passiv verteidigen. Löse die Spannung nicht voreilig auf, wenn du den Druck halten kannst.'},
+ {id:'q16',cat:'Taktik',q:'Taktik entsteht aus einer überlegenen Stellung.',by:'Bobby Fischer',why:'Du musst keine Zauberkombinationen erzwingen: Entwickle sauber, stelle Figuren aktiv – dann fallen die taktischen Motive fast von selbst aufs Brett.'},
+ {id:'q17',cat:'Taktik',q:'Du musst deinen Gegner in einen dunklen Wald führen, wo 2+2=5 ist.',by:'Mikhail Tal',why:'Aktives Figurenspiel und Initiative stellen den Gegner vor schwere Probleme. Wer dauernd verteidigen muss, macht irgendwann den entscheidenden Fehler.'},
+ {id:'q18',cat:'Taktik',q:'Schach besteht zu 99 % aus Taktik.',by:'Richard Teichmann',why:'Gerade bis 1500 Elo entscheiden fast nie feine Strategie-Nuancen, sondern übersehene Drohungen, Fesselungen und ungedeckte Figuren.'},
+ {id:'q19',cat:'Taktik',q:'Hilf deinen Figuren, dann helfen sie dir.',by:'Paul Morphy',why:'Koordinierte Figuren, die sich gegenseitig decken und auf dasselbe Ziel schauen, sind weit stärker als verstreute Einzelkämpfer.'},
+ {id:'q20',cat:'Taktik',q:'Jeder Gegnerzug verändert das Brett – frage dich: Was deckt er jetzt nicht mehr?',by:'John Bartholomew',why:'Wenn eine Figur wegzieht, lässt sie Felder und andere Figuren schutzlos zurück. Prüfe nach jedem Gegnerzug kurz, was neu angreifbar geworden ist.'},
+ {id:'q21',cat:'Strategie',q:'Jeder Bauernzug schafft eine dauerhafte Schwäche.',by:'Jeremy Silman',why:'Bauern können nicht zurückziehen. Überlege vor jedem Bauernvorstoß, welche Felder dahinter für gegnerische Springer oder Läufer frei werden.'},
+ {id:'q22',cat:'Strategie',q:'Ein schlechter Plan ist besser als gar kein Plan.',by:'Mikhail Chigorin',why:'Zielloses Hin- und Herziehen verschenkt Tempi. Wähle einen klaren Plan (z. B. offene Linie besetzen, schlechte Figur verbessern) und ziehe ihn durch.'},
+ {id:'q23',cat:'Strategie',q:'Vor das Endspiel haben die Götter das Mittelspiel gesetzt.',by:'Siegbert Tarrasch',why:'Die beste Eröffnung hilft nicht, wenn du danach planlos spielst. Suche im Mittelspiel sofort nach Schwächen, offenen Linien und dem nächsten Bauernhebel.'},
+ {id:'q24',cat:'Strategie',q:'Schlagen ist oft ein Fehler – halte die Spannung!',by:'Savielly Tartakower / Daniel Naroditsky',why:'Wer als Erster ohne Grund abtauscht, hilft oft der gegnerischen Figur auf ein besseres Feld. Tausche nur, wenn du konkret etwas gewinnst.'},
+ {id:'q25',cat:'Strategie',q:'Stelle deine schlechteste Figur auf ein besseres Feld.',by:'Magnus Carlsen',why:'Weißt du im Mittelspiel nicht weiter? Finde die eine Figur, die gerade nichts tut, und verbessere sie – fast immer ist das ein starker Zug.'},
+ {id:'q26',cat:'Strategie',q:'Türme gehören auf offene Linien und auf die 7. Reihe.',by:'Aron Nimzowitsch',why:'Auf geschlossenen Linien sind Türme passive Zuschauer. Öffne Linien für sie und dringe auf die 7. Reihe ein, wo gegnerische Bauern und König warten.'},
+ {id:'q27',cat:'Strategie',q:'Tausche keinen aktiven Läufer ohne Grund gegen einen passiven Springer.',by:'Jeremy Silman',why:'Figurenwert ist nicht nur 3 = 3: Ein Läufer auf langer offener Diagonale ist in offenen Stellungen oft deutlich stärker als ein Springer am Rand.'},
+ {id:'q28',cat:'Endspiel',q:'Im Endspiel ist der König eine Kampffigur.',by:'José Raúl Capablanca',why:'Sobald die Damen vom Brett sind, gehört dein König nicht mehr in die Ecke, sondern aktiv ins Zentrum, um Bauern zu stoppen und eigene zu begleiten.'},
+ {id:'q29',cat:'Endspiel',q:'Freibauern müssen laufen!',by:'Aron Nimzowitsch',why:'Ein entfernter oder unterstützter Freibauer bindet gegnerische Figuren und entscheidet Endspiele. Schiebe ihn konsequent vor, sobald er sicher gedeckt ist.'},
+ {id:'q30',cat:'Endspiel',q:'Türme gehören hinter den Freibauern – eigene wie gegnerische.',by:'Siegbert Tarrasch',why:'Hinter dem Bauern gewinnt dein Turm mit jedem Schritt mehr Raum, statt sich vor dem Bauern selbst einzusperren.'},
+ {id:'q31',cat:'Endspiel',q:'Lerne zuerst das Endspiel, bevor du alles andere lernst.',by:'José Raúl Capablanca',why:'Wer Grundendspiele sicher beherrscht, weiß im Mittelspiel genau, welche Abtausche in ein gewonnenes Endspiel führen.'},
+ {id:'q32',cat:'Endspiel',q:'Keine Eile in gewonnenen Endspielen.',by:'Mark Dvoretsky',why:'Wenn du klar auf Gewinn stehst, stoppe erst das Gegenspiel des Gegners und verbessere deinen König – Hektik verschenkt die meisten Siege.'},
+ {id:'q33',cat:'Mindset',q:'Aus einer verlorenen Partie lernst du weit mehr als aus hundert gewonnenen.',by:'José Raúl Capablanca',why:'Siege schmeicheln dem Ego, Niederlagen zeigen genau deinen nächsten Hebel. Deshalb immer zuerst die Niederlagen reviewen.'},
+ {id:'q34',cat:'Mindset',q:'Spiele das Brett, nicht die Wertung des Gegners.',by:'Magnus Carlsen',why:'Ein höher bewerteter Gegner macht genauso Fehler, und ein niedriger darf nie unterschätzt werden. Nur die konkrete Stellung zählt.'},
+ {id:'q35',cat:'Mindset',q:'Die Patzer stehen alle schon auf dem Brett und warten nur darauf, gespielt zu werden.',by:'Savielly Tartakower',why:'Bleibe ruhig, auch wenn du schlecht stehst – stelle weiter zähe Probleme, statt nach einem Fehler sofort aufzugeben oder zu tilten.'},
+ {id:'q36',cat:'Mindset',q:'Spiele die Eröffnung wie ein Buch, das Mittelspiel wie ein Magier und das Endspiel wie eine Maschine.',by:'Rudolf Spielmann',why:'Jede Phase verlangt eine andere Haltung: Prinzipien am Anfang, Konkretheit & Taktik in der Mitte, kühle Präzision am Schluss.'},
+ {id:'q37',cat:'Mindset',q:'Ein schlechter Zug macht vierzig gute zunichte.',by:'Bernhard Horowitz',why:'Bleibe bis zum allerletzten Zug wachsam – gerade wenn du denkst, die Partie sei schon gewonnen, passieren die teuersten Patzer.'},
+ {id:'q38',cat:'Mindset',q:'Werde in kritischen Momenten langsamer – Tempo ohne Genauigkeit verliert nur schneller.',by:'Daniel Naroditsky',why:'Nutze deine Bedenkzeit, wenn sich die Stellung öffnet oder Figuren aufeinanderprallen. 3 Sekunden Blunder-Check retten hunderte Elo-Punkte.'}
+];
+const QCATS=['Alle','Gemerkt','Sicherheit','Eröffnung','Taktik','Strategie','Endspiel','Mindset'];
+let Q_FLT='Alle',Q_SPOT=null;
+function quotePins(){return ls.get('qpins',{})}
+function toggleQuotePin(id){const P=quotePins();if(P[id])delete P[id];else P[id]=Date.now();ls.set('qpins',P);renderQuoteHeute();renderQuotesLernen()}
+function quoteOfDay(dk){dk=dk||dayKey(Date.now());return QUOTES[dayHash('q:'+dk)%QUOTES.length]}
+function renderQuoteHeute(){
+ const box=$('hQuote');if(!box)return;box.innerHTML='';
+ const mk=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
+ const q=quoteOfDay(),pins=quotePins(),pinned=!!pins[q.id];
+ const hd=mk('div','qt-hd');
+ const dtLab=new Date().toLocaleDateString('de-DE',{day:'numeric',month:'short'});
+ hd.append(mk('span','qt-k',`Merksatz des Tages · ${dtLab}`),mk('span','qt-cat',q.cat));
+ const ft=mk('div','qt-ft');
+ const pb=mk('button','qt-pin'+(pinned?' on':''),pinned?'★ Gemerkt':'☆ Einprägen');pb.onclick=()=>toggleQuotePin(q.id);
+ const allB=mk('button','lk','Alle '+QUOTES.length+' Merksätze →');allB.onclick=()=>{view('lernen');setTimeout(()=>{const t=$('lQuotes');if(t)try{t.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}},60)};
+ ft.append(pb,allB);
+ box.append(hd,mk('blockquote','qt-q','„'+q.q+'“'),mk('div','qt-by','— '+q.by),mk('p','qt-why',q.why),ft)}
+function renderQuotesLernen(){
+ const box=$('lQuotes');if(!box)return;box.innerHTML='';
+ const mk=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
+ const pins=quotePins(),pinCnt=Object.keys(pins).length,todayQ=quoteOfDay();
+ const hh=mk('div','sc-hd'),tt=mk('div');
+ tt.append(mk('h2',null,'Merksätze & Zitate'),mk('span','mu',`${QUOTES.length} Schach-Prinzipien zum Einprägen`+(pinCnt?` · ${pinCnt} gemerkt`:'')));
+ const rnd=mk('button','gh','Zufälliger Impuls');rnd.onclick=()=>{const pool=QUOTES.filter(x=>x.id!==Q_SPOT);Q_SPOT=pool[Math.floor(Math.random()*pool.length)].id;Q_FLT='Alle';renderQuotesLernen()};
+ hh.append(tt,rnd);box.append(hh);
+ const tabs=mk('div','qt-tabs');
+ for(const c of QCATS){
+  const cnt=c==='Alle'?QUOTES.length:c==='Gemerkt'?pinCnt:QUOTES.filter(x=>x.cat===c).length;
+  const b=mk('button',Q_FLT===c?'on':'',(c==='Gemerkt'?'★ ':'')+c+` (${cnt})`);
+  b.onclick=()=>{Q_FLT=c;Q_SPOT=null;renderQuotesLernen()};tabs.append(b)}
+ box.append(tabs);
+ let L=Q_FLT==='Alle'?QUOTES.slice():Q_FLT==='Gemerkt'?QUOTES.filter(x=>pins[x.id]):QUOTES.filter(x=>x.cat===Q_FLT);
+ if(Q_SPOT){const sp=L.find(x=>x.id===Q_SPOT);if(sp)L=[sp].concat(L.filter(x=>x.id!==Q_SPOT))}
+ if(!L.length){box.append(mk('p','mu','Noch keine Merksätze mit ★ markiert. Tippe auf ☆ bei einem Prinzip, das du dir fest einprägen willst.'));return}
+ const grid=mk('div','qt-grid');
+ for(const q of L){
+  const pinned=!!pins[q.id],isDay=q.id===todayQ.id,isSpot=q.id===Q_SPOT;
+  const card=mk('div','qt-item'+(pinned?' pinned':'')+(isSpot?' spot':''));
+  const top=mk('div','qt-hd');
+  const left=mk('span','qt-tags');left.append(mk('span','qt-cat',q.cat));if(isDay)left.append(mk('span','qt-day','Heute'));
+  const pb=mk('button','qt-star'+(pinned?' on':''),pinned?'★':'☆');pb.title=pinned?'Aus Gemerkt entfernen':'Merken / Einprägen';pb.setAttribute('aria-label',pb.title);pb.onclick=()=>toggleQuotePin(q.id);
+  top.append(left,pb);
+  card.append(top,mk('b','qt-qt','„'+q.q+'“'),mk('span','qt-by','— '+q.by),mk('p','qt-why',q.why));
+  grid.append(card)}
+ box.append(grid)}
 
 /* ================= Lernen: Endspiel-Kurs gegen die Lichess-Endspieldatenbank ================= */
 const EGL=[
@@ -2768,7 +2922,7 @@ function renderPwaHint(){const el=$('hPwa');if(!el)return;const show=!inClaude&&
 async function doInstall(){if(!PWA_EVT)return;const e=PWA_EVT;PWA_EVT=null;try{e.prompt();await e.userChoice}catch(_){}renderPhone();renderPwaHint()}
 $('phInstall').onclick=doInstall;
 $('hSyncNow').onclick=()=>{const u=ls.get('ccUser','');if(!u||SYNCING)return;ls.set('lastTry',Date.now());SYNCING=true;renderHeute();Promise.resolve(syncChessCom(u,'30',true)).finally(()=>{SYNCING=false;renderHeute()})};
-const XK=['srs','eg','days','bestStreak','dailyDay','focusDay','learnDay','xp','mot','coach','cvd','cchat','ccUser','me','routine','pTc','pPer'];
+const XK=['srs','eg','days','bestStreak','dailyDay','focusDay','learnDay','xp','mot','coach','cvd','cchat','ccUser','me','routine','pTc','pPer','scotch','wrev','qpins','actTime'];
 function gkey(g){const p=g.pgn||'';return(pgnHdr(p,'UTCDate')||'')+'|'+(pgnHdr(p,'UTCTime')||'')}
 function buildProgress(){const o={app:'schach-training',v:1,at:Date.now(),ls:{},g:{}};for(const k of XK){const v=localStorage.getItem(k);if(v!=null)o.ls[k]=v}
  for(const g of Store.games)if(g.reviewed||g.rv||g.lessons)o.g[g.id]={k:gkey(g),reviewed:g.reviewed||null,rv:g.rv||null,lessons:g.lessons||null};
@@ -2796,6 +2950,10 @@ async function mergeProgress(o){GS.merging=true;try{
  const cv=I('cvd');if(cv){const m=ls.get('cvd',{});for(const k in cv)m[k]=Math.max(m[k]||0,cv[k]);ls.set('cvd',m)}
  const co=I('coach');if(co){const m=ls.get('coach',{f:{},m:{}});m.f=m.f||{};m.m=m.m||{};for(const k in co.f||{})if(!m.f[k]||co.f[k].t<m.f[k].t)m.f[k]=co.f[k];for(const k in co.m||{})if(!m.m[k])m.m[k]=co.m[k];ls.set('coach',m)}
  const ch=I('cchat');if(Array.isArray(ch)&&ch.length>ls.get('cchat',[]).length)ls.set('cchat',ch);
+ const sc=I('scotch');if(sc&&typeof sc==='object'){const m=ls.get('scotch',{});for(const k in sc){const p=m[k]||{reps:0,clean:0,ok:0,tot:0,last:0},q=sc[k]||{};m[k]={reps:Math.max(p.reps||0,q.reps||0),clean:Math.max(p.clean||0,q.clean||0),ok:Math.max(p.ok||0,q.ok||0),tot:Math.max(p.tot||0,q.tot||0),last:Math.max(p.last||0,q.last||0)}}ls.set('scotch',m)}
+ const wr=I('wrev');if(wr&&typeof wr==='object'){const m=ls.get('wrev',{});for(const k in wr){const p=m[k],q=wr[k];if(!p||(q.ts||0)>(p.ts||0))m[k]=Object.assign({},p||{},q,{seen:!!((p&&p.seen)||(q&&q.seen)),ai:(q&&q.ai)||(p&&p.ai)||undefined});else m[k]=Object.assign({},p,{seen:!!(p.seen||(q&&q.seen)),ai:p.ai||(q&&q.ai)||undefined})}ls.set('wrev',m)}
+ const qp=I('qpins');if(qp&&typeof qp==='object'){const m=Object.assign({},ls.get('qpins',{}),qp);ls.set('qpins',m)}
+ const at=I('actTime');if(at&&typeof at==='object'){const m=ls.get('actTime',{});for(const k in at){const p=m[k]||{},q=at[k]||{};m[k]={phone:Math.max(p.phone||0,q.phone||0),laptop:Math.max(p.laptop||0,q.laptop||0)}}const ks=Object.keys(m).sort();while(ks.length>180)delete m[ks.shift()];ls.set('actTime',m)}
  for(const k of['ccUser','me','routine','pTc','pPer']){const v=I(k);if(v!=null&&ls.get(k,null)==null)ls.set(k,v)}
  let r=0,miss=0;const byK=new Map(Store.games.map(g=>[gkey(g),g])),pend=ls.get('ghPend',{});
  for(const id in o.g||{}){const q=o.g[id],g=Store.games.find(y=>y.id===id)||(q.k&&q.k!=='|'?byK.get(q.k):null);if(!g){miss++;pend[id]=q;continue}delete pend[id];const patch={};if(q.reviewed&&!g.reviewed){patch.reviewed=q.reviewed;patch.rv=q.rv}if(q.lessons&&!g.lessons)patch.lessons=q.lessons;if(Object.keys(patch).length){await updateSaved(g.id,patch);r++}}
@@ -2987,11 +3145,121 @@ function drawProfCharts(){const L=profL;if(!$('chRating'))return;
  const R=L.filter(s=>s.tcl===tcl&&s.myElo).map(s=>({x:s.ts,y:s.myElo,raw:s.myElo}));$('chRatingL').textContent='Wertung'+(tcl?' ('+(TCN[tcl]||tcl)+')':'');lineChart($('chRating'),R,{c:'#2c3a22'});
  lineChart($('chAcc'),rolling(L,s=>s.acc[s.side],10),{c:'#1f6fd6',raw:true})}
 
+/* ---------- Aktivitäts- & Zeit-Dashboard (Handy vs. Laptop) ---------- */
+function deviceKind(){const sw=window.screen&&window.screen.width||window.innerWidth||999;return(TOUCH&&Math.min(window.innerWidth||999,sw)<=820)?'phone':'laptop'}
+let ACT_LAST=Date.now(),ACT_TICK=Date.now(),ACT_BUF=0;
+function actTouch(){ACT_LAST=Date.now()}
+['pointerdown','keydown','scroll','touchstart','click'].forEach(ev=>window.addEventListener(ev,actTouch,{passive:true}));
+function actFlush(addSec){
+ const now=Date.now();
+ if(addSec==null){
+  const dt=Math.round((now-ACT_TICK)/1000);ACT_TICK=now;
+  if(document.visibilityState==='visible'&&now-ACT_LAST<90e3&&dt>0&&dt<120)ACT_BUF+=dt;
+ }else if(addSec>0){ACT_BUF+=addSec}
+ if(ACT_BUF<1)return;
+ const s=Math.round(ACT_BUF);ACT_BUF=0;
+ const dk=dayKey(now),dev=deviceKind(),m=ls.get('actTime',{});
+ const curD=m[dk]||{phone:0,laptop:0};curD[dev]=(curD[dev]||0)+s;m[dk]=curD;
+ const ks=Object.keys(m).sort();while(ks.length>180)delete m[ks.shift()];
+ ls.set('actTime',m)}
+setInterval(()=>{const now=Date.now();const dt=Math.round((now-ACT_TICK)/1000);ACT_TICK=now;if(document.visibilityState==='visible'&&now-ACT_LAST<90e3&&dt>0&&dt<60){ACT_BUF+=dt;if(ACT_BUF>=20)actFlush(0)}},5000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')actFlush();else{ACT_TICK=Date.now();ACT_LAST=Date.now()}});
+window.addEventListener('pagehide',()=>actFlush());
+
+function fmtDur(sec){sec=Math.round(sec||0);if(sec<60)return sec?sec+'s':'0m';const m=Math.round(sec/60);if(m<60)return m+'m';const h=Math.floor(m/60),rm=m%60;return rm?`${h}h ${rm}m`:`${h}h`}
+let DASH_RANGE='week';
+function dashData(range,now){
+ range=range||DASH_RANGE;const t0=now||Date.now(),d0=new Date(t0);
+ const games=myGames(),at=ls.get('actTime',{});
+ const buckets=[];
+ if(range==='day'){
+  for(let k=13;k>=0;k--){
+   const d=new Date(t0);d.setHours(12,0,0,0);d.setDate(d.getDate()-k);
+   const key=dayKey(d.getTime()),lbl=k===0?'Heute':d.toLocaleDateString('de-DE',{day:'numeric',month:'numeric'}).replace(/\.$/,'');
+   buckets.push({key,lbl,full:d.toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'}),g:0,r:0,phone:0,laptop:0})}
+  const map=new Map(buckets.map(b=>[b.key,b]));
+  for(const g of games){const b=map.get(dayKey(recTime(g)));if(b)b.g++;if(realRev(g)){const rb=map.get(dayKey(g.reviewed));if(rb)rb.r++}}
+  for(const b of buckets){const x=at[b.key];if(x){b.phone=x.phone||0;b.laptop=x.laptop||0}}
+ }else if(range==='week'){
+  const wCur=isoWeekInfo(t0);
+  for(let k=7;k>=0;k--){
+   const wi=isoWeekInfo(wCur.start-k*7*DAYMS);
+   buckets.push({key:wi.key,lbl:k===0?'Diese W.':'KW '+wi.week,full:wi.label,start:wi.start,end:wi.end,g:0,r:0,phone:0,laptop:0})}
+  const map=new Map(buckets.map(b=>[b.key,b]));
+  for(const g of games){const b=map.get(isoWeekInfo(recTime(g)).key);if(b)b.g++;if(realRev(g)){const rb=map.get(isoWeekInfo(g.reviewed).key);if(rb)rb.r++}}
+  for(const dk in at){const ts=Date.parse(dk+'T12:00:00');if(isNaN(ts))continue;const b=map.get(isoWeekInfo(ts).key);if(b){b.phone+=at[dk].phone||0;b.laptop+=at[dk].laptop||0}}
+ }else{
+  for(let k=5;k>=0;k--){
+   const d=new Date(d0.getFullYear(),d0.getMonth()-k,15);
+   const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+   const lbl=d.toLocaleDateString('de-DE',{month:'short'}).replace(/\.$/,'');
+   buckets.push({key,lbl,full:d.toLocaleDateString('de-DE',{month:'long',year:'numeric'}),g:0,r:0,phone:0,laptop:0})}
+  const map=new Map(buckets.map(b=>[b.key,b]));
+  const mk=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+  for(const g of games){const b=map.get(mk(recTime(g)));if(b)b.g++;if(realRev(g)){const rb=map.get(mk(g.reviewed));if(rb)rb.r++}}
+  for(const dk in at){const b=map.get(dk.slice(0,7));if(b){b.phone+=at[dk].phone||0;b.laptop+=at[dk].laptop||0}}
+ }
+ const cur=buckets[buckets.length-1],totG=buckets.reduce((s,b)=>s+b.g,0),totR=buckets.reduce((s,b)=>s+b.r,0),totP=buckets.reduce((s,b)=>s+b.phone,0),totL=buckets.reduce((s,b)=>s+b.laptop,0);
+ return{range,buckets,cur,totG,totR,totP,totL,totT:totP+totL,avgG:totG/buckets.length,avgR:totR/buckets.length,avgT:(totP+totL)/buckets.length}}
+function renderDash(){
+ const box=$('pDash');if(!box)return;actFlush(0);box.innerHTML='';
+ const mk=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
+ const D=dashData(DASH_RANGE);
+ const hd=mk('div','db-hd'),tl=mk('div');
+ tl.append(mk('h2',null,'Aktivitäts-Dashboard'),mk('span','mu','Partien, Reviews & aktive App-Zeit (Handy vs. Laptop)'));
+ const seg=mk('div','db-seg');
+ for(const[k,lbl]of[['day','Tag'],['week','Woche'],['month','Monat']]){
+  const b=mk('button',DASH_RANGE===k?'on':'',lbl);b.onclick=()=>{DASH_RANGE=k;renderDash()};seg.append(b)}
+ hd.append(tl,seg);box.append(hd);
+ const unit=DASH_RANGE==='day'?'Tag':DASH_RANGE==='week'?'Woche':'Monat';
+ const curLab=DASH_RANGE==='day'?'Heute':DASH_RANGE==='week'?'Diese Woche':'Dieser Monat';
+ const kpis=mk('div','db-kpis');
+ const kt=(lbl,val,sub)=>{const d=mk('div');d.append(mk('small',null,lbl),mk('strong',null,val),mk('span',null,sub));kpis.append(d)};
+ const curT=D.cur.phone+D.cur.laptop;
+ kt(`Partien (${curLab})`,String(D.cur.g),`Ø ${num1(D.avgG)} / ${unit} · gesamt ${D.totG}`);
+ kt(`Reviews (${curLab})`,String(D.cur.r),`Ø ${num1(D.avgR)} / ${unit} · gesamt ${D.totR}`);
+ kt(`Zeit (${curLab})`,fmtDur(curT),`📱 ${fmtDur(D.cur.phone)} · 💻 ${fmtDur(D.cur.laptop)}`);
+ kt(`Gesamtzeit (${D.buckets.length} ${DASH_RANGE==='day'?'T.':DASH_RANGE==='week'?'W.':'M.'})`,fmtDur(D.totT),`📱 ${fmtDur(D.totP)} · 💻 ${fmtDur(D.totL)}`);
+ box.append(kpis);
+ if(D.totT>0){
+  const pPct=Math.round(D.totP/D.totT*100),lPct=100-pPct;
+  const sp=mk('div','db-split'),spl=mk('div','db-spl');
+  spl.append(mk('span',null,`📱 Handy ${pPct} % (${fmtDur(D.totP)})`),mk('span',null,`💻 Laptop ${lPct} % (${fmtDur(D.totL)})`));
+  sp.append(spl);
+  const bar=mk('div','db-spb');const pBar=mk('i','ph');pBar.style.width=pPct+'%';const lBar=mk('i','lp');lBar.style.width=lPct+'%';bar.append(pBar,lBar);sp.append(bar);
+  box.append(sp)}
+ const charts=mk('div','db-charts');
+ /* Chart 1: Partien & Reviews */
+ const c1=mk('div','db-ch'),h1=mk('div','db-chh'),l1=mk('span','db-leg');
+ l1.innerHTML='<i><b class="dg"></b>Partien</i><i><b class="dr"></b>Reviews</i>';
+ h1.append(mk('small',null,'Partien & Reviews'),l1);
+ const b1=mk('div','db-bars'),mx1=Math.max(1,...D.buckets.map(b=>Math.max(b.g,b.r)));
+ for(const b of D.buckets){
+  const col=mk('div','db-col');col.title=`${b.full}: ${b.g} Partien, ${b.r} Reviews`;
+  const pair=mk('div','db-pair');
+  const bg=mk('i','dg');bg.style.height=(b.g?Math.max(6,Math.round(b.g/mx1*100)):0)+'%';
+  const br=mk('i','dr');br.style.height=(b.r?Math.max(6,Math.round(b.r/mx1*100)):0)+'%';
+  pair.append(bg,br);col.append(pair,mk('span',null,b.lbl));b1.append(col)}
+ c1.append(h1,b1);charts.append(c1);
+ /* Chart 2: App-Zeit Handy vs Laptop */
+ const c2=mk('div','db-ch'),h2=mk('div','db-chh'),l2=mk('span','db-leg');
+ l2.innerHTML='<i><b class="dp"></b>Handy</i><i><b class="dl"></b>Laptop</i>';
+ h2.append(mk('small',null,'App-Zeit: Handy vs. Laptop'),l2);
+ const b2=mk('div','db-bars'),mx2=Math.max(60,...D.buckets.map(b=>b.phone+b.laptop));
+ for(const b of D.buckets){
+  const tot=b.phone+b.laptop,col=mk('div','db-col');col.title=`${b.full}: ${fmtDur(tot)} (Handy ${fmtDur(b.phone)}, Laptop ${fmtDur(b.laptop)})`;
+  const st=mk('div','db-stack');
+  const bl=mk('i','dl');bl.style.height=(b.laptop?Math.max(5,Math.round(b.laptop/mx2*100)):0)+'%';
+  const bp=mk('i','dp');bp.style.height=(b.phone?Math.max(5,Math.round(b.phone/mx2*100)):0)+'%';
+  st.append(bl,bp);col.append(st,mk('span',null,b.lbl));b2.append(col)}
+ c2.append(h2,b2);charts.append(c2);
+ box.append(charts)}
+
 /* ---------- Profil-Tab ---------- */
 function kpi(label,val,sub){return`<div><small>${label}</small><strong>${val}</strong>${sub?`<span>${sub}</span>`:''}</div>`}
 function trArrow(d,goodUp,unit){if(d==null||Math.abs(d)<(unit||0.5))return'';const up=d>0,good=up===goodUp;return`<b style="color:${good?'var(--good)':'var(--bad)'}">${up?'▲':'▼'} ${Math.abs(d).toFixed(1)}</b>`}
 function renderTraining(){
- const el=$('t-training');if(!el||el.hidden)return;batchNextFen();
+ const el=$('t-training');if(!el||el.hidden)return;batchNextFen();renderDash();
  $('pTc').value=ls.get('pTc','all');$('pPer').value=ls.get('pPer','100');$('anLimit').value=ls.get('anLimit',TOUCH?'25':'100');renderPhone();renderGs();$('ccUser').value=ls.get('ccUser',ME()||'');
  const L=profData();profL=L;const A=agg(L);
  $('anSt').textContent=BA.total?`Analysiert: ${BA.done} von ${BA.total} Partien`+(BA.done<BA.total?' · läuft im Hintergrund, solange die Seite offen ist':''):'';
