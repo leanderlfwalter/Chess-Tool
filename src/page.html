@@ -661,9 +661,10 @@ function drawBoard(){
  let hintSq=null;if(PZ&&PZ.hint){if(PZ.kind==='eg'||PZ.kind==='conv'){if(PZ.state==='play'&&PZ.hintU)hintSq=PZ.hintU.slice(0,2)}else if(PZ.state==='ask'||PZ.state==='wrong'){const it=PZ.items[PZ.k];const u=isSeq(it)?it.sol[PZ.step]:it.best;if(u)hintSq=u.slice(0,2)}}
  const scs=PZ&&PZ.scanSel?PZ.scanSel:new Set(),thr=new Set(PZ&&PZ.scanShow&&/^(scan2|ask|wrong)$/.test(PZ.state)&&cur===0?PZ.scanShow:[]);
  const cbq0=cur&&!PZ?classify(cur):null,cbq=cbq0==='good'||cbq0==='book'?null:cbq0;
+ const turn=p.ff.split(' ')[1],canDrag=!p.over&&!(PZ&&(PZ.state==='scan1'||PZ.state==='scan2'||PZ.state==='load'||PZ.state==='err'));
  for(let vr=0;vr<8;vr++)for(let vf=0;vf<8;vf++){
   const r=flip?7-vr:vr,f=flip?7-vf:vf,n=sqName(f,r),c=g[r][f];
-  let cls='sq '+((r+f)%2?'d':'l');if(n===p.fr||n===p.to)cls+=' h';if(n===kc)cls+=' k';if(n===sel)cls+=' sel';if(n===hintSq)cls+=' hint';if(scs.has(n))cls+=' scs';else if(thr.has(n))cls+=' thr';if(tg.has(n))cls+=c?' tc':' tm';
+  let cls='sq '+((r+f)%2?'d':'l');if(canDrag&&c&&(c===c.toUpperCase()?'w':'b')===turn)cls+=' sq-drag';if(n===p.fr||n===p.to)cls+=' h';if(n===kc)cls+=' k';if(n===sel)cls+=' sel';if(n===hintSq)cls+=' hint';if(scs.has(n))cls+=' scs';else if(thr.has(n))cls+=' thr';if(tg.has(n))cls+=c?' tc':' tm';
   let inner='';
   if(c)inner=`<svg class="pc" viewBox="0 0 100 100"><use href="#${KEY[c.toLowerCase()]}" class="${c===c.toUpperCase()?'w':'b'}"/></svg>`;
   if(vr===7)inner+=`<span class="co f">${n[0]}</span>`;
@@ -823,7 +824,7 @@ function go(i){stopAP();cur=Math.max(0,Math.min(LN(),i));if(VAR&&cur<VAR.base)VA
 function preempt(){if(!job||!ready||abortJob)return;const P=PL(),f=P[cur]&&P[cur].ff;if(!f||EVS[f]||job===f)return;abortJob=true;try{eng.postMessage('stop')}catch(e){abortJob=false}}
 function jumpErr(dir){const base=VAR?VAR.base+(dir<0?1:0):cur;if(dir>0){for(let i=base+1;i<=G.N;i++)if(isBig(i)){VAR=null;return go(i)}}else{for(let i=Math.min(base-1,G.N);i>=1;i--)if(isBig(i)){VAR=null;return go(i)}}}
 function tab(t){if(t==='training'||t==='partien'){view(t==='training'?'profil':'partien');return}if($('v-analyse').hidden)view('analyse');document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));for(const k of['zug','bericht','zuege'])$('t-'+k).hidden=k!==t;renderReport();if(t==='zuege')render()}
-function view(v,noHash){$('t-heute').hidden=v!=='heute';$('t-coach').hidden=v!=='coach';$('t-lernen').hidden=v!=='lernen';$('v-analyse').hidden=v!=='analyse';$('t-training').hidden=v!=='profil';$('t-partien').hidden=v!=='partien';document.querySelectorAll('.top-nav nav button').forEach(x=>{if(x.dataset.v===v)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});{const a=document.querySelector('.top-nav nav button[aria-current]'),nv=document.querySelector('.top-nav nav');if(a&&nv&&nv.scrollWidth>nv.clientWidth)nv.scrollLeft=Math.max(0,a.offsetLeft-nv.clientWidth/2+a.offsetWidth/2)}
+function view(v,noHash){$('t-heute').hidden=v!=='heute';$('t-coach').hidden=v!=='coach';$('t-lernen').hidden=v!=='lernen';$('v-analyse').hidden=v!=='analyse';$('t-training').hidden=v!=='profil';$('t-partien').hidden=v!=='partien';document.querySelectorAll('.top-nav nav button').forEach(x=>{if(x.dataset.v===v)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});{const a=document.querySelector('.top-nav nav button[aria-current]'),nv=document.querySelector('.top-nav nav');if(a&&nv&&nv.scrollWidth>nv.clientWidth){const tx=Math.max(0,a.offsetLeft-nv.clientWidth/2+a.offsetWidth/2);try{nv.scrollTo({left:tx,behavior:'smooth'})}catch(e){nv.scrollLeft=tx}}}
  if(!noHash){try{history.replaceState(null,'',v==='analyse'?location.pathname:'#'+v)}catch(e){}}if(v==='profil')renderTraining();if(v==='partien')renderGames();if(v==='heute'){renderHeute();maybeSync()}if(v==='lernen')renderLernen();if(v==='coach')renderCoach();if(v==='analyse'){render();drawGraph()}window.scrollTo(0,0)}
 document.querySelector('.top-nav nav').addEventListener('click',e=>{const x=e.target.closest('button');if(x)view(x.dataset.v)});
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);view(h==='profil'||h==='partien'||h==='heute'||h==='lernen'||h==='coach'?h:'analyse',true)});
@@ -946,9 +947,8 @@ try{eng=new Worker('stockfish-19-lite-single.js');eng.onmessage=e=>onLine(String
 
 /* ---------- Claude ---------- */
 let sample=null;const inClaude=!!(window.claude&&window.claude.use);
-/* Kein Zoomen per Pinch oder Doppeltipp (iOS ignoriert user-scalable=no in Safari) */
+/* Kein Zoomen per Pinch oder Doppeltipp (iOS ignoriert user-scalable=no in Safari; ohne non-passive touchmove für flüssiges Compositor-Scrollen) */
 ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
-document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
 const TOUCH=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches),STANDALONE=!!((window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone),IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 async function llm(msgs,onText,big){
  if(sample){const r=await sample(msgs,{cache:false,modelTier:'complex',onText});return r.text}
@@ -2166,8 +2166,8 @@ $('bkExp').onclick=()=>{const data={v:1,at:new Date().toISOString(),games:Store.
 $('bkImp').onchange=async()=>{const f=$('bkImp').files[0];if(!f)return;try{const d=JSON.parse(await f.text());let n=0;for(const g of d.games||[]){if(!Store.games.some(x=>x.id===g.id)){await Store.save(g);n++}}Object.assign(SRS.map,d.srs||{});ls.set('srs',SRS.map);Object.assign(LES,d.lessons||{});ls.set('lessons1',LES);$('bkSt').textContent=n+' Partien wiederhergestellt.';renderTraining();renderGames()}catch(e){$('bkSt').textContent='Datei konnte nicht gelesen werden.'}};
 
 /* ---------- Neue Partie ---------- */
-function openPaste(){$('paste').hidden=false;$('perr').hidden=true;$('me').value=ME();setTimeout(()=>$('pgnIn').focus(),30)}
-function closePaste(){$('paste').hidden=true}
+function openPaste(){$('paste').hidden=false;document.documentElement.classList.add('modal-open');$('perr').hidden=true;$('me').value=ME();setTimeout(()=>$('pgnIn').focus(),30)}
+function closePaste(){$('paste').hidden=true;document.documentElement.classList.remove('modal-open')}
 $('openPaste').onclick=openPaste;$('newGame2').onclick=openPaste;$('closePaste').onclick=closePaste;
 $('paste').addEventListener('click',e=>{if(e.target.id==='paste')closePaste()});
 $('pgnFile').onchange=async()=>{const f=$('pgnFile').files[0];if(f)$('pgnIn').value=await f.text()};

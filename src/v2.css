@@ -521,3 +521,35 @@ body{padding-bottom:env(safe-area-inset-bottom)}
 #gsBox .flt input{flex:1;min-width:0}
 html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 input,textarea,select{font-size:max(16px,1em)}
+
+/* ===== Flüssiges Scrollen auf dem Handy (Browser & PWA) ===== */
+html{overflow-x:clip;overscroll-behavior-x:none;-webkit-tap-highlight-color:transparent}
+html,body{touch-action:pan-x pan-y}
+body{min-height:100vh;min-height:100dvh;overscroll-behavior-x:none}
+html.modal-open,html.modal-open body{overflow:hidden}
+#board{touch-action:pan-y}
+#board .sq.sq-drag{touch-action:none}
+.top-nav{padding-top:calc(10px + env(safe-area-inset-top))}
+.cclog,#log{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#openWrap{overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+#paste{overscroll-behavior:contain;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
+#paste .box{max-height:calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.glist .gi{content-visibility:auto;contain-intrinsic-size:auto 88px}
+@media(max-width:860px),(pointer:coarse){
+ body{background-attachment:scroll;background-repeat:no-repeat}
+}
+@media(max-width:860px){
+ aside{position:static;max-height:none;overflow:visible}
+ .tabs{position:static;top:auto}
+ #moves{max-height:none;overflow:visible}
+ .cclog,#log{max-height:min(360px,50dvh)}
+}
+@media(max-width:600px){
+ .top-nav{padding:calc(6px + env(safe-area-inset-top)) 8px 0}
+ .top-nav .in{-webkit-backdrop-filter:blur(12px) saturate(140%);backdrop-filter:blur(12px) saturate(140%);transform:translateZ(0)}
+ .top-nav nav{flex:1 1 auto;min-width:0;max-width:none;overscroll-behavior-x:contain;scroll-snap-type:x proximity;touch-action:pan-x}
+ .top-nav nav button{scroll-snap-align:center}
+ main{padding-bottom:calc(36px + env(safe-area-inset-bottom))}
+ .view{padding:14px 10px calc(36px + env(safe-area-inset-bottom))}
+ .view>.card{padding:16px}
+}
