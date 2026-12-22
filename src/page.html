@@ -397,6 +397,7 @@ table.ot{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:6px}
 <div class="card hstat"><div class="hrow"><div class="hstreak"><b id="hStreak">0</b><span>Tage Serie</span></div><div class="hweek" id="hWeek"></div></div>
 <div class="hrow2"><div><b id="hPlayed">0</b><span>heute gespielt</span></div><div><b id="hRev">0</b><span>reviewt</span></div><div id="hDebtBox"><b id="hDebt">0</b><span>ohne Review</span></div></div></div>
 <div class="card hdaily" id="hDaily"></div>
+<div class="card pu-card" id="hPuz" hidden></div>
 </div>
 <div class="card qt-card" id="hQuote"></div>
 <div class="card hweekly" id="hWeekly"></div>
@@ -419,6 +420,7 @@ table.ot{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:6px}
 </div>
 <div id="t-lernen" class="view" hidden>
 <div class="lgrid">
+<section class="card pu-card pu-full" id="lPuz" hidden></section>
 <section class="card sc-card" id="lScotch"></section>
 <section class="card lsec"><div class="hh"><h2>Eröffnungen</h2><span class="mu" id="lRepMeta"></span></div><p class="mu lsub">Deine Linien aus deinen eigenen Partien. Wo die Engine einen besseren Zug kennt, ist er korrigiert.</p><div id="lRep"></div></section>
 <section class="card lsec"><div class="hh"><h2>Endspiele</h2><span class="mu" id="lEgMeta"></span></div><p class="mu lsub">Gegen perfekte Verteidigung. Jede Lektion schaltet die nächste frei.</p><div id="lEg"></div></section>
@@ -461,7 +463,7 @@ table.ot{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:6px}
 <div id="aiWrap"><h3>KI-Erklärungen</h3><p class="mu" style="font-size:13px;margin:4px 0 0">Dein Anthropic-API-Schlüssel (console.anthropic.com → API Keys). Er wird nur in diesem Browser gespeichert und nur an Anthropic geschickt.</p><div class="flt"><input type="password" id="aiKey" placeholder="sk-ant-…" autocomplete="off" aria-label="Anthropic-API-Schlüssel" style="flex:1 1 260px"><button class="btn" id="aiSave">Speichern</button><button class="gh" id="aiTest">Testen</button><button class="gh" id="aiDel">Entfernen</button></div><p class="mu" id="aiSt" style="font-size:14px;margin:6px 0 0"></p></div>
 <div id="bkWrap"><h3>Sicherung</h3><p class="mu" style="font-size:13px;margin:4px 0 0">Deine Daten liegen in diesem Browser. Eine Sicherung schützt sie beim Gerätewechsel oder Löschen der Browserdaten.</p><div class="flt"><button class="gh" id="bkExp">Daten exportieren</button><label class="gh" style="display:inline-flex;align-items:center;margin:0;cursor:pointer">Sicherung einspielen<input type="file" id="bkImp" accept=".json" hidden></label></div><p class="mu" id="bkSt" style="font-size:14px;margin:6px 0 0"></p></div>
 <p class="mu" id="lichessNote" hidden style="font-size:13px;margin:10px 0 0">Chess.com-Import, Lichess-Aufgaben und Endspiel-Datenbank laufen auf leanderlfwalter.github.io/Chess-Tool. Hier in claude.ai blockiert die Seite Anfragen an fremde Server. Partien kannst du hier per PGN-Datei unter „Neue Partie“ importieren, deine Daten liegen dann in deinem Claude-Konto.</p>
-<p class="mu" style="font-size:12px;margin:12px 0 0">Quellen: Partien über die öffentliche Chess.com-Schnittstelle, Aufgaben und Eröffnungsnamen von <a href="https://lichess.org" target="_blank" rel="noopener">Lichess</a> (CC0), Endspiel-Datenbank: Lichess-Syzygy-Tablebase, Bewertung: Stockfish.</p>
+<p class="mu" style="font-size:12px;margin:12px 0 0">Quellen: Partien über die öffentliche Chess.com-Schnittstelle, Aufgaben (über 8.000 davon offline eingebaut) und Eröffnungsnamen von <a href="https://lichess.org" target="_blank" rel="noopener">Lichess</a> (CC0), Endspiel-Datenbank: Lichess-Syzygy-Tablebase, Bewertung: Stockfish.</p>
 </div></div>
 <div id="t-partien" class="view" hidden><div class="card">
 <div class="gh2"><h2>Meine Partien</h2><button class="btn" id="newGame2">Partie einfügen</button></div>
@@ -516,7 +518,7 @@ const COL={e:'#2F6A92',e2:'#93B5CC',g:'#2E7D4F',h2:'#7A5FB5',h3:'#C0843A'};let H
 const DEPTH=15;
 const $=id=>document.getElementById(id);
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(SYNCK.has(k))gsSoon()}};
-const SYNCK=new Set(['srs','eg','days','bestStreak','dailyDay','focusDay','learnDay','xp','mot','coach','cvd','cchat','scotch','wrev','qpins','actTime']);
+const SYNCK=new Set(['srs','eg','days','bestStreak','dailyDay','focusDay','learnDay','xp','mot','coach','cvd','cchat','scotch','wrev','qpins','actTime','puz']);
 let G=null,cur=0,flip=false,VAR=null,VARS=[],AP=null,sel=null,targets=[];
 const IDB={db:null,ok:true,
  open(){if(this.db)return Promise.resolve(this.db);return new Promise((res,rej)=>{try{const r=indexedDB.open('chesstool',1);r.onupgradeneeded=()=>{const d=r.result;for(const st of['ev','games'])if(!d.objectStoreNames.contains(st))d.createObjectStore(st)};r.onsuccess=()=>{this.db=r.result;res(this.db)};r.onerror=()=>{this.ok=false;rej(r.error)}}catch(e){this.ok=false;rej(e)}})},
@@ -693,7 +695,7 @@ function drawBoard(){
  playerBar(flip?$('plBot'):$('plTop'),'b');playerBar(flip?$('plTop'):$('plBot'),'w');
 }
 function drawBar(){
- const e=EVD(cur);$('evb').classList.toggle('fl',flip);$('evb').style.visibility=PZ&&PZ.kind==='eg'&&PZ.state!=='won'?'hidden':'';
+ const e=EVD(cur);$('evb').classList.toggle('fl',flip);$('evb').style.visibility=PZ&&(PZ.kind==='eg'&&PZ.state!=='won'||PZ.kind==='puz'&&pzSpoiler())?'hidden':'';
  $('evw').style.height=(wfrac(e)*100)+'%';
  const s=short(e),top=$('evt'),bot=$('evbt');top.textContent='';bot.textContent='';
  const wb=flip?top:bot,bb=flip?bot:top;
@@ -1268,8 +1270,10 @@ async function setupPuzzle(){
  const it=PZ.items[PZ.k];Object.assign(PZ,{state:'load',tries:0,hint:false,last:null,msg:null,step:0,stepNote:null,wrongWhy:null,scanSel:new Set(),scanShow:null});
  const pz=PZ;if(it.src==='lichess'&&!it.fen){render();try{await loadLichess(it)}catch(e){if(PZ!==pz)return;PZ.state='err';PZ.msg='Diese Lichess-Aufgabe konnte gerade nicht geladen werden. Weiter mit der nächsten.';render();return}if(PZ!==pz)return}
  const c=new Chess(it.fen),pre=it.pre;PZ.line=[{ff:it.fen,fen:it.fen.split(' ')[0],san:'',fr:it.fr||null,to:it.to||null,w:it.fen.split(' ')[1]==='b',n:0}];
- flip=it.fen.split(' ')[1]==='b';cur=0;PZ.state=(routineOn()||PZ.forceRoutine)&&PZ.kind!=='review'&&it.src!=='line'&&it.src!=='scotch'?'scan1':'ask';render();pump()}
+ flip=it.fen.split(' ')[1]==='b';cur=0;PZ.state=(routineOn()||PZ.forceRoutine)&&PZ.kind!=='review'&&PZ.kind!=='puz'&&it.src!=='line'&&it.src!=='scotch'?'scan1':'ask';render();pump()}
 async function loadLichess(it){
+ try{await puzPool();const q=it.lid?PMAP.get(it.lid):puzPick(it.theme,puzNow()+(it.off||0),new Set(PZ?PZ.items.map(x=>x.lid):[]));if(q){puzFill(it,q);return}}catch(e){}
+ if(it.lid)throw new Error('Aufgabe fehlt');
  const r=await fetch('https://lichess.org/api/puzzle/next?angle='+encodeURIComponent(it.theme)+'&difficulty='+(it.diff||'easier'),{headers:{Accept:'application/json'}});if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();
  const toks=j.game.pgn.replace(/\d+\.+/g,' ').trim().split(/\s+/);const c=new Chess();let last=null;
  for(let k=0;k<toks.length;k++){const mv=c.move(toks[k],{sloppy:true});if(!mv)break;last=mv;if(k>=j.puzzle.initialPly)break}
@@ -1281,14 +1285,14 @@ function puzzleAttempt(from,to){
  const u=mv.from+mv.to+(mv.promotion||'');let ok;
  if(isSeq(it)){ok=u===it.sol[PZ.step]||(it.src==='lichess'&&c.in_checkmate())}else ok=(it.good||[]).includes(u)||goodMoves(cur).includes(u);
  if(it.src==='scotch')scotchRecord(it.id,ok,false,false);
- if(!ok){PZ.tries++;PZ.state='wrong';PZ.last=mv.san;PZ.wrongWhy=it.src==='scotch'&&it.avoid&&(it.avoid[u]||it.avoid[mv.san])||null;if(PZ.tries>=2)PZ.hint=true;render();return}
+ if(!ok){if(it.src==='lichess')puzRate(it,0);PZ.tries++;PZ.state='wrong';PZ.last=mv.san;PZ.wrongWhy=it.src==='scotch'&&it.avoid&&(it.avoid[u]||it.avoid[mv.san])||null;if(PZ.tries>=2)PZ.hint=true;render();return}
  const curStep=PZ.step;PZ.wrongWhy=null;PZ.stepNote=it.src==='scotch'&&it.why&&it.why[curStep]?mv.san+': '+it.why[curStep]:null;
  PZ.line=PZ.line.slice(0,cur+1).concat([pzPly(c,mv,pre)]);cur++;PZ.last=mv.san;
  if(isSeq(it)){PZ.step++;if(PZ.step<it.sol.length&&!c.in_checkmate()){const r=it.sol[PZ.step];const pre2=c.fen().split(' ');const m2=c.move({from:r.slice(0,2),to:r.slice(2,4),promotion:r[4]||'q'});PZ.step++;render();setTimeout(()=>{if(!PZ)return;PZ.line.push(pzPly(c,m2,pre2));cur++;PZ.state=PZ.step>=it.sol.length?'right':'ask';if(PZ.state==='right')finishPz(true);render();pump()},420);return}}
  PZ.state='right';finishPz(true);render();pump()}
 function finishPz(ok){const it=PZ.items[PZ.k];const first=ok&&!PZ.tries;if(first)PZ.score++;if(it.src!=='lichess'&&it.src!=='scotch')SRS.rate(it.id,first);
  if(it.src==='scotch'){scotchRecord(it.id,null,true,first);addXP(first?12:5);markDay();setDay('learnDay');if(PZ.focus)setDay('focusDay')}
- else if(it.src==='line'){addXP(first?15:5);setDay('learnDay');if(PZ.focus)setDay('focusDay')}else{motHit(it.tag,first);addXP(first?(it.src==='lichess'?8:10):ok?3:0)}}
+ else if(it.src==='line'){addXP(first?15:5);setDay('learnDay');if(PZ.focus)setDay('focusDay')}else{if(it.src==='lichess'){puzRate(it,!first?0:PZ.hint?.5:1);if(first&&!PZ.hint)puzFixed(it)}motHit(it.tag,first);addXP(first?(it.src==='lichess'?8:10):ok?3:0)}}
 function pzSpoiler(){return PZ&&/^(scan1|scan2|ask|wrong|load|play|wait|oops)$/.test(PZ.state)}
 function scanTarget(){const p=PZ.line[cur],stm=p.ff.split(' ')[1];return PZ.state==='scan1'?enPrise(p.ff,stm):enPrise(p.ff,stm==='w'?'b':'w')}
 function scanDone(){const want=new Set(scanTarget()),got=PZ.scanSel;const missed=[...want].filter(s=>!got.has(s)),wrong=[...got].filter(s=>!want.has(s));
@@ -1297,16 +1301,17 @@ function scanDone(){const want=new Set(scanTarget()),got=PZ.scanSel;const missed
  PZ.scanMsg=!want.size&&!got.size?`Richtig: keine ${what}.`:!missed.length&&!wrong.length?`Richtig erkannt: ${[...want].map(nm).join(', ')}.`:`${missed.length?'Übersehen: '+missed.map(nm).join(', ')+'. ':''}${wrong.length?'Nicht wirklich gefährdet: '+wrong.map(nm).join(', ')+'.':''}`;
  PZ.scanOk=!missed.length&&!wrong.length;PZ.scanShow=[...want];PZ.scanSel=new Set();PZ.state=PZ.state==='scan1'?'scan2':'ask';render()}
 function renderPZ(){
- const box=$('pz');box.hidden=!PZ;if(!PZ)return;const it=PZ.items[PZ.k]||{},n=PZ.items.length,m=$('pzMsg');m.innerHTML='';const show=(id,v)=>{$(id).hidden=!v};
+ const box=$('pz');box.hidden=!PZ;document.body.classList.toggle('pu-on',!!PZ&&PZ.kind==='puz');if(!PZ)return;const it=PZ.items[PZ.k]||{},n=PZ.items.length,m=$('pzMsg');m.innerHTML='';const show=(id,v)=>{$(id).hidden=!v};
  ['pzDone','pzNone','pzHint','pzSol','pzNext','pzEnd','pzMore','pzOpen','egUndo','egRe','egNext'].forEach(x=>show(x,0));show('pzEnd',1);
  if(PZ.kind==='eg'){renderEG();return}if(PZ.kind==='conv'){renderCV();return}
  $('pzScore').textContent=PZ.done?'':'Richtig: '+PZ.score+' / '+n;
  if(PZ.done&&PZ.kind==='review'){reviewDone();return}
  if(PZ.done&&PZ.kind==='daily'){dailyDone();return}
  if(PZ.done&&PZ.kind==='focus'){focusDone();return}
+ if(PZ.done&&PZ.kind==='puz'){puzDone();return}
  if(PZ.done){$('pzTitle').textContent='Training fertig';m.textContent=`${PZ.score} von ${n} Aufgaben beim ersten Versuch gelöst.`+(PZ.score<n?' Falsch gelöste eigene Fehler kommen bald wieder dran.':' Stark!');$('pzEnd').textContent='Schließen';$('pzSrc').textContent='';return}
  $('pzEnd').textContent='Beenden';$('pzTitle').textContent=PZ.kind==='scotch'?'Schottische Partie · Drill':PZ.kind==='rep'?'Eröffnung üben':PZ.kind==='review'?'Review · Moment '+(PZ.k+1)+' von '+n:PZ.kind==='daily'?'Tagestraining · '+(PZ.k+1)+' von '+n:'Aufgabe '+(PZ.k+1)+' von '+n;
- $('pzSrc').textContent=it.src==='scotch'?`Schottische Partie · ${it.side==='w'?'Weiß':'Schwarz'} · ${it.name}`:it.src==='line'?`Dein Repertoire · ${it.side==='w'?'Weiß':'Schwarz'}${it.name?' · '+it.name:''}`:it.src==='lichess'?`Lichess-Aufgabe · ${TAGS[it.tag]?TAGS[it.tag].n:it.theme}${it.rating?' · Wertung '+it.rating:''}`:`Aus deiner Partie ${it.game||''} · ${it.mv||''}`;
+ $('pzSrc').textContent=it.src==='scotch'?`Schottische Partie · ${it.side==='w'?'Weiß':'Schwarz'} · ${it.name}`:it.src==='line'?`Dein Repertoire · ${it.side==='w'?'Weiß':'Schwarz'}${it.name?' · '+it.name:''}`:PZ.kind==='puz'?(it.rating?'Schwierigkeit '+it.rating:'')+(it.rep?' · Wiederholung':'')+(/^(right|solved)$/.test(PZ.state)&&PZT[it.th]?' · '+PZT[it.th][0]:''):it.src==='lichess'?`Lichess-Aufgabe · ${TAGS[it.tag]?TAGS[it.tag].n:it.theme}${it.rating?' · Wertung '+it.rating:''}`:`Aus deiner Partie ${it.game||''} · ${it.mv||''}`;
  const side=PZ.line&&PZ.line[0].ff.split(' ')[1]==='w'?'Weiß':'Schwarz';
  if(PZ.state==='load'){m.textContent='Aufgabe wird geladen …';return}
  if(PZ.state==='err'){m.textContent=PZ.msg;show('pzNext',1);return}
@@ -1322,17 +1327,18 @@ function renderPZ(){
  if(PZ.state==='solved'){add(it.src==='lichess'?'Lösung: '+numbered(it.fen,toSan(it.fen,it.sol,it.sol.length))+'.':`Lösung: ${toSan(it.fen,[it.best],1)[0]||'?'} (blauer Pfeil). In der Partie kam ${it.played}.`)}
  if(!isSeq(it)){const e0=EV(0,PZ.line),bl=e0&&e0.lines&&e0.lines[0];if(bl){const W=whyMove(it.fen,bl);const why=W.lines.filter(x=>!/^Ruhiger/.test(x)).slice(0,2);if(why.length){const p=add('');const b=document.createElement('b');b.textContent='Warum: ';p.append(b,why.join(' '))}const f=howFind(W,it.fen);if(f){const p=add('');const b=document.createElement('b');b.textContent='💡 ';p.append(b,f)}}
   if(PZ.game&&it.gi){const P=PZ.game.P,Bd=whyBad(it.gi,P),a=EV(it.gi-1,P),z=EV(it.gi,P),own=(P[it.gi].w?1:-1),d=a&&z&&val(a)!=null&&val(z)!=null?Math.abs((val(a)-val(z))*own)/100:null;const p=add('');const b=document.createElement('b');b.textContent='Dein Zug '+it.played+': ';p.append(b,`Bewertung ${evS(a)} → ${evS(z)}`+(d!=null&&d>=0.1?` (${d.toFixed(1)} Bauern verschenkt)`:'')+'. '+(Bd.lines[0]||''))}}
- const T=TAGS[it.tag];if(T){const p=add('');const b=document.createElement('b');b.textContent='Merke: ';p.append(b,T.how)}
+ if(it.dR!=null){const p=add('','pu-d '+(it.dR>0?'up':it.dR<0?'dn':''));p.textContent=`Aufgaben-Wertung ${it.r1} (${it.dR>0?'+':it.dR<0?'−':'±'}${Math.abs(it.dR)})`}
+ const T=PZ.kind==='puz'?(PZT[it.th]?{how:PZT[it.th][2]}:null):TAGS[it.tag];if(T){const p=add('');const b=document.createElement('b');b.textContent='Merke: ';p.append(b,T.how)}
  if(it.fix){const p=add('');const b=document.createElement('b');b.textContent='Merke: ';p.append(b,`${it.fix.best} statt ${it.fix.played}`+(it.fix.evBest!=null?` (${fmtEv(it.fix.evBest)} statt ${fmtEv(it.fix.evPlayed)} aus deiner Sicht)`:'')+'.')}
  if(PZ.kind==='rep'){$('pzEnd').textContent='Fertig';return}
  show('pzNext',1);$('pzNext').textContent=PZ.k>=n-1?'Ergebnis':'Nächste Aufgabe'}
 $('pzDone').onclick=()=>{if(PZ)scanDone()};$('pzNone').onclick=()=>{if(PZ){PZ.scanSel=new Set();scanDone()}};
 $('pzHint').onclick=()=>{if(!PZ)return;if(PZ.kind==='eg'){const b=egBetter(PZ.tb);if(!b)return;PZ.hintU=b.uci;PZ.hints++}if(PZ.kind==='conv'){const e=EV(cur,PZ.line);if(!e||!e.best)return;PZ.hintU=e.best;PZ.hints++}PZ.hint=true;render()};
-$('pzSol').onclick=()=>{if(!PZ)return;const it=PZ.items[PZ.k];if((it.src==='line'||it.src==='scotch')&&PZ.step<it.sol.length){const u=it.sol[PZ.step];PZ.tries++;PZ.hint=false;PZ.state='ask';puzzleAttempt(u.slice(0,2),u.slice(2,4));return}PZ.state='solved';PZ.tries++;if(it.src!=='lichess'&&it.src!=='scotch')SRS.rate(it.id,false);render()};
+$('pzSol').onclick=()=>{if(!PZ)return;const it=PZ.items[PZ.k];if((it.src==='line'||it.src==='scotch')&&PZ.step<it.sol.length){const u=it.sol[PZ.step];PZ.tries++;PZ.hint=false;PZ.state='ask';puzzleAttempt(u.slice(0,2),u.slice(2,4));return}PZ.state='solved';PZ.tries++;if(it.src==='lichess')puzRate(it,0);if(it.src!=='lichess'&&it.src!=='scotch')SRS.rate(it.id,false);render()};
 $('pzNext').onclick=()=>{if(!PZ)return;if(PZ.k>=PZ.items.length-1){PZ.done=true;render();return}PZ.k++;setupPuzzle()};
 $('pzEnd').onclick=()=>{if(!PZ)return;const from=leavePZ();render();renderTraining();if(from)view(from)};
 $('egUndo').onclick=()=>{if(PZ&&PZ.kind==='conv')cvUndo();else egUndo()};$('egRe').onclick=()=>{if(PZ&&PZ.kind==='eg')egReset();else if(PZ&&PZ.kind==='conv')cvReset();else if(PZ&&PZ.kind==='scotch')setupPuzzle()};$('egNext').onclick=()=>{if(PZ&&PZ.kind==='eg'&&EGL[PZ.les+1]){const fr=PZ.from;startEG(PZ.les+1);PZ.from=fr}else if(PZ&&PZ.kind==='conv'&&PZ.k<PZ.items.length-1){PZ.k++;cvReset()}};
-$('pzMore').onclick=()=>{if(!PZ)return;if(PZ.kind==='scotch'){startScotchShuffle(PZ.scSide||'all');return}const rid=PZ.rid,L=inbox().filter(x=>x.id!==rid&&x.sum&&x.sum.v===SUMV);leavePZ();for(const r of L)if(startReview(r))return;render();view('heute')};
+$('pzMore').onclick=()=>{if(!PZ)return;if(PZ.kind==='scotch'){startScotchShuffle(PZ.scSide||'all');return}if(PZ.kind==='puz'){startPuz(PZ.theme,PZ.from);return}const rid=PZ.rid,L=inbox().filter(x=>x.id!==rid&&x.sum&&x.sum.v===SUMV);leavePZ();for(const r of L)if(startReview(r))return;render();view('heute')};
 $('ccForm').onsubmit=e=>{e.preventDefault();askCoach($('ccIn').value)};$('ccClear').onclick=()=>{ls.set('cchat',[]);renderChat()};
 $('pzOpen').onclick=()=>{if(!PZ||!PZ.rid)return;const r=Store.games.find(x=>x.id===PZ.rid),gi=PZ.items[0]&&PZ.items[0].gi;leavePZ();if(r)openRec(r,gi);else{render();view('heute')}};
 /* ================= Heute: Review-Inbox, Balance, Tagestraining ================= */
@@ -1406,11 +1412,88 @@ function renderHeute(){if(!Store.ready||!$('t-heute'))return;updBadge();if($('t-
  const sb=mk('button',dd?'gh':'btn',dd?'Noch einmal trainieren':'Training starten · ca. 10 Min');sb.onclick=startDaily;sb.disabled=!d.own.length&&!d.lich.length&&!d.rep;dl.append(sb);
  if(T){const th=mk('details','htheo');th.open=!dd;const su=mk('summary',null,'Theorie heute: '+T.n);th.append(su,mk('p',null,T.t),(()=>{const p=mk('p');p.append(mk('b',null,'So vermeidest du es: '),T.how);return p})());if(T.wiki){const a=mk('a',null,'Mehr dazu (Wikipedia)');a.href=T.wiki;a.target='_blank';a.rel='noopener';th.append(a)}dl.append(th)}
  /* Sync-Status */
- renderQuoteHeute();renderWeekly();renderSunRev();
+ renderPuzCard($('hPuz'));renderQuoteHeute();renderWeekly();renderSunRev();
  const ls0=ls.get('lastSync',0);$('hSync').textContent=inClaude?'':SYNCING?'holt Partien …':ls0?'Chess.com: '+fmtWhen(ls0):'';$('hSyncNow').hidden=inClaude||!ls.get('ccUser','');$('hSyncNow').disabled=SYNCING;renderPwaHint()}
 /* nur für automatische Tests */
-function __dbg(){return{Store,G,PZ,SRS,updateSaved,dedupeGames,egMove,EGL,REPQ,EVS,cvMove,askCoach,exportProgress,importProgress,gsSync,GS,dailyKlartext,SCOTCH_LINES,startScotch,scotchStats,weekSummary,isoWeekInfo,isSundayEvening,renderSunRev,QUOTES,quoteOfDay,quotePins,toggleQuotePin,dashData,actFlush,deviceKind}}
-function lichessSet(tag,n){const T=TAGS[tag];return Array.from({length:n},()=>({src:'lichess',theme:T?T.slug:tag,tag,diff:'easiest'}))}
+function __dbg(){return{Store,G,PZ,SRS,updateSaved,dedupeGames,egMove,EGL,REPQ,EVS,cvMove,askCoach,exportProgress,importProgress,gsSync,GS,dailyKlartext,SCOTCH_LINES,startScotch,scotchStats,weekSummary,isoWeekInfo,isSundayEvening,renderSunRev,QUOTES,quoteOfDay,quotePins,toggleQuotePin,dashData,actFlush,deviceKind,puzPool,puzElo,puzPick,puzState,puzNow,puzCalc,puzFails,startPuz,startPuzFails}}
+function lichessSet(tag,n){const T=TAGS[tag];return Array.from({length:n},(_,i)=>({src:'lichess',theme:T?T.slug:tag,tag,diff:'easiest',off:i*30-120}))}
+
+/* ================= Aufgaben: Offline-Paket (puzzles.json aus der Lichess-Datenbank, CC0) mit eigener Wertung =================
+ puz = {s:[Zeit,Startwertung], a:{id:[Zeit in s,Aufgaben-Wertung,Ergebnis 0|0.5|1]}, fx:{id:Zeit}}. Die Wertung wird immer aus allen ersten Versuchen neu berechnet,
+ deshalb lassen sich Handy und Laptop zusammenführen, ohne dass etwas verloren geht. fx = nach einem Fehler später sauber gelöst. */
+let POOL=null,POOLP=null;const PMAP=new Map();
+/* Motiv: Name, Coach-Motiv, Merksatz */
+const PZT={
+ smotheredMate:['Ersticktes Matt','missedMate','Steht der König zwischen eigenen Figuren eingeklemmt, reicht ein Springerschach zum Matt.'],
+ backRankMate:['Grundreihenmatt','missedMate','Hat der König hinter seinen Bauern kein Luftloch, suche einen Weg für Turm oder Dame auf die Grundreihe.'],
+ mateIn1:['Matt in 1','missedMate','Immer zuerst alle Schachgebote prüfen: Kann der König fliehen, kann jemand dazwischen oder schlagen?'],
+ mateIn2:['Matt in 2','missedMate','Erst das Schach suchen, das die Fluchtfelder wegnimmt. Der zweite Zug setzt dann matt.'],
+ mateIn3:['Matt in 3','missedMate','Erzwingende Züge rechnen: Schach, einzige Antwort, nächstes Schach. Opfer sind erlaubt, wenn der König nicht mehr entkommt.'],
+ doubleCheck:['Doppelschach','missedTactic','Beim Doppelschach muss der König ziehen. Schlagen oder Dazwischenstellen hilft nicht.'],
+ discoveredAttack:['Abzugsangriff','missedTactic','Steht deine eigene Figur zwischen deinem Turm, Läufer oder deiner Dame und einem Ziel, zieh sie mit Drohung weg.'],
+ fork:['Gabel','missedFork','Suche Felder, von denen eine Figur zwei Ziele gleichzeitig angreift, am besten mit Schach.'],
+ skewer:['Spieß','missedTactic','Greif die wertvolle Figur vorne an. Weicht sie aus, fällt die Figur dahinter.'],
+ pin:['Fesselung','missedTactic','Eine gefesselte Figur verteidigt nicht wirklich. Greif sie noch einmal an oder nutze, dass sie nicht ziehen kann.'],
+ trappedPiece:['Gefangene Figur','missedTactic','Hat eine gegnerische Figur keine sicheren Felder mehr, greif sie mit einer billigeren Figur an.'],
+ hangingPiece:['Ungedeckte Figur','freeMat','Vor jedem Plan fragen: Kann ich etwas gratis schlagen?'],
+ capturingDefender:['Verteidiger schlagen','missedTactic','Frag, welche Figur das Ziel deckt. Verschwindet sie, hängt das Ziel.'],
+ deflection:['Ablenkung','missedTactic','Zwing den Verteidiger weg von seiner Aufgabe, notfalls mit einem Opfer.'],
+ attraction:['Hinlenkung','missedTactic','Lock König oder Dame auf ein Feld, auf dem Gabel, Fesselung oder Matt folgt.'],
+ intermezzo:['Zwischenzug','missedTactic','Nicht automatisch zurückschlagen: Gibt es vorher noch ein Schach oder eine größere Drohung?'],
+ xRayAttack:['Röntgenangriff','missedTactic','Turm, Läufer und Dame wirken auch durch Figuren hindurch. Zähl die Figur dahinter mit.'],
+ interference:['Verstellung','missedTactic','Stell eine Figur auf die Linie zwischen Verteidiger und Ziel.'],
+ clearance:['Räumung','missedTactic','Steht eine eigene Figur im Weg, zieh sie mit Tempo weg.'],
+ promotion:['Umwandlung','missedTactic','Ein Bauer kurz vor der Umwandlung ist oft mehr wert als eine Figur.'],
+ advancedPawn:['Weit vorgerückter Bauer','missedTactic','Rechne bei jedem Freibauern: Kann er durchlaufen, oder muss der Gegner Material dafür geben?'],
+ defensiveMove:['Verteidigung',null,'Frag zuerst, was der Gegner droht. Such dann den Zug, der es sauber abwehrt.'],
+ quietMove:['Stiller Zug','missedTactic','Nicht jede Kombination beginnt mit Schach. Manchmal ist die ruhige Drohung stärker.'],
+ sacrifice:['Opfer','missedTactic','Ein Opfer lohnt sich, wenn alle Antworten erzwungen sind. Rechne bis zum Ende.'],
+ kingsideAttack:['Königsangriff','missedTactic','Zähl die Figuren am gegnerischen König: Mehr Angreifer als Verteidiger heißt angreifen.'],
+ exposedKing:['Offener König','missedTactic','Gegen einen offenen König zuerst alle Schachgebote durchgehen.'],
+ endgame:['Endspiel',null,'Im Endspiel zählen aktive Könige und Freibauern. Rechne genau, ein Tempo entscheidet.'],
+ short:['Taktik','missedTactic','Schachgebote, Schlagzüge, Drohungen, in dieser Reihenfolge.']};
+const PZG=[['mix','Gemischt'],['mate','Matt'],['fork','Gabel'],['pin','Fesselung & Spieß'],['hangingPiece','Material gewinnen'],['discoveredAttack','Abzug'],['deflection','Ablenkung'],['defensiveMove','Verteidigung'],['endgame','Endspiel']];
+const PZM={mate:['smotheredMate','backRankMate','mateIn1','mateIn2','mateIn3'],pin:['pin','skewer'],hangingPiece:['hangingPiece','trappedPiece','capturingDefender'],discoveredAttack:['discoveredAttack','doubleCheck'],deflection:['deflection','attraction','interference','clearance'],endgame:['endgame','promotion']};
+let PU_TH='mix';
+function puzPool(){if(POOL)return Promise.resolve(POOL);return POOLP||(POOLP=fetch('puzzles.json').then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(j=>{
+ POOL=j.p.map(l=>{const x=l.split('|');return{id:x[0],f:x[1],m:x[2],r:+x[3],t:x[4].split(',').map(k=>j.th[+k])}});for(const q of POOL)PMAP.set(q.id,q);return POOL}).catch(e=>{POOLP=null;throw e}))}
+function puzState(){const s=ls.get('puz',null)||{};return{s:s.s||null,a:s.a||{},fx:s.fx||{}}}
+/* Startwert: letzte Chess.com-Wertung (ohne Bullet) + 250, weil Lichess-Aufgabenwertungen höher liegen. Die ersten 10 Aufgaben zählen stark und korrigieren den Rest. */
+function puzElo(){for(const r of myGames().sort((a,b)=>recTime(b)-recTime(a))){const e=+pgnHdr(r.pgn,sideOf(r)==='w'?'WhiteElo':'BlackElo');if(e&&tcClass(r.tc||pgnHdr(r.pgn,'TimeControl'))!=='bullet')return e}return null}
+function puzStart(){const e=puzElo();return e?Math.max(500,Math.min(2200,Math.round((e+250)/10)*10)):900}
+function puzCalc(st){let r=st.s?st.s[1]:puzStart(),best=r;const L=Object.entries(st.a).sort((x,y)=>x[1][0]-y[1][0]||(x[0]<y[0]?-1:1));
+ L.forEach(([,a],i)=>{r+=(i<10?64:i<30?40:24)*(a[2]-1/(1+Math.pow(10,(a[1]-r)/400)));r=Math.max(400,r);if(i>=9)best=Math.max(best,r)});return{r:Math.round(r),best:Math.round(Math.max(best,r)),n:L.length,ok:L.filter(x=>x[1][2]===1).length}}
+function puzNow(){return puzCalc(puzState()).r}
+function puzRate(it,score){if(!it.lid||!it.rating||it.rep||it.rated)return;it.rated=1;const st=puzState();if(st.a[it.lid])return;const r0=puzCalc(st).r,t=Math.round(Date.now()/1000);if(!st.s)st.s=[t,r0];st.a[it.lid]=[t,it.rating,score];ls.set('puz',st);it.r1=puzCalc(st).r;it.dR=it.r1-r0}
+function puzFixed(it){const st=puzState();if(st.a[it.lid]&&st.a[it.lid][2]===0){st.fx[it.lid]=Math.round(Date.now()/1000);ls.set('puz',st)}}
+function puzFails(){const st=puzState();return Object.keys(st.a).filter(id=>st.a[id][2]===0&&!st.fx[id]&&(!POOL||PMAP.has(id))).sort((a,b)=>st.a[a][0]-st.a[b][0])}
+/* ungesehene Aufgabe möglichst nah an der Zielwertung; gibt es zum Motiv nichts Passendes, dann gemischt */
+function puzPick(theme,target,skip){const st=puzState(),any=theme==='mix'||theme==='short'||theme==='advantage',T=PZM[theme]||[theme];const near=(L)=>L.sort((a,b)=>Math.abs(a.r-target)-Math.abs(b.r-target)).slice(0,14);
+ const free=POOL.filter(q=>!skip.has(q.id)&&!st.a[q.id]);let L=any?[]:near(free.filter(q=>q.t.some(t=>T.includes(t)))).filter(q=>Math.abs(q.r-target)<=250);if(!L.length)L=near(free);if(!L.length)L=near(POOL.filter(q=>!skip.has(q.id)));return L[Math.floor(Math.random()*L.length)]||null}
+function puzFill(it,q){const c=new Chess(q.f+' 0 1'),m=q.m.split(' '),u=m[0];if(!c.move({from:u.slice(0,2),to:u.slice(2,4),promotion:'q'}))throw new Error('Stellung passt nicht');
+ Object.assign(it,{fen:c.fen(),sol:m.slice(1),rating:q.r,themes:q.t,th:q.t[0],lid:q.id,fr:u.slice(0,2),to:u.slice(2,4)});if(!it.tag&&PZT[it.th])it.tag=PZT[it.th][1]}
+const PU_N=10;
+function startPuz(theme,from){theme=theme||'mix';startPuzzles(Array.from({length:PU_N},(_,i)=>({src:'lichess',theme,off:i*25-180})),'puz',{from:from||'lernen',theme,rep:false,r0:puzNow()})}
+function startPuzFails(from){const L=puzFails().slice(0,PU_N);if(!L.length)return;startPuzzles(L.map(id=>({src:'lichess',lid:id,rep:1})),'puz',{from:from||'lernen',theme:'mix',rep:true,r0:puzNow()})}
+function puzDone(){const L=PZ.items.filter(x=>x.fen),r=puzNow(),d=r-PZ.r0,m=$('pzMsg'),add=(t,c)=>{const p=document.createElement('p');p.style.margin='6px 0 0';if(c)p.className=c;p.textContent=t;m.append(p)};$('pzScore').textContent='';$('pzSrc').textContent='';$('pzEnd').textContent='Fertig';
+ if(!L.length){$('pzTitle').textContent='Aufgaben nicht verfügbar';add('Öffne die App einmal mit Internet. Danach sind die Aufgaben auf dem Gerät gespeichert und gehen auch offline.');return}
+ $('pzTitle').textContent=PZ.rep?'Wiederholung fertig ✓':'Aufgaben fertig ✓';if(!PZ.marked){PZ.marked=1;markDay();addXP(15)}
+ add(`${PZ.score} von ${L.length} beim ersten Versuch gelöst. +15 XP.`);
+ if(!PZ.rep){add(`Aufgaben-Wertung ${PZ.r0} → ${r} (${d>0?'+':d<0?'−':'±'}${Math.abs(d)})`,'pu-d '+(d>0?'up':d<0?'dn':''));add(d>0?'Die nächsten Aufgaben werden etwas schwerer.':d<0?'Die nächsten Aufgaben werden etwas leichter.':'Die Schwierigkeit bleibt gleich.','mu')}
+ const f=puzFails().length;if(f)add(f===1?'1 falsch gelöste Aufgabe wartet unter Lernen auf die Wiederholung.':`${f} falsch gelöste Aufgaben warten unter Lernen auf die Wiederholung.`,'mu');
+ $('pzMore').hidden=false;$('pzMore').textContent='Weitere 10'}
+function renderPuzCard(box,full){if(!box)return;box.hidden=inClaude;if(inClaude)return;box.innerHTML='';
+ const mk=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n},st=puzState(),C=puzCalc(st),goal=(Math.floor(C.r/100)+1)*100,td=dayKey(Date.now()),nT=Object.values(st.a).filter(a=>dayKey(a[0]*1000)===td).length,f=puzFails().length;
+ const hh=mk('div','hh');hh.append(mk('h2',null,'Aufgaben'),mk('span','mu',nT?nT+' heute':'ohne Internet nutzbar'));box.append(hh);
+ const e=puzElo(),top=mk('div','pu-top'),num=mk('div','pu-num');num.append(mk('b',null,C.r),mk('span','mu','Aufgaben-Wertung'));
+ const pr=mk('div','pu-prog'),bar=mk('div','pu-bar'),fill=mk('i');fill.style.width=Math.max(3,C.r%100)+'%';bar.append(fill);pr.append(bar,mk('span','mu',C.n?`Noch ${goal-C.r} Punkte bis ${goal}`:e?`Start passend zu deiner Chess.com-Wertung ${e}`:'Startwert, passt sich schnell an'));top.append(num,pr);box.append(top);
+ if(full){box.append(mk('p','mu pu-sub','Du startest auf deinem Niveau. Löst du sauber, werden die Aufgaben schwerer, bei Fehlern leichter. Mit Tipp gelöst zählt halb.'));
+  const ch=mk('div','pu-chips');ch.setAttribute('role','group');ch.setAttribute('aria-label','Motiv wählen');for(const[k,l]of PZG){const b=mk('button',PU_TH===k?'on':'',l);b.setAttribute('aria-pressed',PU_TH===k);b.onclick=()=>{PU_TH=k;renderPuzCard(box,true)};ch.append(b)}box.append(ch)}
+ const row=mk('div','pu-row'),go1=mk('button','btn','10 Aufgaben starten');go1.onclick=()=>startPuz(full?PU_TH:'mix',full?'lernen':'heute');row.append(go1);
+ if(f){const b=mk('button','gh',full?`Falsche wiederholen (${f})`:`Wiederholen (${f})`);b.onclick=()=>startPuzFails(full?'lernen':'heute');row.append(b)}box.append(row);
+ if(full){const ft=mk('p','mu pu-ft',C.n?`${C.n} gemacht · ${Math.round(C.ok/C.n*100)} % sauber · Bestwert ${C.best}`:'');box.append(ft);
+  puzPool().then(P=>{const t=document.createTextNode((ft.textContent?' · ':'')+P.length.toLocaleString('de-DE')+' Aufgaben');ft.append(t);return window.caches?caches.match('puzzles.json'):null}).then(h=>{if(h)ft.append(' · offline gespeichert ✓')}).catch(()=>{ft.append((ft.textContent?' · ':'')+'Aufgaben noch nicht geladen. Einmal mit Internet öffnen.')})}}
+if(!inClaude)setTimeout(()=>puzPool().catch(()=>0),1500);
 
 /* ================= Lernen: Eröffnungs-Repertoire aus eigenen Partien ================= */
 const isSeq=it=>!!it&&(it.src==='lichess'||it.src==='line'||it.src==='scotch');
@@ -1560,7 +1643,7 @@ function renderScotch(){
   list.append(it)}
  box.append(list)}
 function renderLernen(){const el=$('t-lernen');if(!el||el.hidden||!Store.ready)return;
- renderScotch();
+ renderPuzCard($('lPuz'),true);renderScotch();
  const mk=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
  const box=$('lRep');box.innerHTML='';let L=[];try{L=repLines()}catch(e){L=[]}
  if(L===null){$('lRepMeta').textContent='';box.append(mk('p','mu','Dein Repertoire wird aus deinen Partien berechnet …'));renderEgList();return}
@@ -2211,7 +2294,7 @@ function renderPwaHint(){const el=$('hPwa');if(!el)return;const show=!inClaude&&
 async function doInstall(){if(!PWA_EVT)return;const e=PWA_EVT;PWA_EVT=null;try{e.prompt();await e.userChoice}catch(_){}renderPhone();renderPwaHint()}
 $('phInstall').onclick=doInstall;
 $('hSyncNow').onclick=()=>{const u=ls.get('ccUser','');if(!u||SYNCING)return;ls.set('lastTry',Date.now());SYNCING=true;renderHeute();Promise.resolve(syncChessCom(u,'30',true)).finally(()=>{SYNCING=false;renderHeute()})};
-const XK=['srs','eg','days','bestStreak','dailyDay','focusDay','learnDay','xp','mot','coach','cvd','cchat','ccUser','me','routine','pTc','pPer','scotch','wrev','qpins','actTime'];
+const XK=['srs','eg','days','bestStreak','dailyDay','focusDay','learnDay','xp','mot','coach','cvd','cchat','ccUser','me','routine','pTc','pPer','scotch','wrev','qpins','actTime','puz'];
 function gkey(g){const p=g.pgn||'';return(pgnHdr(p,'UTCDate')||'')+'|'+(pgnHdr(p,'UTCTime')||'')}
 function buildProgress(){const o={app:'schach-training',v:1,at:Date.now(),ls:{},g:{}};for(const k of XK){const v=localStorage.getItem(k);if(v!=null)o.ls[k]=v}
  for(const g of Store.games)if(g.reviewed||g.rv||g.lessons)o.g[g.id]={k:gkey(g),reviewed:g.reviewed||null,rv:g.rv||null,lessons:g.lessons||null};
@@ -2242,6 +2325,7 @@ async function mergeProgress(o){GS.merging=true;try{
  const sc=I('scotch');if(sc&&typeof sc==='object'){const m=ls.get('scotch',{});for(const k in sc){const p=m[k]||{reps:0,clean:0,ok:0,tot:0,last:0},q=sc[k]||{};m[k]={reps:Math.max(p.reps||0,q.reps||0),clean:Math.max(p.clean||0,q.clean||0),ok:Math.max(p.ok||0,q.ok||0),tot:Math.max(p.tot||0,q.tot||0),last:Math.max(p.last||0,q.last||0)}}ls.set('scotch',m)}
  const wr=I('wrev');if(wr&&typeof wr==='object'){const m=ls.get('wrev',{});for(const k in wr){const p=m[k],q=wr[k];if(!p||(q.ts||0)>(p.ts||0))m[k]=Object.assign({},p||{},q,{seen:!!((p&&p.seen)||(q&&q.seen)),ai:(q&&q.ai)||(p&&p.ai)||undefined});else m[k]=Object.assign({},p,{seen:!!(p.seen||(q&&q.seen)),ai:p.ai||(q&&q.ai)||undefined})}ls.set('wrev',m)}
  const qp=I('qpins');if(qp&&typeof qp==='object'){const m=Object.assign({},ls.get('qpins',{}),qp);ls.set('qpins',m)}
+ const pu=I('puz');if(pu&&pu.a){const m=puzState();for(const k in pu.a)if(!m.a[k]||pu.a[k][0]<m.a[k][0])m.a[k]=pu.a[k];Object.assign(m.fx,pu.fx||{});if(pu.s&&(!m.s||pu.s[0]<m.s[0]))m.s=pu.s;ls.set('puz',m)}
  const at=I('actTime');if(at&&typeof at==='object'){const m=ls.get('actTime',{});for(const k in at){const p=m[k]||{},q=at[k]||{};m[k]={phone:Math.max(p.phone||0,q.phone||0),laptop:Math.max(p.laptop||0,q.laptop||0)}}const ks=Object.keys(m).sort();while(ks.length>180)delete m[ks.shift()];ls.set('actTime',m)}
  for(const k of['ccUser','me','routine','pTc','pPer']){const v=I(k);if(v!=null&&ls.get(k,null)==null)ls.set(k,v)}
  let r=0,miss=0;const byK=new Map(Store.games.map(g=>[gkey(g),g])),pend=ls.get('ghPend',{});

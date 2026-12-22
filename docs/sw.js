@@ -1,6 +1,6 @@
 /* Schach-Training: Offline-Cache. HTML zuerst aus dem Netz (damit Updates sofort ankommen), alles andere aus dem Cache. */
-const V='schach-d497b19571bd';
-const CORE=['./','./index.html','./chess-0.10.3.js','./stockfish-19-lite-single.js','./stockfish-19-lite-single.wasm','./openings.json','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
+const V='schach-15bdafb4d1c1';
+const CORE=['./','./index.html','./chess-0.10.3.js','./stockfish-19-lite-single.js','./stockfish-19-lite-single.wasm','./openings.json','./puzzles.json','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('schach-')&&k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const q=e.request;if(q.method!=='GET')return;const u=new URL(q.url);

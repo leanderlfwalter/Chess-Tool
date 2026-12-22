@@ -16,7 +16,7 @@ open('docs/index.html','w').write(html); print('ok',len(html))
 
 import hashlib,shutil,glob,os
 h=hashlib.sha256()
-for f in ['docs/index.html','docs/chess-0.10.3.js','docs/stockfish-19-lite-single.js','docs/openings.json']:h.update(open(f,'rb').read())
+for f in ['docs/index.html','docs/chess-0.10.3.js','docs/stockfish-19-lite-single.js','docs/openings.json','docs/puzzles.json']:h.update(open(f,'rb').read())
 open('docs/sw.js','w').write(open('src/sw.js').read().replace('__V__',h.hexdigest()[:12]))
 shutil.copy('src/manifest.webmanifest','docs/manifest.webmanifest')
 for f in glob.glob('src/icons/*.png'):shutil.copy(f,'docs/'+os.path.basename(f))

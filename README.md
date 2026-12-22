@@ -13,6 +13,7 @@ Schach-Partieanalyse, die komplett im Browser läuft. Du fügst eine Partie als 
 - **Training-Tab:** Schwächenprofil über alle gespeicherten Partien, Theorie-Karten pro Motiv mit Links zu Lichess-Aufgaben und Wikipedia, Tagesplan.
 - **Langzeitprofil:** Partien direkt von Chess.com holen (öffentliche Schnittstelle) oder als PGN-Datei mit vielen Partien importieren. Alle Partien werden im Hintergrund mit Stockfish (Tiefe 12) analysiert. Das Profil zeigt Wertungs- und Genauigkeitsverlauf, Stärken und Schwächen (Fehler bestrafen, Vorteil verwerten, Verteidigung, Partiephasen, Zeitnot, Eröffnungen, Fehlermotive mit Trend) und erstellt mit Claude ein Gesamtprofil mit 4-Wochen-Plan. Daten liegen auf Netlify in IndexedDB des Browsers (mit Export/Import), in claude.ai im eigenen Konto.
 - **Wiederholung:** Eigene Fehler als Aufgaben mit Spaced Repetition (richtig gelöst kommt nach Tagen wieder, falsch gelöst sofort).
+- **Offline-Aufgaben mit Wertung:** Über 8.000 Lichess-Aufgaben (Wertung 400 bis 2400) liegen in `docs/puzzles.json` und werden vom Service Worker gespeichert. Der Start richtet sich nach der letzten Chess.com-Wertung, danach passt eine eigene Aufgaben-Wertung (Elo) die Schwierigkeit an. Neu erzeugen: `zstd -dc lichess_db_puzzle.csv.zst | python3 src/make_puzzles.py`.
 - **Denk-Routine:** Vor jeder Aufgabe erst bedrohte eigene und gewinnbare gegnerische Figuren antippen.
 - **Datenquellen:** Lichess-Aufgaben nach Motiv (`/api/puzzle/next`), Eröffnungsnamen und Buchzüge aus [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings) (CC0), Endspiel-Ergebnisse aus der Lichess-Syzygy-Tablebase. Lichess-Aufgaben und Tablebase laufen nur außerhalb von claude.ai.
 - **Übungsmodus:** Die eigenen Fehler werden zu Aufgaben: Finde in der Stellung einen besseren Zug, mit Tipp und Lösung.
@@ -50,4 +51,5 @@ In claude.ai laufen die Erklärungen über die eingebaute Claude-Anbindung. Auf 
 
 - `docs/stockfish-19-lite-single.*`: [Stockfish](https://stockfishchess.org/) in der Browser-Version von [stockfish.js](https://github.com/nmrugg/stockfish.js), GPLv3 (siehe `docs/STOCKFISH-LICENSE.txt`). Der Quellcode ist in den verlinkten Repos verfügbar.
 - `docs/openings.json`: aus [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings), CC0 (siehe `docs/OPENINGS-LICENSE.txt`).
+- `docs/puzzles.json`: Auswahl aus der [Lichess-Aufgabendatenbank](https://database.lichess.org/#puzzles), CC0.
 - `docs/chess-0.10.3.js`: [chess.js](https://github.com/jhlywa/chess.js) 0.10.3, BSD-2-Clause.

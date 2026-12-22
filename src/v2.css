@@ -702,3 +702,29 @@ html.modal-open,html.modal-open body{overflow:hidden}
  .db-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
  .db-charts{grid-template-columns:1fr}
 }
+
+/* ===== Offline-Aufgaben mit Wertung (Heute + Lernen) ===== */
+.pu-card:not([hidden]){display:grid;gap:12px}
+.pu-card .hh{margin:0}
+.pu-full{grid-column:1/-1}
+.pu-top{display:flex;align-items:center;gap:18px}
+.pu-num{display:grid;gap:1px;flex:none}
+.pu-num b{font-size:32px;font-weight:650;line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.pu-num span,.pu-prog span{font-size:12.5px}
+.pu-prog{flex:1;min-width:0;display:grid;gap:6px}
+.pu-bar{height:8px;border-radius:999px;background:var(--soft);overflow:hidden}
+.pu-bar i{display:block;height:100%;border-radius:999px;background:var(--acc)}
+.pu-sub{margin:0;font-size:14px;line-height:1.45}
+.pu-chips{display:flex;flex-wrap:wrap;gap:6px}
+.pu-chips button{border:1px solid var(--line2);background:var(--card2);color:var(--mute);border-radius:999px;min-height:36px;padding:0 13px;font-size:13.5px;font-weight:500}
+.pu-chips button.on{background:var(--ink);border-color:var(--ink);color:#FBF8F1}
+.pu-row{display:flex;flex-wrap:wrap;gap:8px}
+.pu-ft{margin:0;font-size:12.5px;font-variant-numeric:tabular-nums}
+.pu-d{font-weight:600;font-variant-numeric:tabular-nums}.pu-d.up{color:var(--good)}.pu-d.dn{color:var(--bad)}
+/* Handy: Knöpfe direkt unter dem Titel, damit man von Aufgabe zu Aufgabe nicht scrollen muss */
+@media(max-width:860px){
+ .pu-on .tabs,.pu-on #eprog{display:none!important}
+ .pu-on #pz:not([hidden]){display:flex;flex-direction:column}
+ .pu-on #pz>.row{order:1}
+ .pu-on #pz>#pzMsg{order:2}
+}
