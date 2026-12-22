@@ -15,9 +15,13 @@ html=open('src/page.html').read().replace('/*PGN*/',js(open('src/game.pgn').read
 open('docs/index.html','w').write(html); print('ok',len(html))
 
 import hashlib,shutil,glob,os
-h=hashlib.sha256()
-for f in ['docs/index.html','docs/chess-0.10.3.js','docs/stockfish-19-lite-single.js','docs/openings.json','docs/puzzles.json']:h.update(open(f,'rb').read())
-open('docs/sw.js','w').write(open('src/sw.js').read().replace('__V__',h.hexdigest()[:12]))
 shutil.copy('src/manifest.webmanifest','docs/manifest.webmanifest')
 for f in glob.glob('src/icons/*.png'):shutil.copy(f,'docs/'+os.path.basename(f))
-print('pwa ok',h.hexdigest()[:12])
+# Jede Datei bekommt ihren Inhalts-Hash; der Service Worker lädt bei Updates nur Geändertes
+ASSETS=['chess-0.10.3.js','stockfish-19-lite-single.js','stockfish-19-lite-single.wasm','openings.json','puzzles.json','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','favicon-32.png']
+sha=lambda f:hashlib.sha256(open('docs/'+f,'rb').read()).hexdigest()[:12]
+H={f:sha(f) for f in ASSETS}
+sw=open('src/sw.js').read()
+V=hashlib.sha256((sha('index.html')+json.dumps(H,sort_keys=True)+sw).encode()).hexdigest()[:12]
+open('docs/sw.js','w').write(sw.replace('__V__',V).replace('__H__',json.dumps(H,separators=(',',':'))))
+print('pwa ok',V)

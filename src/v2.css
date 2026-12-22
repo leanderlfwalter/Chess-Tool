@@ -534,7 +534,6 @@ html.modal-open,html.modal-open body{overflow:hidden}
 #openWrap{overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
 #paste{overscroll-behavior:contain;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
 #paste .box{max-height:calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-.glist .gi{content-visibility:auto;contain-intrinsic-size:auto 88px}
 @media(max-width:860px),(pointer:coarse){
  body{background-attachment:scroll;background-repeat:no-repeat}
 }
@@ -736,3 +735,14 @@ html.modal-open,html.modal-open body{overflow:hidden}
  .mbnav button{padding-left:0;padding-right:0}
 }
 @media(max-width:360px){.mbnav button{font-size:10px}}
+
+/* ---------- Tempo & Scroll-Feinschliff ---------- */
+/* Heute erst zeigen, wenn die Daten da sind: kein Springen beim Start */
+#t-heute.boot .hgrid{visibility:hidden}
+#lQuotes,#hSunRev,#pDash{scroll-margin-top:calc(76px + env(safe-area-inset-top))}
+.gl-end{height:1px}
+/* Weichzeichner hinter feststehenden Leisten kostet beim Scrollen am Handy jeden Frame Rechenzeit; fast deckend sieht gleich aus */
+@media(max-width:760px){
+ .top-nav .in{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(249,246,238,.97)}
+ .mbnav{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(251,248,241,.98)}
+}
