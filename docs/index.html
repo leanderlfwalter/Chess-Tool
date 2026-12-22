@@ -129,7 +129,7 @@ use.b{--f:url(#gb);--s:#0a0a0a;--d:#d8d2c2}
 .view>.card{max-width:1000px;margin:0 auto}
 @media(max-width:600px){.top-nav .brand{display:none}.top-nav nav button{padding:0 10px}}
 </style>
-<header class="top-nav"><div class="in"><span class="brand">Schach-Training</span><span class="mtitle" id="mTitle">Analyse</span><nav aria-label="Hauptbereiche"><button data-v="heute">Heute<span class="nb" id="navBadge" hidden></span></button><button data-v="coach">Coach</button><button data-v="analyse" aria-current="page">Analyse</button><button data-v="lernen">Lernen</button><button data-v="profil">Profil</button><button data-v="partien">Partien</button></nav><span class="sp1"></span><button class="mpart" id="mPartBtn" data-v="partien">Partien</button><button class="btn" id="openPaste">+ Neue Partie</button></div></header>
+<header class="top-nav"><div class="in"><span class="brand">Schach-Training</span><span class="mtitle" id="mTitle">Analyse</span><nav aria-label="Hauptbereiche"><button data-v="heute">Heute<span class="nb" id="navBadge" hidden></span></button><button data-v="coach">Coach</button><button data-v="analyse" aria-current="page">Analyse</button><button data-v="aufgaben">Aufgaben</button><button data-v="lernen">Lernen</button><button data-v="profil">Profil</button><button data-v="partien">Partien</button></nav><span class="sp1"></span><button class="mpart" id="mPartBtn" data-v="partien">Partien</button><button class="btn" id="openPaste">+ Neue Partie</button></div></header>
 <main id="v-analyse">
 <section aria-label="Brett">
 <div class="bwrap">
@@ -425,9 +425,13 @@ table.ot{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:6px}
 </div>
 </div>
 </div>
-<div id="t-lernen" class="view" hidden>
+<div id="t-aufgaben" class="view" hidden>
 <div class="lgrid">
 <section class="card pu-card pu-full" id="lPuz" hidden></section>
+</div>
+</div>
+<div id="t-lernen" class="view" hidden>
+<div class="lgrid">
 <section class="card sc-card" id="lScotch"></section>
 <section class="card lsec"><div class="hh"><h2>Eröffnungen</h2><span class="mu" id="lRepMeta"></span></div><p class="mu lsub">Deine Linien aus deinen eigenen Partien. Wo die Engine einen besseren Zug kennt, ist er korrigiert.</p><div id="lRep"></div></section>
 <section class="card lsec"><div class="hh"><h2>Endspiele</h2><span class="mu" id="lEgMeta"></span></div><p class="mu lsub">Gegen perfekte Verteidigung. Jede Lektion schaltet die nächste frei.</p><div id="lEg"></div></section>
@@ -505,6 +509,7 @@ table.ot{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:6px}
 <button data-v="heute"><span class="mbi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><span class="mnb" id="mNavBadge" hidden></span></span><span>Heute</span></button>
 <button data-v="coach"><span class="mbi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg></span><span>Coach</span></button>
 <button data-v="analyse" aria-current="page"><span class="mbi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg></span><span>Analyse</span></button>
+<button data-v="aufgaben"><span class="mbi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h4.2a2.3 2.3 0 1 1 4.6 0H17v4.2a2.3 2.3 0 1 1 0 4.6V21H4z"/></svg></span><span>Aufgaben</span></button>
 <button data-v="lernen"><span class="mbi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6s3-2 10-2 10 2 10 2v13s-3-2-10-2-10 2-10 2V6z"/><path d="M12 4v13"/></svg></span><span>Lernen</span></button>
 <button data-v="profil"><span class="mbi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16"/><path d="M8 15l3.5-4 3 2.5L19 8"/></svg></span><span>Profil</span></button>
 </nav>
@@ -1241,6 +1246,14 @@ html.modal-open,html.modal-open body{overflow:hidden}
  .pu-on #pz>#pzMsg{order:2}
 }
 
+/* ---------- Eigener Tab „Aufgaben“: sechs Einträge in der Navigation ---------- */
+.mbnav button[hidden]{display:none}
+@media(max-width:760px){
+ .mbnav{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding-left:3px;padding-right:3px}
+ .mbnav button{padding-left:0;padding-right:0}
+}
+@media(max-width:360px){.mbnav button{font-size:10px}}
+
 </style>
 <script src="chess-0.10.3.js"></script>
 <script>
@@ -1576,13 +1589,13 @@ function go(i){stopAP();cur=Math.max(0,Math.min(LN(),i));if(VAR&&cur<VAR.base)VA
 function preempt(){if(!job||!ready||abortJob)return;const P=PL(),f=P[cur]&&P[cur].ff;if(!f||EVS[f]||job===f)return;abortJob=true;try{eng.postMessage('stop')}catch(e){abortJob=false}}
 function jumpErr(dir){const base=VAR?VAR.base+(dir<0?1:0):cur;if(dir>0){for(let i=base+1;i<=G.N;i++)if(isBig(i)){VAR=null;return go(i)}}else{for(let i=Math.min(base-1,G.N);i>=1;i--)if(isBig(i)){VAR=null;return go(i)}}}
 function tab(t){if(t==='training'||t==='partien'){view(t==='training'?'profil':'partien');return}if($('v-analyse').hidden)view('analyse');document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));for(const k of['zug','bericht','zuege'])$('t-'+k).hidden=k!==t;renderReport();if(t==='zuege')render()}
-const VLABELS={heute:'Heute',coach:'Coach',analyse:'Analyse',lernen:'Lernen',profil:'Profil',partien:'Partien'};
-function view(v,noHash){$('t-heute').hidden=v!=='heute';$('t-coach').hidden=v!=='coach';$('t-lernen').hidden=v!=='lernen';$('v-analyse').hidden=v!=='analyse';$('t-training').hidden=v!=='profil';$('t-partien').hidden=v!=='partien';document.querySelectorAll('.top-nav nav button,#mNav button,#mPartBtn').forEach(x=>{if(x.dataset.v===v)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});if($('mTitle'))$('mTitle').textContent=VLABELS[v]||'Schach';{const a=document.querySelector('.top-nav nav button[aria-current]'),nv=document.querySelector('.top-nav nav');if(a&&nv&&nv.scrollWidth>nv.clientWidth){const tx=Math.max(0,a.offsetLeft-nv.clientWidth/2+a.offsetWidth/2);try{nv.scrollTo({left:tx,behavior:'smooth'})}catch(e){nv.scrollLeft=tx}}}
- if(!noHash){try{history.replaceState(null,'',v==='analyse'?location.pathname:'#'+v)}catch(e){}}if(v==='profil')renderTraining();if(v==='partien')renderGames();if(v==='heute'){renderHeute();maybeSync()}if(v==='lernen')renderLernen();if(v==='coach')renderCoach();if(v==='analyse'){render();drawGraph()}window.scrollTo(0,0)}
+const VLABELS={heute:'Heute',coach:'Coach',analyse:'Analyse',aufgaben:'Aufgaben',lernen:'Lernen',profil:'Profil',partien:'Partien'};
+function view(v,noHash){$('t-heute').hidden=v!=='heute';$('t-coach').hidden=v!=='coach';$('t-lernen').hidden=v!=='lernen';$('t-aufgaben').hidden=v!=='aufgaben';$('v-analyse').hidden=v!=='analyse';$('t-training').hidden=v!=='profil';$('t-partien').hidden=v!=='partien';document.querySelectorAll('.top-nav nav button,#mNav button,#mPartBtn').forEach(x=>{if(x.dataset.v===v)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});if($('mTitle'))$('mTitle').textContent=VLABELS[v]||'Schach';{const a=document.querySelector('.top-nav nav button[aria-current]'),nv=document.querySelector('.top-nav nav');if(a&&nv&&nv.scrollWidth>nv.clientWidth){const tx=Math.max(0,a.offsetLeft-nv.clientWidth/2+a.offsetWidth/2);try{nv.scrollTo({left:tx,behavior:'smooth'})}catch(e){nv.scrollLeft=tx}}}
+ if(!noHash){try{history.replaceState(null,'',v==='analyse'?location.pathname:'#'+v)}catch(e){}}if(v==='profil')renderTraining();if(v==='partien')renderGames();if(v==='heute'){renderHeute();maybeSync()}if(v==='lernen')renderLernen();if(v==='aufgaben')renderAufgaben();if(v==='coach')renderCoach();if(v==='analyse'){render();drawGraph()}window.scrollTo(0,0)}
 document.querySelector('.top-nav nav').addEventListener('click',e=>{const x=e.target.closest('button');if(x)view(x.dataset.v)});
 if($('mNav'))$('mNav').addEventListener('click',e=>{const x=e.target.closest('button');if(x)view(x.dataset.v)});
 if($('mPartBtn'))$('mPartBtn').addEventListener('click',()=>view('partien'));
-window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);view(h==='profil'||h==='partien'||h==='heute'||h==='lernen'||h==='coach'?h:'analyse',true)});
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);view(h==='profil'||h==='partien'||h==='heute'||h==='lernen'||h==='aufgaben'||h==='coach'?h:'analyse',true)});
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)tab(b.dataset.t)});
 $('moves').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v!=null){const v=VARS[+b.dataset.v];if(!v)return;if(v!==VAR)v.ret=VAR?VAR.ret:cur;VAR=v;go(+b.dataset.k)}else{VAR=null;go(+b.dataset.i)}});
 $('graph').addEventListener('click',e=>{const r=$('graph').getBoundingClientRect();const i=Math.round((e.clientX-r.left)/r.width*Math.max(G.N,LN()));if(VAR&&i>VAR.base&&i<=LN())go(i);else{VAR=null;go(i)}});
@@ -2210,14 +2223,14 @@ function puzPick(theme,target,skip){const st=puzState(),any=theme==='mix'||theme
 function puzFill(it,q){const c=new Chess(q.f+' 0 1'),m=q.m.split(' '),u=m[0];if(!c.move({from:u.slice(0,2),to:u.slice(2,4),promotion:'q'}))throw new Error('Stellung passt nicht');
  Object.assign(it,{fen:c.fen(),sol:m.slice(1),rating:q.r,themes:q.t,th:q.t[0],lid:q.id,fr:u.slice(0,2),to:u.slice(2,4)});if(!it.tag&&PZT[it.th])it.tag=PZT[it.th][1]}
 const PU_N=10;
-function startPuz(theme,from){theme=theme||'mix';startPuzzles(Array.from({length:PU_N},(_,i)=>({src:'lichess',theme,off:i*25-180})),'puz',{from:from||'lernen',theme,rep:false,r0:puzNow()})}
-function startPuzFails(from){const L=puzFails().slice(0,PU_N);if(!L.length)return;startPuzzles(L.map(id=>({src:'lichess',lid:id,rep:1})),'puz',{from:from||'lernen',theme:'mix',rep:true,r0:puzNow()})}
+function startPuz(theme,from){theme=theme||'mix';startPuzzles(Array.from({length:PU_N},(_,i)=>({src:'lichess',theme,off:i*25-180})),'puz',{from:from||'aufgaben',theme,rep:false,r0:puzNow()})}
+function startPuzFails(from){const L=puzFails().slice(0,PU_N);if(!L.length)return;startPuzzles(L.map(id=>({src:'lichess',lid:id,rep:1})),'puz',{from:from||'aufgaben',theme:'mix',rep:true,r0:puzNow()})}
 function puzDone(){const L=PZ.items.filter(x=>x.fen),r=puzNow(),d=r-PZ.r0,m=$('pzMsg'),add=(t,c)=>{const p=document.createElement('p');p.style.margin='6px 0 0';if(c)p.className=c;p.textContent=t;m.append(p)};$('pzScore').textContent='';$('pzSrc').textContent='';$('pzEnd').textContent='Fertig';
  if(!L.length){$('pzTitle').textContent='Aufgaben nicht verfügbar';add('Öffne die App einmal mit Internet. Danach sind die Aufgaben auf dem Gerät gespeichert und gehen auch offline.');return}
  $('pzTitle').textContent=PZ.rep?'Wiederholung fertig ✓':'Aufgaben fertig ✓';if(!PZ.marked){PZ.marked=1;markDay();addXP(15)}
  add(`${PZ.score} von ${L.length} beim ersten Versuch gelöst. +15 XP.`);
  if(!PZ.rep){add(`Aufgaben-Wertung ${PZ.r0} → ${r} (${d>0?'+':d<0?'−':'±'}${Math.abs(d)})`,'pu-d '+(d>0?'up':d<0?'dn':''));add(d>0?'Die nächsten Aufgaben werden etwas schwerer.':d<0?'Die nächsten Aufgaben werden etwas leichter.':'Die Schwierigkeit bleibt gleich.','mu')}
- const f=puzFails().length;if(f)add(f===1?'1 falsch gelöste Aufgabe wartet unter Lernen auf die Wiederholung.':`${f} falsch gelöste Aufgaben warten unter Lernen auf die Wiederholung.`,'mu');
+ const f=puzFails().length;if(f)add(f===1?'1 falsch gelöste Aufgabe wartet unter Aufgaben auf die Wiederholung.':`${f} falsch gelöste Aufgaben warten unter Aufgaben auf die Wiederholung.`,'mu');
  $('pzMore').hidden=false;$('pzMore').textContent='Weitere 10'}
 function renderPuzCard(box,full){if(!box)return;box.hidden=inClaude;if(inClaude)return;box.innerHTML='';
  const mk=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n},st=puzState(),C=puzCalc(st),goal=(Math.floor(C.r/100)+1)*100,td=dayKey(Date.now()),nT=Object.values(st.a).filter(a=>dayKey(a[0]*1000)===td).length,f=puzFails().length;
@@ -2226,10 +2239,11 @@ function renderPuzCard(box,full){if(!box)return;box.hidden=inClaude;if(inClaude)
  const pr=mk('div','pu-prog'),bar=mk('div','pu-bar'),fill=mk('i');fill.style.width=Math.max(3,C.r%100)+'%';bar.append(fill);pr.append(bar,mk('span','mu',C.n?`Noch ${goal-C.r} Punkte bis ${goal}`:e?`Start passend zu deiner Chess.com-Wertung ${e}`:'Startwert, passt sich schnell an'));top.append(num,pr);box.append(top);
  if(full){box.append(mk('p','mu pu-sub','Du startest auf deinem Niveau. Löst du sauber, werden die Aufgaben schwerer, bei Fehlern leichter. Mit Tipp gelöst zählt halb.'));
   const ch=mk('div','pu-chips');ch.setAttribute('role','group');ch.setAttribute('aria-label','Motiv wählen');for(const[k,l]of PZG){const b=mk('button',PU_TH===k?'on':'',l);b.setAttribute('aria-pressed',PU_TH===k);b.onclick=()=>{PU_TH=k;renderPuzCard(box,true)};ch.append(b)}box.append(ch)}
- const row=mk('div','pu-row'),go1=mk('button','btn','10 Aufgaben starten');go1.onclick=()=>startPuz(full?PU_TH:'mix',full?'lernen':'heute');row.append(go1);
- if(f){const b=mk('button','gh',full?`Falsche wiederholen (${f})`:`Wiederholen (${f})`);b.onclick=()=>startPuzFails(full?'lernen':'heute');row.append(b)}box.append(row);
+ const row=mk('div','pu-row'),go1=mk('button','btn','10 Aufgaben starten');go1.onclick=()=>startPuz(full?PU_TH:'mix',full?'aufgaben':'heute');row.append(go1);
+ if(f){const b=mk('button','gh',full?`Falsche wiederholen (${f})`:`Wiederholen (${f})`);b.onclick=()=>startPuzFails(full?'aufgaben':'heute');row.append(b)}box.append(row);
  if(full){const ft=mk('p','mu pu-ft',C.n?`${C.n} gemacht · ${Math.round(C.ok/C.n*100)} % sauber · Bestwert ${C.best}`:'');box.append(ft);
   puzPool().then(P=>{const t=document.createTextNode((ft.textContent?' · ':'')+P.length.toLocaleString('de-DE')+' Aufgaben');ft.append(t);return window.caches?caches.match('puzzles.json'):null}).then(h=>{if(h)ft.append(' · offline gespeichert ✓')}).catch(()=>{ft.append((ft.textContent?' · ':'')+'Aufgaben noch nicht geladen. Einmal mit Internet öffnen.')})}}
+if(inClaude)document.querySelectorAll('button[data-v=aufgaben]').forEach(b=>b.hidden=true);
 if(!inClaude)setTimeout(()=>puzPool().catch(()=>0),1500);
 
 /* ================= Lernen: Eröffnungs-Repertoire aus eigenen Partien ================= */
@@ -2379,8 +2393,9 @@ function renderScotch(){
   it.append(top,mk('div','sc-moves',mvStr),ft);
   list.append(it)}
  box.append(list)}
-function renderLernen(){const el=$('t-lernen');if(!el||el.hidden||!Store.ready)return;
- renderPuzCard($('lPuz'),true);renderScotch();
+function renderAufgaben(){if(!$('t-aufgaben').hidden&&Store.ready)renderPuzCard($('lPuz'),true)}
+function renderLernen(){renderAufgaben();const el=$('t-lernen');if(!el||el.hidden||!Store.ready)return;
+ renderScotch();
  const mk=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
  const box=$('lRep');box.innerHTML='';let L=[];try{L=repLines()}catch(e){L=[]}
  if(L===null){$('lRepMeta').textContent='';box.append(mk('p','mu','Dein Repertoire wird aus deinen Partien berechnet …'));renderEgList();return}
@@ -3461,7 +3476,7 @@ $('doLoad').onclick=()=>{
  closePaste();setGame(g);saveGame()};
 
 setGame((()=>{const lp=ls.get('lastPgn',null);return lp&&buildGame(lp)||DEF})());
-{const h=location.hash.slice(1);if(h==='profil'||h==='partien'||h==='heute'||h==='lernen'||h==='coach')view(h,true);else if(!h)view('heute',true)}
+{const h=location.hash.slice(1);if(h==='profil'||h==='partien'||h==='heute'||h==='lernen'||h==='aufgaben'||h==='coach')view(h,true);else if(!h)view('heute',true)}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 Store.init().then(()=>SRS.init()).then(()=>seedGames()).then(()=>dedupeGames()).catch(()=>0).then(()=>{renderGames();renderTraining();renderHeute();renderLernen();renderCoach();pump();maybeSync(true);applyPend().catch(()=>0);gsSync()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){maybeSync(true);if(Date.now()-GS.last>30e3)gsSync();if(!$('t-heute').hidden)renderHeute()}});

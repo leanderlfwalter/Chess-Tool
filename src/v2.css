@@ -728,3 +728,11 @@ html.modal-open,html.modal-open body{overflow:hidden}
  .pu-on #pz>.row{order:1}
  .pu-on #pz>#pzMsg{order:2}
 }
+
+/* ---------- Eigener Tab „Aufgaben“: sechs Einträge in der Navigation ---------- */
+.mbnav button[hidden]{display:none}
+@media(max-width:760px){
+ .mbnav{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding-left:3px;padding-right:3px}
+ .mbnav button{padding-left:0;padding-right:0}
+}
+@media(max-width:360px){.mbnav button{font-size:10px}}

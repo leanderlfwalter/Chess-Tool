@@ -18,6 +18,7 @@
  "shortcuts": [
   {"name": "Review", "url": "./#heute", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]},
   {"name": "Coach", "url": "./#coach", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]},
+  {"name": "Aufgaben", "url": "./#aufgaben", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]},
   {"name": "Lernen", "url": "./#lernen", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]}
  ]
 }
